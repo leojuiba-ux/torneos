@@ -208,7 +208,15 @@ function TorneoContenido() {
           {participantes.map((p) => (
             <li key={p.jugador_id}>
               {p.jugadores?.nombre}
-              {esOrganizador && <span className="opacity-60"> · {p.jugadores?.correo}</span>}
+              {esOrganizador && p.jugadores && (
+                <span className="opacity-60">
+                  {" · "}
+                  {p.jugadores.correo}
+                  {!calendarioGenerado && (
+                    <BotonReenviar torneoId={torneo.id} nombre={p.jugadores.nombre} correo={p.jugadores.correo} />
+                  )}
+                </span>
+              )}
             </li>
           ))}
         </ul>
@@ -226,26 +234,61 @@ function TorneoContenido() {
   );
 }
 
+async function invitar(torneoId: string, nombre: string, correo: string, reenviar: boolean) {
+  const { data } = await supabase.auth.getSession();
+  const res = await fetch("/api/invitar", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${data.session?.access_token ?? ""}`,
+    },
+    body: JSON.stringify({ torneoId, nombre, correo, reenviar }),
+  });
+  return (await res.json().catch(() => ({ error: "Respuesta no válida del servidor." }))) as {
+    error?: string;
+    aviso?: string;
+    enviado?: boolean;
+  };
+}
+
+function BotonReenviar({ torneoId, nombre, correo }: { torneoId: string; nombre: string; correo: string }) {
+  const [estado, setEstado] = useState<"" | "enviando" | "ok" | string>("");
+  async function reenviar() {
+    setEstado("enviando");
+    const r = await invitar(torneoId, nombre, correo, true);
+    setEstado(r.error ? `Error: ${r.error}` : r.enviado ? "ok" : `Error: ${r.aviso ?? "no enviado"}`);
+  }
+  return (
+    <>
+      {" · "}
+      <button onClick={reenviar} disabled={estado === "enviando"} className="underline">
+        {estado === "enviando" ? "Enviando…" : estado === "ok" ? "Enviado ✓" : "Reenviar correo"}
+      </button>
+      {estado.startsWith("Error") && <span className="text-red-600"> {estado}</span>}
+    </>
+  );
+}
+
 function InvitarForm({ torneoId, alTerminar }: { torneoId: string; alTerminar: () => void }) {
   const [nombre, setNombre] = useState("");
   const [correo, setCorreo] = useState("");
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
 
+  const [aviso, setAviso] = useState("");
+
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
     setEnviando(true);
     setError("");
-    const { error } = await supabase.rpc("invitar_jugador", {
-      p_torneo: torneoId,
-      p_nombre: nombre,
-      p_correo: correo,
-    });
+    setAviso("");
+    const r = await invitar(torneoId, nombre, correo, false);
     setEnviando(false);
-    if (error) {
-      setError(error.message);
+    if (r.error) {
+      setError(r.error);
       return;
     }
+    setAviso(r.enviado ? `Añadido. Hemos enviado un correo a ${correo}.` : r.aviso ?? "Añadido.");
     setNombre("");
     setCorreo("");
     alTerminar();
@@ -273,9 +316,9 @@ function InvitarForm({ torneoId, alTerminar }: { torneoId: string; alTerminar: (
         {enviando ? "Añadiendo…" : "Añadir"}
       </button>
       {error && <p className="text-sm text-red-600">{error}</p>}
+      {aviso && <p className="text-sm text-green-700">{aviso}</p>}
       <p className="text-xs opacity-60">
-        Para entrar, la persona debe usar este mismo correo en la pantalla de entrar. El correo de
-        invitación automático llegará más adelante.
+        Le llegará un correo avisándole. Para entrar, debe usar este mismo correo en la pantalla de entrar.
       </p>
     </form>
   );
