@@ -410,6 +410,9 @@ function PartidoCard({
   const [error, setError] = useState("");
   const [guardando, setGuardando] = useState(false);
 
+  // Máximo de juegos en un set: a 6 juegos se puede llegar a 7 (7-5 o 7-6).
+  const maxJuegos = torneo.juegos_por_set + 1;
+
   // ¿En qué set se decide el partido? (null = todavía no está decidido)
   // Ejemplo al mejor de 3: quien gana 2 sets gana el partido y el set 3 ya no se juega.
   const necesarios = Math.floor(torneo.sets_por_partido / 2) + 1;
@@ -432,6 +435,20 @@ function PartidoCard({
 
   async function guardar(e: React.FormEvent) {
     e.preventDefault();
+    // Comprobamos aquí cada set antes de enviar, para dar un mensaje claro.
+    const n = torneo.juegos_por_set;
+    for (let i = 0; i < filas.length; i++) {
+      if ((decididoEn !== null && i > decididoEn) || filas[i].a === "" || filas[i].b === "") continue;
+      const g = Math.max(Number(filas[i].a), Number(filas[i].b));
+      const p = Math.min(Number(filas[i].a), Number(filas[i].b));
+      const ok = (g === n && p <= Math.max(n - 2, 0)) || (g === n + 1 && (p === n - 1 || p === n));
+      if (!ok) {
+        setError(
+          `Set ${i + 1}: resultado imposible. Con sets a ${n} juegos, gana quien llega a ${n} con 2 de ventaja (${n}-${Math.max(n - 2, 0)} o menos), o ${n + 1}-${n - 1} / ${n + 1}-${n}.`
+        );
+        return;
+      }
+    }
     setGuardando(true);
     setError("");
     // Solo se envían los sets hasta que el partido se decide; lo que haya después se ignora.
@@ -496,6 +513,7 @@ function PartidoCard({
               <input
                 type="number"
                 min={0}
+                max={maxJuegos}
                 aria-label={`Juegos de ${nombreA} en el set ${i + 1}`}
                 value={f.a}
                 disabled={bloqueado}
@@ -507,6 +525,7 @@ function PartidoCard({
               <input
                 type="number"
                 min={0}
+                max={maxJuegos}
                 aria-label={`Juegos de ${nombreB} en el set ${i + 1}`}
                 value={f.b}
                 disabled={bloqueado}
