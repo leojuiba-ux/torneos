@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Rondia">
+  <defs>
+    <clipPath id="bola"><circle cx="100" cy="100" r="62"/></clipPath>
+  </defs>
+  <!-- Fondo -->
+  <rect width="200" height="200" rx="46" fill="#14532D"/>
+  <!-- Bola -->
+  <circle cx="100" cy="100" r="62" fill="#D9F24B"/>
+  <!-- Costuras: dos arcos que forman una "ronda" -->
+  <g clip-path="url(#bola)" fill="none" stroke="#14532D" stroke-width="8" stroke-linecap="round">
+    <path d="M 46 62 C 86 84 86 116 46 138"/>
+    <path d="M 154 62 C 114 84 114 116 154 138"/>
+  </g>
+</svg>
