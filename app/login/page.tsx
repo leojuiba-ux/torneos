@@ -27,7 +27,7 @@ export default function LoginPage() {
       setMessage(error.message);
     } else {
       setStep("code");
-      setMessage("Te hemos enviado un correo.");
+      setMessage("");
     }
   }
 
@@ -47,44 +47,64 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto max-w-sm p-8">
-      <h1 className="titulo-1 mb-4">Entrar</h1>
-
+    <main className="mx-auto max-w-md p-6">
       {step === "email" && (
-        <form onSubmit={sendCode} className="flex flex-col gap-3">
-          <input
-            type="email"
-            required
-            placeholder="tu@correo.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="campo"
-          />
-          <button className="btn-primario">
-            Enviar código
-          </button>
+        <form onSubmit={sendCode} className="flex flex-col gap-4">
+          <h1 className="titulo-1">Entrar</h1>
+          <p className="leading-relaxed text-suave">
+            Escribe tu correo y te enviaremos un código. Sin contraseñas.
+          </p>
+          <label className="etiqueta">
+            Correo
+            <input
+              type="email"
+              required
+              placeholder="tu@correo.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="campo"
+            />
+          </label>
+          <button className="btn-primario">Enviar código</button>
+          {message && <p className="text-sm text-arcilla-oscura">{message}</p>}
         </form>
       )}
 
       {step === "code" && (
-        <form onSubmit={verifyCode} className="flex flex-col gap-3">
-          <input
-            required
-            placeholder="Código del correo"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            className="campo"
-          />
+        <form onSubmit={verifyCode} className="flex flex-col gap-4">
+          <h1 className="titulo-1">Revisa tu correo</h1>
+          <p className="leading-relaxed text-suave">
+            Te hemos enviado un código a <strong className="text-tinta">{email}</strong>. Escríbelo aquí o
+            pulsa el botón del correo.
+          </p>
+          <label className="etiqueta">
+            Código
+            <input
+              required
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              placeholder="123456"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              className="campo campo-codigo"
+            />
+          </label>
           <button className="btn-primario">Entrar</button>
+          {message && <p className="text-sm text-arcilla-oscura">{message}</p>}
+          <p className="text-sm text-suave">
+            ¿No llega? Mira en spam o pide otro código al cabo de un minuto.
+          </p>
         </form>
       )}
 
-      {message && <p className="mt-4 text-sm">{message}</p>}
-
       {step === "done" && (
-        <Link href="/" className="btn-primario mt-4">
-          Ir a mis torneos
-        </Link>
+        <div className="flex flex-col gap-4">
+          <h1 className="titulo-1">Ya estás dentro</h1>
+          {message && <p className="leading-relaxed text-suave">{message}</p>}
+          <Link href="/" className="btn-primario">
+            Ir a mis torneos
+          </Link>
+        </div>
       )}
     </main>
   );

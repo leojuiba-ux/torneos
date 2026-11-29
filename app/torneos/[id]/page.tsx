@@ -146,102 +146,103 @@ function TorneoContenido() {
         </p>
       )}
 
-      {/* CLASIFICACIÓN */}
-      <section className="mb-8">
-        <h2 className="titulo-2 mb-2">Clasificación</h2>
-        {tabla.length === 0 ? (
-          <p className="text-sm text-suave">Aún no hay jugadores.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b">
-                  <th className="py-1 pr-2">#</th>
-                  <th className="py-1 pr-2">Jugador</th>
-                  <th className="py-1 pr-2" title="Partidos jugados">PJ</th>
-                  <th className="py-1 pr-2" title="Ganados">G</th>
-                  <th className="py-1 pr-2" title="Perdidos">P</th>
-                  <th className="py-1 pr-2">Pts</th>
-                  <th className="py-1 pr-2" title="Diferencia de sets">Sets</th>
-                  <th className="py-1" title="Diferencia de juegos">Juegos</th>
-                </tr>
-              </thead>
-              <tbody>
-                {tabla.map((f) => (
-                  <tr key={f.jugador_id} className="border-b last:border-0">
-                    <td className={`py-1 pr-2 font-bold ${f.posicion === 1 ? "text-arcilla" : ""}`}>{f.posicion}</td>
-                    <td className="py-1 pr-2 font-medium">{f.nombre}</td>
-                    <td className="py-1 pr-2">{f.jugados}</td>
-                    <td className="py-1 pr-2">{f.ganados}</td>
-                    <td className="py-1 pr-2">{f.perdidos}</td>
-                    <td className="py-1 pr-2 font-semibold">{f.puntos}</td>
-                    <td className="py-1 pr-2">{f.dif_sets > 0 ? `+${f.dif_sets}` : f.dif_sets}</td>
-                    <td className="py-1">{f.dif_juegos > 0 ? `+${f.dif_juegos}` : f.dif_juegos}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+      {!calendarioGenerado && (
+        <p className="mb-6 text-sm text-suave">
+          {esOrganizador
+            ? "Invita a los jugadores y genera el calendario cuando estén todos."
+            : "El organizador aún no ha generado el calendario."}
+        </p>
+      )}
 
-      {/* PARTIDOS */}
-      <section className="mb-8">
-        <h2 className="titulo-2 mb-2">Partidos</h2>
-        {!calendarioGenerado && (
-          <p className="text-sm text-suave">
-            {esOrganizador
-              ? "Invita a los jugadores y genera el calendario cuando estén todos."
-              : "El organizador aún no ha generado el calendario."}
-          </p>
-        )}
-        <ul className="flex flex-col gap-3">
-          {partidos.map((p) => (
-            <PartidoCard
-              key={p.id}
-              partido={p}
-              nombres={nombres}
-              torneo={torneo}
-              puedeEditar={!torneo.cancelado_en && (esOrganizador || p.jugador_a_id === miJugadorId || p.jugador_b_id === miJugadorId)}
-              alGuardar={cargar}
-            />
-          ))}
-        </ul>
-      </section>
+      {calendarioGenerado && (
+        <>
+          {/* CLASIFICACIÓN */}
+          <section className="mb-8">
+            <h2 className="titulo-2 mb-2">Clasificación</h2>
+            <div className="tarjeta overflow-x-auto py-2">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b">
+                    <th className="py-2 pr-3 text-xs font-normal text-suave">#</th>
+                    <th className="py-2 pr-3 text-xs font-normal text-suave">Jugador</th>
+                    <th className="py-2 pr-3 text-xs font-normal text-suave" title="Partidos jugados">PJ</th>
+                    <th className="py-2 pr-3 text-xs font-normal text-suave" title="Ganados">G</th>
+                    <th className="py-2 pr-3 text-xs font-normal text-suave" title="Perdidos">P</th>
+                    <th className="py-2 pr-3 text-xs font-normal text-suave">Pts</th>
+                    <th className="py-2 pr-3 text-xs font-normal text-suave" title="Diferencia de sets">Sets</th>
+                    <th className="py-2 text-xs font-normal text-suave" title="Diferencia de juegos">Juegos</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tabla.map((f) => (
+                    <tr key={f.jugador_id} className="border-b last:border-0">
+                      <td className={`py-2.5 pr-3 font-bold ${f.posicion === 1 ? "text-arcilla" : ""}`}>{f.posicion}</td>
+                      <td className="py-2.5 pr-3 font-semibold">{f.nombre}</td>
+                      <td className="py-2.5 pr-3">{f.jugados}</td>
+                      <td className="py-2.5 pr-3">{f.ganados}</td>
+                      <td className="py-2.5 pr-3">{f.perdidos}</td>
+                      <td className="py-2.5 pr-3 font-bold">{f.puntos}</td>
+                      <td className="py-2.5 pr-3">{f.dif_sets > 0 ? `+${f.dif_sets}` : f.dif_sets}</td>
+                      <td className="py-2.5">{f.dif_juegos > 0 ? `+${f.dif_juegos}` : f.dif_juegos}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* PARTIDOS */}
+          <section className="mb-8">
+            <h2 className="titulo-2 mb-2">Partidos</h2>
+            <ul className="flex flex-col gap-3">
+              {partidos.map((p) => (
+                <PartidoCard
+                  key={p.id}
+                  partido={p}
+                  nombres={nombres}
+                  torneo={torneo}
+                  puedeEditar={!torneo.cancelado_en && (esOrganizador || p.jugador_a_id === miJugadorId || p.jugador_b_id === miJugadorId)}
+                  alGuardar={cargar}
+                />
+              ))}
+            </ul>
+          </section>
+        </>
+      )}
 
       {/* JUGADORES */}
       <section className="mb-8">
         <h2 className="titulo-2 mb-2">Jugadores ({participantes.length})</h2>
-        <ul className="mb-4 flex flex-col gap-1 text-sm">
-          {participantes.map((p) => (
-            <li key={p.jugador_id}>
-              {p.jugadores?.nombre}
-              {esOrganizador && p.jugadores && (
-                <span className="text-suave">
-                  {" · "}
-                  {p.jugadores.correo}
-                  {p.jugadores.correo_rebotado && (
-                    <span className="text-arcilla-oscura" title={p.jugadores.rebote_motivo ?? ""}>
-                      {" "}
-                      ⚠ Este correo no existe o no recibe mensajes. Revísalo.
-                    </span>
-                  )}
-                  {!calendarioGenerado && !torneo.cancelado_en && (
-                    <BotonReenviar torneoId={torneo.id} nombre={p.jugadores.nombre} correo={p.jugadores.correo} />
-                  )}
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
+        {participantes.length > 0 && (
+          <div className="tarjeta mb-4 py-1 text-sm">
+            {participantes.map((p) => (
+              <div key={p.jugador_id} className="border-b py-3 last:border-0">
+                <p className="font-semibold">{p.jugadores?.nombre}</p>
+                {esOrganizador && p.jugadores && (
+                  <p className="text-suave">
+                    {p.jugadores.correo}
+                    {!calendarioGenerado && !torneo.cancelado_en && (
+                      <BotonReenviar torneoId={torneo.id} nombre={p.jugadores.nombre} correo={p.jugadores.correo} />
+                    )}
+                    {p.jugadores.correo_rebotado && (
+                      <span className="block font-semibold text-arcilla-oscura" title={p.jugadores.rebote_motivo ?? ""}>
+                        ⚠ Este correo no existe o no recibe mensajes. Revísalo.
+                      </span>
+                    )}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
 
         {esOrganizador && !calendarioGenerado && !torneo.cancelado_en && (
-          <>
+          <div className="flex flex-col gap-4">
             <InvitarForm torneoId={torneo.id} alTerminar={cargar} />
             {participantes.length >= 2 && (
               <GenerarCalendario torneoId={torneo.id} alTerminar={cargar} />
             )}
-          </>
+          </div>
         )}
       </section>
 
@@ -291,10 +292,8 @@ function ZonaPeligro({ torneo, alCambiar }: { torneo: Torneo; alCambiar: () => v
 
   return (
     <section className="mb-8 zona-peligro">
-      <h2 className="titulo-2 mb-3">Zona de peligro</h2>
-
       <div className="mb-4">
-        <h3 className="font-medium">{cancelado ? "Reactivar torneo" : "Cancelar torneo"}</h3>
+        <h3 className="titulo-3 mb-1 text-arcilla-oscura">{cancelado ? "Reactivar torneo" : "Cancelar torneo"}</h3>
         <p className="mb-2 text-sm text-suave">
           {cancelado
             ? "El torneo vuelve a estar activo y se pueden apuntar resultados otra vez."
@@ -310,7 +309,7 @@ function ZonaPeligro({ torneo, alCambiar }: { torneo: Torneo; alCambiar: () => v
       </div>
 
       <div>
-        <h3 className="font-medium">Borrar torneo para siempre</h3>
+        <h3 className="titulo-3 mb-1 text-arcilla-oscura">Borrar torneo para siempre</h3>
         <p className="mb-2 text-sm text-suave">
           Se eliminan el torneo, sus jugadores inscritos, todos los partidos y todos los resultados.{" "}
           <strong>No se puede deshacer.</strong> Si solo quieres dejar de usarlo, es mejor cancelarlo.
@@ -318,13 +317,13 @@ function ZonaPeligro({ torneo, alCambiar }: { torneo: Torneo; alCambiar: () => v
         {!confirmando ? (
           <button
             onClick={() => setConfirmando(true)}
-            className="btn-peligro"
+            className="btn-primario"
           >
             Borrar torneo…
           </button>
         ) : (
           <div className="flex flex-col gap-2">
-            <label className="text-sm">
+            <label className="etiqueta">
               Para confirmar, escribe el nombre del torneo: <strong>{torneo.nombre}</strong>
               <input
                 value={escrito}
@@ -386,7 +385,7 @@ function BotonReenviar({ torneoId, nombre, correo }: { torneoId: string; nombre:
   return (
     <>
       {" · "}
-      <button onClick={reenviar} disabled={estado === "enviando"} className="underline">
+      <button onClick={reenviar} disabled={estado === "enviando"} className="font-semibold text-bosque">
         {estado === "enviando" ? "Enviando…" : estado === "ok" ? "Enviado ✓" : "Reenviar correo"}
       </button>
       {estado.startsWith("Error") && <span className="text-arcilla-oscura"> {estado}</span>}
@@ -420,8 +419,8 @@ function InvitarForm({ torneoId, alTerminar }: { torneoId: string; alTerminar: (
   }
 
   return (
-    <form onSubmit={enviar} className="tarjeta mb-4 flex flex-col gap-2">
-      <h3 className="font-medium">Añadir jugador</h3>
+    <form onSubmit={enviar} className="tarjeta flex flex-col gap-3">
+      <h3 className="titulo-3">Añadir jugador</h3>
       <input
         required
         value={nombre}
@@ -474,9 +473,9 @@ function GenerarCalendario({ torneoId, alTerminar }: { torneoId: string; alTermi
   }
 
   return (
-    <form onSubmit={generar} className="tarjeta flex flex-col gap-2">
-      <h3 className="font-medium">Generar calendario</h3>
-      <label className="flex flex-col gap-1 text-sm">
+    <form onSubmit={generar} className="tarjeta flex flex-col gap-3">
+      <h3 className="titulo-3">Generar calendario</h3>
+      <label className="etiqueta">
         Fecha límite de la primera ronda (opcional)
         <input
           type="date"
@@ -485,7 +484,7 @@ function GenerarCalendario({ torneoId, alTerminar }: { torneoId: string; alTermi
           className="campo"
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm">
+      <label className="etiqueta">
         Días entre rondas
         <input
           type="number"
@@ -496,7 +495,7 @@ function GenerarCalendario({ torneoId, alTerminar }: { torneoId: string; alTermi
           className="campo"
         />
       </label>
-      <button disabled={generando} className="btn-primario">
+      <button disabled={generando} className="btn-verde">
         {generando ? "Generando…" : "Generar partidos"}
       </button>
       {error && <p className="text-sm text-arcilla-oscura">{error}</p>}
@@ -597,35 +596,35 @@ function PartidoCard({
   const vencido = partido.estado === "pendiente" && partido.fecha_limite !== null && partido.fecha_limite < hoy;
 
   return (
-    <li className="tarjeta">
+    <li className={`tarjeta ${abierto ? "border-2 border-bosque" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-medium">
+        <p className="font-semibold">
           <span className={partido.ganador_id === partido.jugador_a_id ? "underline" : ""}>{nombreA}</span>
-          {" vs "}
+          <span className="text-suave"> vs </span>
           <span className={partido.ganador_id === partido.jugador_b_id ? "underline" : ""}>{nombreB}</span>
         </p>
-        <p className="text-sm">
-          {partido.estado === "jugado" ? (
-            <span>{setsOrdenados.map((s) => `${s.juegos_a}-${s.juegos_b}`).join("  ")}</span>
-          ) : partido.fecha_limite ? (
-            <span className={vencido ? "text-arcilla-oscura" : "text-suave"}>
-              {vencido ? "Plazo vencido: " : "Hasta el "}
-              {formatearFecha(partido.fecha_limite)}
-            </span>
-          ) : (
-            <span className="text-suave">Pendiente</span>
-          )}
-        </p>
+        {partido.estado === "jugado" ? (
+          <p className="font-display text-xl font-bold text-bosque">
+            {setsOrdenados.map((s) => `${s.juegos_a}-${s.juegos_b}`).join("  ")}
+          </p>
+        ) : partido.fecha_limite ? (
+          <p className={vencido ? "pildora bg-aviso text-arcilla-oscura" : "text-sm text-suave"}>
+            {vencido ? "Plazo vencido: " : "Hasta el "}
+            {formatearFecha(partido.fecha_limite)}
+          </p>
+        ) : (
+          <p className="text-sm text-suave">Pendiente</p>
+        )}
       </div>
 
       {puedeEditar && !abierto && (
-        <button onClick={() => setAbierto(true)} className="mt-2 enlace-volver">
+        <button onClick={() => setAbierto(true)} className="enlace-volver mt-2">
           {partido.estado === "jugado" ? "Corregir resultado" : "Apuntar resultado"}
         </button>
       )}
 
       {abierto && (
-        <form onSubmit={guardar} className="mt-3 flex flex-col gap-2">
+        <form onSubmit={guardar} className="mt-3 flex flex-col gap-3">
           <p className="text-xs text-suave">
             Escribe solo los sets que se han jugado. Cuando alguien gana el partido, los sets que sobran se
             bloquean.
@@ -634,7 +633,7 @@ function PartidoCard({
             const bloqueado = decididoEn !== null && i > decididoEn;
             return (
             <div key={i} className={`flex items-center gap-2 text-sm ${bloqueado ? "opacity-40" : ""}`}>
-              <span className="w-12">Set {i + 1}</span>
+              <span className="w-12 font-semibold">Set {i + 1}</span>
               <input
                 type="number"
                 min={0}
