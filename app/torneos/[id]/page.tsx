@@ -108,7 +108,7 @@ function TorneoContenido() {
     return (
       <main className="mx-auto max-w-2xl p-6">
         <p className="mb-4">Entra para ver este torneo.</p>
-        <Link href="/login" className="rounded bg-foreground px-4 py-2 text-background">
+        <Link href="/login" className="btn-primario">
           Entrar
         </Link>
       </main>
@@ -120,7 +120,7 @@ function TorneoContenido() {
   if (estado === "no-encontrado" || !torneo) {
     return (
       <main className="mx-auto max-w-2xl p-6">
-        <Link href="/" className="text-sm underline">← Mis torneos</Link>
+        <Link href="/" className="enlace-volver">← Mis torneos</Link>
         <p className="mt-4">No encontramos este torneo, o no tienes acceso a él.</p>
       </main>
     );
@@ -132,23 +132,25 @@ function TorneoContenido() {
 
   return (
     <main className="mx-auto max-w-2xl p-6">
-      <Link href="/" className="text-sm underline">← Mis torneos</Link>
-      <h1 className="mb-1 mt-2 text-2xl font-bold">{torneo.nombre}</h1>
+      <Link href="/" className="enlace-volver">← Mis torneos</Link>
+      <div className="hero mb-6 mt-3">
+        <p className="mb-1 text-sm text-lima">
+          Al mejor de {torneo.sets_por_partido} {torneo.sets_por_partido === 1 ? "set" : "sets"} · sets a{" "}
+          {torneo.juegos_por_set} juegos {esOrganizador && "· Eres el organizador"}
+        </p>
+        <h1 className="titulo-hero">{torneo.nombre}</h1>
+      </div>
       {torneo.cancelado_en && (
-        <p className="mb-4 rounded border border-red-600 p-3 text-sm text-red-700">
+        <p className="mb-6 caja-aviso text-sm">
           Este torneo está cancelado. Se conserva todo, pero no se pueden apuntar resultados ni añadir jugadores.
         </p>
       )}
-      <p className="mb-6 text-sm opacity-70">
-        Al mejor de {torneo.sets_por_partido} {torneo.sets_por_partido === 1 ? "set" : "sets"} ·{" "}
-        sets a {torneo.juegos_por_set} juegos {esOrganizador && "· Eres el organizador"}
-      </p>
 
       {/* CLASIFICACIÓN */}
       <section className="mb-8">
-        <h2 className="mb-2 text-lg font-semibold">Clasificación</h2>
+        <h2 className="titulo-2 mb-2">Clasificación</h2>
         {tabla.length === 0 ? (
-          <p className="text-sm opacity-70">Aún no hay jugadores.</p>
+          <p className="text-sm text-suave">Aún no hay jugadores.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -167,7 +169,7 @@ function TorneoContenido() {
               <tbody>
                 {tabla.map((f) => (
                   <tr key={f.jugador_id} className="border-b last:border-0">
-                    <td className="py-1 pr-2">{f.posicion}</td>
+                    <td className={`py-1 pr-2 font-bold ${f.posicion === 1 ? "text-arcilla" : ""}`}>{f.posicion}</td>
                     <td className="py-1 pr-2 font-medium">{f.nombre}</td>
                     <td className="py-1 pr-2">{f.jugados}</td>
                     <td className="py-1 pr-2">{f.ganados}</td>
@@ -185,9 +187,9 @@ function TorneoContenido() {
 
       {/* PARTIDOS */}
       <section className="mb-8">
-        <h2 className="mb-2 text-lg font-semibold">Partidos</h2>
+        <h2 className="titulo-2 mb-2">Partidos</h2>
         {!calendarioGenerado && (
-          <p className="text-sm opacity-70">
+          <p className="text-sm text-suave">
             {esOrganizador
               ? "Invita a los jugadores y genera el calendario cuando estén todos."
               : "El organizador aún no ha generado el calendario."}
@@ -209,17 +211,17 @@ function TorneoContenido() {
 
       {/* JUGADORES */}
       <section className="mb-8">
-        <h2 className="mb-2 text-lg font-semibold">Jugadores ({participantes.length})</h2>
+        <h2 className="titulo-2 mb-2">Jugadores ({participantes.length})</h2>
         <ul className="mb-4 flex flex-col gap-1 text-sm">
           {participantes.map((p) => (
             <li key={p.jugador_id}>
               {p.jugadores?.nombre}
               {esOrganizador && p.jugadores && (
-                <span className="opacity-60">
+                <span className="text-suave">
                   {" · "}
                   {p.jugadores.correo}
                   {p.jugadores.correo_rebotado && (
-                    <span className="text-red-600" title={p.jugadores.rebote_motivo ?? ""}>
+                    <span className="text-arcilla-oscura" title={p.jugadores.rebote_motivo ?? ""}>
                       {" "}
                       ⚠ Este correo no existe o no recibe mensajes. Revísalo.
                     </span>
@@ -288,12 +290,12 @@ function ZonaPeligro({ torneo, alCambiar }: { torneo: Torneo; alCambiar: () => v
   }
 
   return (
-    <section className="mb-8 rounded border border-red-600 p-4">
-      <h2 className="mb-3 text-lg font-semibold text-red-700">Zona de peligro</h2>
+    <section className="mb-8 zona-peligro">
+      <h2 className="titulo-2 mb-3">Zona de peligro</h2>
 
       <div className="mb-4">
         <h3 className="font-medium">{cancelado ? "Reactivar torneo" : "Cancelar torneo"}</h3>
-        <p className="mb-2 text-sm opacity-80">
+        <p className="mb-2 text-sm text-suave">
           {cancelado
             ? "El torneo vuelve a estar activo y se pueden apuntar resultados otra vez."
             : "El torneo queda congelado: se conservan jugadores, partidos y resultados, pero no se podrán apuntar más resultados ni añadir jugadores. Es reversible: puedes reactivarlo cuando quieras."}
@@ -301,7 +303,7 @@ function ZonaPeligro({ torneo, alCambiar }: { torneo: Torneo; alCambiar: () => v
         <button
           onClick={() => cambiarCancelado(!cancelado)}
           disabled={ocupado}
-          className="rounded border px-3 py-1 text-sm disabled:opacity-50"
+          className="btn-secundario"
         >
           {cancelado ? "Reactivar torneo" : "Cancelar torneo"}
         </button>
@@ -309,14 +311,14 @@ function ZonaPeligro({ torneo, alCambiar }: { torneo: Torneo; alCambiar: () => v
 
       <div>
         <h3 className="font-medium">Borrar torneo para siempre</h3>
-        <p className="mb-2 text-sm opacity-80">
+        <p className="mb-2 text-sm text-suave">
           Se eliminan el torneo, sus jugadores inscritos, todos los partidos y todos los resultados.{" "}
           <strong>No se puede deshacer.</strong> Si solo quieres dejar de usarlo, es mejor cancelarlo.
         </p>
         {!confirmando ? (
           <button
             onClick={() => setConfirmando(true)}
-            className="rounded border border-red-600 px-3 py-1 text-sm text-red-700"
+            className="btn-peligro"
           >
             Borrar torneo…
           </button>
@@ -327,7 +329,7 @@ function ZonaPeligro({ torneo, alCambiar }: { torneo: Torneo; alCambiar: () => v
               <input
                 value={escrito}
                 onChange={(e) => setEscrito(e.target.value)}
-                className="mt-1 w-full rounded border p-2"
+                className="campo mt-1 w-full"
                 autoComplete="off"
               />
             </label>
@@ -335,7 +337,7 @@ function ZonaPeligro({ torneo, alCambiar }: { torneo: Torneo; alCambiar: () => v
               <button
                 onClick={borrar}
                 disabled={ocupado || escrito.trim() !== torneo.nombre.trim()}
-                className="rounded bg-red-700 px-3 py-1 text-sm text-white disabled:opacity-40"
+                className="btn-primario"
               >
                 {ocupado ? "Borrando…" : "Borrar definitivamente"}
               </button>
@@ -344,7 +346,7 @@ function ZonaPeligro({ torneo, alCambiar }: { torneo: Torneo; alCambiar: () => v
                   setConfirmando(false);
                   setEscrito("");
                 }}
-                className="rounded border px-3 py-1 text-sm"
+                className="btn-secundario"
               >
                 No borrar
               </button>
@@ -352,7 +354,7 @@ function ZonaPeligro({ torneo, alCambiar }: { torneo: Torneo; alCambiar: () => v
           </div>
         )}
       </div>
-      {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-3 text-sm text-arcilla-oscura">{error}</p>}
     </section>
   );
 }
@@ -387,7 +389,7 @@ function BotonReenviar({ torneoId, nombre, correo }: { torneoId: string; nombre:
       <button onClick={reenviar} disabled={estado === "enviando"} className="underline">
         {estado === "enviando" ? "Enviando…" : estado === "ok" ? "Enviado ✓" : "Reenviar correo"}
       </button>
-      {estado.startsWith("Error") && <span className="text-red-600"> {estado}</span>}
+      {estado.startsWith("Error") && <span className="text-arcilla-oscura"> {estado}</span>}
     </>
   );
 }
@@ -418,14 +420,14 @@ function InvitarForm({ torneoId, alTerminar }: { torneoId: string; alTerminar: (
   }
 
   return (
-    <form onSubmit={enviar} className="mb-4 flex flex-col gap-2 rounded border p-4">
+    <form onSubmit={enviar} className="tarjeta mb-4 flex flex-col gap-2">
       <h3 className="font-medium">Añadir jugador</h3>
       <input
         required
         value={nombre}
         onChange={(e) => setNombre(e.target.value)}
         placeholder="Nombre"
-        className="rounded border p-2"
+        className="campo"
       />
       <input
         required
@@ -433,14 +435,14 @@ function InvitarForm({ torneoId, alTerminar }: { torneoId: string; alTerminar: (
         value={correo}
         onChange={(e) => setCorreo(e.target.value)}
         placeholder="correo@ejemplo.com"
-        className="rounded border p-2"
+        className="campo"
       />
-      <button disabled={enviando} className="rounded bg-foreground p-2 text-background disabled:opacity-50">
+      <button disabled={enviando} className="btn-primario">
         {enviando ? "Añadiendo…" : "Añadir"}
       </button>
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      {aviso && <p className="text-sm text-green-700">{aviso}</p>}
-      <p className="text-xs opacity-60">
+      {error && <p className="text-sm text-arcilla-oscura">{error}</p>}
+      {aviso && <p className="text-sm text-bosque">{aviso}</p>}
+      <p className="text-xs text-suave">
         Le llegará un correo avisándole. Para entrar, debe usar este mismo correo en la pantalla de entrar.
       </p>
     </form>
@@ -472,7 +474,7 @@ function GenerarCalendario({ torneoId, alTerminar }: { torneoId: string; alTermi
   }
 
   return (
-    <form onSubmit={generar} className="flex flex-col gap-2 rounded border p-4">
+    <form onSubmit={generar} className="tarjeta flex flex-col gap-2">
       <h3 className="font-medium">Generar calendario</h3>
       <label className="flex flex-col gap-1 text-sm">
         Fecha límite de la primera ronda (opcional)
@@ -480,7 +482,7 @@ function GenerarCalendario({ torneoId, alTerminar }: { torneoId: string; alTermi
           type="date"
           value={primerPlazo}
           onChange={(e) => setPrimerPlazo(e.target.value)}
-          className="rounded border p-2"
+          className="campo"
         />
       </label>
       <label className="flex flex-col gap-1 text-sm">
@@ -491,13 +493,13 @@ function GenerarCalendario({ torneoId, alTerminar }: { torneoId: string; alTermi
           required
           value={dias}
           onChange={(e) => setDias(e.target.value)}
-          className="rounded border p-2"
+          className="campo"
         />
       </label>
-      <button disabled={generando} className="rounded bg-foreground p-2 text-background disabled:opacity-50">
+      <button disabled={generando} className="btn-primario">
         {generando ? "Generando…" : "Generar partidos"}
       </button>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-arcilla-oscura">{error}</p>}
     </form>
   );
 }
@@ -595,7 +597,7 @@ function PartidoCard({
   const vencido = partido.estado === "pendiente" && partido.fecha_limite !== null && partido.fecha_limite < hoy;
 
   return (
-    <li className="rounded border p-4">
+    <li className="tarjeta">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium">
           <span className={partido.ganador_id === partido.jugador_a_id ? "underline" : ""}>{nombreA}</span>
@@ -606,25 +608,25 @@ function PartidoCard({
           {partido.estado === "jugado" ? (
             <span>{setsOrdenados.map((s) => `${s.juegos_a}-${s.juegos_b}`).join("  ")}</span>
           ) : partido.fecha_limite ? (
-            <span className={vencido ? "text-red-600" : "opacity-70"}>
+            <span className={vencido ? "text-arcilla-oscura" : "text-suave"}>
               {vencido ? "Plazo vencido: " : "Hasta el "}
               {formatearFecha(partido.fecha_limite)}
             </span>
           ) : (
-            <span className="opacity-70">Pendiente</span>
+            <span className="text-suave">Pendiente</span>
           )}
         </p>
       </div>
 
       {puedeEditar && !abierto && (
-        <button onClick={() => setAbierto(true)} className="mt-2 text-sm underline">
+        <button onClick={() => setAbierto(true)} className="mt-2 enlace-volver">
           {partido.estado === "jugado" ? "Corregir resultado" : "Apuntar resultado"}
         </button>
       )}
 
       {abierto && (
         <form onSubmit={guardar} className="mt-3 flex flex-col gap-2">
-          <p className="text-xs opacity-70">
+          <p className="text-xs text-suave">
             Escribe solo los sets que se han jugado. Cuando alguien gana el partido, los sets que sobran se
             bloquean.
           </p>
@@ -641,7 +643,7 @@ function PartidoCard({
                 value={f.a}
                 disabled={bloqueado}
                 onChange={(e) => setFilas(filas.map((x, j) => (j === i ? { ...x, a: e.target.value } : x)))}
-                className="w-16 rounded border p-1"
+                className="campo w-20 p-2"
               />
               <span>{nombreA}</span>
               <span>–</span>
@@ -653,7 +655,7 @@ function PartidoCard({
                 value={f.b}
                 disabled={bloqueado}
                 onChange={(e) => setFilas(filas.map((x, j) => (j === i ? { ...x, b: e.target.value } : x)))}
-                className="w-16 rounded border p-1"
+                className="campo w-20 p-2"
               />
               <span>{nombreB}</span>
               {bloqueado && <span className="text-xs">No hace falta</span>}
@@ -661,14 +663,14 @@ function PartidoCard({
             );
           })}
           <div className="flex gap-2">
-            <button disabled={guardando} className="rounded bg-foreground px-3 py-1 text-background disabled:opacity-50">
+            <button disabled={guardando} className="btn-primario">
               {guardando ? "Guardando…" : "Guardar"}
             </button>
-            <button type="button" onClick={() => setAbierto(false)} className="rounded border px-3 py-1">
+            <button type="button" onClick={() => setAbierto(false)} className="btn-secundario">
               Cancelar
             </button>
           </div>
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm text-arcilla-oscura">{error}</p>}
         </form>
       )}
     </li>

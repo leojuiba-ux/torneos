@@ -32,11 +32,20 @@ export default function Home() {
   if (!user) {
     return (
       <main className="mx-auto max-w-2xl p-6">
-        <h1 className="mb-2 text-3xl font-bold">Rondia</h1>
-        <p className="mb-6">Organiza tus ligas y torneos sin perseguir a nadie por WhatsApp.</p>
-        <Link href="/login" className="rounded bg-foreground px-4 py-2 text-background">
+        <div className="hero mb-6 flex flex-col gap-3 p-6">
+          <h1 className="titulo-hero">Tu liga, sin perseguir a nadie</h1>
+          <p className="text-base leading-relaxed">
+            Calendario, resultados y clasificación en un solo sitio. Se acabaron los mensajes de WhatsApp.
+          </p>
+        </div>
+        <Link href="/login" className="btn-primario mb-6 block">
           Entrar
         </Link>
+        <ol className="flex flex-col gap-2 text-sm text-suave">
+          <li><strong className="text-bosque">1.</strong> El organizador crea el torneo y añade a los jugadores.</li>
+          <li><strong className="text-bosque">2.</strong> A cada jugador le llega un correo con su código.</li>
+          <li><strong className="text-bosque">3.</strong> Cada uno apunta sus resultados y la tabla se actualiza sola.</li>
+        </ol>
       </main>
     );
   }
@@ -44,8 +53,8 @@ export default function Home() {
   return (
     <main className="mx-auto max-w-2xl p-6">
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Mis torneos</h1>
-        <Link href="/torneos/nuevo" className="rounded bg-foreground px-4 py-2 text-background">
+        <h1 className="titulo-1">Mis torneos</h1>
+        <Link href="/torneos/nuevo" className="btn-primario">
           Crear torneo
         </Link>
       </div>
@@ -60,12 +69,19 @@ export default function Home() {
           <li key={t.id}>
             <Link
               href={`/torneos/${t.id}`}
-              className="flex items-center justify-between rounded border p-4 hover:bg-black/5 dark:hover:bg-white/10"
+              className="tarjeta flex items-center justify-between hover:bg-white/60"
             >
-              <span className={`font-medium ${t.cancelado_en ? "line-through opacity-60" : ""}`}>{t.nombre}</span>
-              <span className="text-sm opacity-70">
-                {t.cancelado_en && "Cancelado · "}
-                {t.creado_por === user.id ? "Organizador" : "Jugador"}
+              <span className={`font-medium ${t.cancelado_en ? "line-through text-suave" : ""}`}>{t.nombre}</span>
+              <span
+                className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                  t.cancelado_en
+                    ? "bg-aviso text-arcilla-oscura"
+                    : t.creado_por === user.id
+                      ? "bg-lima text-bosque"
+                      : "bg-borde text-suave"
+                }`}
+              >
+                {t.cancelado_en ? "Cancelado" : t.creado_por === user.id ? "Organizador" : "Jugador"}
               </span>
             </Link>
           </li>

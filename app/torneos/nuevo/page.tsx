@@ -49,7 +49,7 @@ export default function NuevoTorneoPage() {
     return (
       <main className="mx-auto max-w-md p-6">
         <p className="mb-4">Para crear un torneo tienes que entrar primero.</p>
-        <Link href="/login" className="rounded bg-foreground px-4 py-2 text-background">
+        <Link href="/login" className="btn-primario">
           Entrar
         </Link>
       </main>
@@ -58,8 +58,8 @@ export default function NuevoTorneoPage() {
 
   return (
     <main className="mx-auto max-w-md p-6">
-      <Link href="/" className="text-sm underline">← Mis torneos</Link>
-      <h1 className="mb-4 mt-2 text-2xl font-bold">Nuevo torneo</h1>
+      <Link href="/" className="enlace-volver">← Mis torneos</Link>
+      <h1 className="titulo-1 mb-4 mt-2">Nuevo torneo</h1>
 
       <form onSubmit={crear} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1">
@@ -69,13 +69,13 @@ export default function NuevoTorneoPage() {
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
             placeholder="Liga de enero"
-            className="rounded border p-2"
+            className="campo"
           />
         </label>
 
         <label className="flex flex-col gap-1">
           Partidos al mejor de
-          <select value={sets} onChange={(e) => setSets(e.target.value)} className="rounded border p-2">
+          <select value={sets} onChange={(e) => setSets(e.target.value)} className="campo">
             <option value="1">1 set</option>
             <option value="3">3 sets</option>
             <option value="5">5 sets</option>
@@ -91,7 +91,7 @@ export default function NuevoTorneoPage() {
             required
             value={juegos}
             onChange={(e) => setJuegos(e.target.value)}
-            className="rounded border p-2"
+            className="campo"
           />
         </label>
 
@@ -101,14 +101,14 @@ export default function NuevoTorneoPage() {
             type="date"
             value={fechaInicio}
             onChange={(e) => setFechaInicio(e.target.value)}
-            className="rounded border p-2"
+            className="campo"
           />
         </label>
 
-        <button disabled={guardando} className="rounded bg-foreground p-2 text-background disabled:opacity-50">
+        <button disabled={guardando} className="btn-primario">
           {guardando ? "Creando…" : "Crear torneo"}
         </button>
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-arcilla-oscura">{error}</p>}
       </form>
     </main>
   );
