@@ -17,7 +17,7 @@ type Torneo = {
 };
 type Participante = {
   jugador_id: string;
-  jugadores: { nombre: string; correo: string } | null;
+  jugadores: { nombre: string; correo: string; correo_rebotado: boolean; rebote_motivo: string | null } | null;
 };
 type SetPartido = { numero_set: number; juegos_a: number; juegos_b: number };
 type Partido = {
@@ -68,7 +68,7 @@ function TorneoContenido() {
       supabase.from("torneos").select("*").eq("id", id).maybeSingle(),
       supabase
         .from("participantes")
-        .select("jugador_id, jugadores(nombre, correo)")
+        .select("jugador_id, jugadores(nombre, correo, correo_rebotado, rebote_motivo)")
         .eq("torneo_id", id),
       supabase
         .from("partidos")
@@ -212,6 +212,12 @@ function TorneoContenido() {
                 <span className="opacity-60">
                   {" · "}
                   {p.jugadores.correo}
+                  {p.jugadores.correo_rebotado && (
+                    <span className="text-red-600" title={p.jugadores.rebote_motivo ?? ""}>
+                      {" "}
+                      ⚠ Este correo no existe o no recibe mensajes. Revísalo.
+                    </span>
+                  )}
                   {!calendarioGenerado && (
                     <BotonReenviar torneoId={torneo.id} nombre={p.jugadores.nombre} correo={p.jugadores.correo} />
                   )}
