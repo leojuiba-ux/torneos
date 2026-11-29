@@ -15,6 +15,7 @@ type Torneo = {
   sets_por_partido: number;
   juegos_por_set: number;
   cancelado_en: string | null;
+  organizacion: string | null;
 };
 type Participante = {
   jugador_id: string;
@@ -129,11 +130,18 @@ function TorneoContenido() {
   const esOrganizador = torneo.creado_por === user.id;
   const nombres = new Map(participantes.map((p) => [p.jugador_id, p.jugadores?.nombre ?? "—"]));
   const calendarioGenerado = partidos.length > 0;
+  const estoyDentro = miJugadorId !== null && participantes.some((p) => p.jugador_id === miJugadorId);
+  const yaHaJugado = partidos.some(
+    (p) => p.estado === "jugado" && (p.jugador_a_id === miJugadorId || p.jugador_b_id === miJugadorId)
+  );
 
   return (
     <main className="mx-auto max-w-2xl p-6">
       <Link href="/" className="enlace-volver">← Mis torneos</Link>
       <div className="hero mb-6 mt-3">
+        {torneo.organizacion && (
+          <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-lima">{torneo.organizacion}</p>
+        )}
         <p className="mb-1 text-sm text-lima">
           Al mejor de {torneo.sets_por_partido} {torneo.sets_por_partido === 1 ? "set" : "sets"} · sets a{" "}
           {torneo.juegos_por_set} juegos {esOrganizador && "· Eres el organizador"}
@@ -246,8 +254,59 @@ function TorneoContenido() {
         )}
       </section>
 
+      {estoyDentro && !torneo.cancelado_en && (
+        <SalirDelTorneo torneoId={torneo.id} yaHaJugado={yaHaJugado} />
+      )}
+
       {esOrganizador && <ZonaPeligro torneo={torneo} alCambiar={cargar} />}
     </main>
+  );
+}
+
+function SalirDelTorneo({ torneoId, yaHaJugado }: { torneoId: string; yaHaJugado: boolean }) {
+  const router = useRouter();
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState("");
+
+  async function salir() {
+    if (
+      !confirm(
+        "Vas a SALIR de este torneo.\n\nSe borrarán tus partidos pendientes y tus rivales dejarán de tenerlos. Para volver a entrar, el organizador tendrá que invitarte otra vez.\n\n¿Continuar?"
+      )
+    )
+      return;
+    setOcupado(true);
+    setError("");
+    const { error } = await supabase.rpc("salir_del_torneo", { p_torneo: torneoId });
+    if (error) {
+      setOcupado(false);
+      setError(error.message);
+      return;
+    }
+    router.push("/");
+  }
+
+  return (
+    <section className="tarjeta mb-8 flex flex-col gap-2.5">
+      <h3 className="titulo-3">Salir del torneo</h3>
+      {yaHaJugado ? (
+        <p className="text-sm leading-relaxed text-suave">
+          Ya has jugado un partido, así que no puedes salir del torneo. Si hay algún problema, habla con el
+          organizador.
+        </p>
+      ) : (
+        <>
+          <p className="text-sm leading-relaxed text-suave">
+            Puedes salir mientras no hayas jugado ningún partido. Se borrarán tus partidos pendientes y tus
+            rivales dejarán de tenerlos. Si cambias de idea, el organizador tendrá que volver a invitarte.
+          </p>
+          <button onClick={salir} disabled={ocupado} className="btn-secundario self-start">
+            {ocupado ? "Saliendo…" : "Salir del torneo"}
+          </button>
+        </>
+      )}
+      {error && <p className="text-sm text-arcilla-oscura">{error}</p>}
+    </section>
   );
 }
 
