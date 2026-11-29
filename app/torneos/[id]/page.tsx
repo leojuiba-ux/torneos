@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/use-user";
 
@@ -14,6 +14,7 @@ type Torneo = {
   fecha_inicio: string | null;
   sets_por_partido: number;
   juegos_por_set: number;
+  cancelado_en: string | null;
 };
 type Participante = {
   jugador_id: string;
@@ -133,6 +134,11 @@ function TorneoContenido() {
     <main className="mx-auto max-w-2xl p-6">
       <Link href="/" className="text-sm underline">← Mis torneos</Link>
       <h1 className="mb-1 mt-2 text-2xl font-bold">{torneo.nombre}</h1>
+      {torneo.cancelado_en && (
+        <p className="mb-4 rounded border border-red-600 p-3 text-sm text-red-700">
+          Este torneo está cancelado. Se conserva todo, pero no se pueden apuntar resultados ni añadir jugadores.
+        </p>
+      )}
       <p className="mb-6 text-sm opacity-70">
         Al mejor de {torneo.sets_por_partido} {torneo.sets_por_partido === 1 ? "set" : "sets"} ·{" "}
         sets a {torneo.juegos_por_set} juegos {esOrganizador && "· Eres el organizador"}
@@ -194,7 +200,7 @@ function TorneoContenido() {
               partido={p}
               nombres={nombres}
               torneo={torneo}
-              puedeEditar={esOrganizador || p.jugador_a_id === miJugadorId || p.jugador_b_id === miJugadorId}
+              puedeEditar={!torneo.cancelado_en && (esOrganizador || p.jugador_a_id === miJugadorId || p.jugador_b_id === miJugadorId)}
               alGuardar={cargar}
             />
           ))}
@@ -218,7 +224,7 @@ function TorneoContenido() {
                       ⚠ Este correo no existe o no recibe mensajes. Revísalo.
                     </span>
                   )}
-                  {!calendarioGenerado && (
+                  {!calendarioGenerado && !torneo.cancelado_en && (
                     <BotonReenviar torneoId={torneo.id} nombre={p.jugadores.nombre} correo={p.jugadores.correo} />
                   )}
                 </span>
@@ -227,7 +233,7 @@ function TorneoContenido() {
           ))}
         </ul>
 
-        {esOrganizador && !calendarioGenerado && (
+        {esOrganizador && !calendarioGenerado && !torneo.cancelado_en && (
           <>
             <InvitarForm torneoId={torneo.id} alTerminar={cargar} />
             {participantes.length >= 2 && (
@@ -236,7 +242,118 @@ function TorneoContenido() {
           </>
         )}
       </section>
+
+      {esOrganizador && <ZonaPeligro torneo={torneo} alCambiar={cargar} />}
     </main>
+  );
+}
+
+function ZonaPeligro({ torneo, alCambiar }: { torneo: Torneo; alCambiar: () => void }) {
+  const router = useRouter();
+  const [confirmando, setConfirmando] = useState(false);
+  const [escrito, setEscrito] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState("");
+  const cancelado = torneo.cancelado_en !== null;
+
+  async function cambiarCancelado(valor: boolean) {
+    const texto = valor
+      ? "Vas a CANCELAR este torneo.\n\nSe conservarán los jugadores, partidos y resultados, pero nadie podrá apuntar resultados ni añadir jugadores. Podrás reactivarlo cuando quieras.\n\n¿Continuar?"
+      : "Vas a REACTIVAR este torneo. Se podrán volver a apuntar resultados.\n\n¿Continuar?";
+    if (!confirm(texto)) return;
+    setOcupado(true);
+    setError("");
+    const { error } = await supabase
+      .from("torneos")
+      .update({ cancelado_en: valor ? new Date().toISOString() : null })
+      .eq("id", torneo.id);
+    setOcupado(false);
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    alCambiar();
+  }
+
+  async function borrar() {
+    setOcupado(true);
+    setError("");
+    const { error } = await supabase.from("torneos").delete().eq("id", torneo.id);
+    if (error) {
+      setOcupado(false);
+      setError(error.message);
+      return;
+    }
+    router.push("/");
+  }
+
+  return (
+    <section className="mb-8 rounded border border-red-600 p-4">
+      <h2 className="mb-3 text-lg font-semibold text-red-700">Zona de peligro</h2>
+
+      <div className="mb-4">
+        <h3 className="font-medium">{cancelado ? "Reactivar torneo" : "Cancelar torneo"}</h3>
+        <p className="mb-2 text-sm opacity-80">
+          {cancelado
+            ? "El torneo vuelve a estar activo y se pueden apuntar resultados otra vez."
+            : "El torneo queda congelado: se conservan jugadores, partidos y resultados, pero no se podrán apuntar más resultados ni añadir jugadores. Es reversible: puedes reactivarlo cuando quieras."}
+        </p>
+        <button
+          onClick={() => cambiarCancelado(!cancelado)}
+          disabled={ocupado}
+          className="rounded border px-3 py-1 text-sm disabled:opacity-50"
+        >
+          {cancelado ? "Reactivar torneo" : "Cancelar torneo"}
+        </button>
+      </div>
+
+      <div>
+        <h3 className="font-medium">Borrar torneo para siempre</h3>
+        <p className="mb-2 text-sm opacity-80">
+          Se eliminan el torneo, sus jugadores inscritos, todos los partidos y todos los resultados.{" "}
+          <strong>No se puede deshacer.</strong> Si solo quieres dejar de usarlo, es mejor cancelarlo.
+        </p>
+        {!confirmando ? (
+          <button
+            onClick={() => setConfirmando(true)}
+            className="rounded border border-red-600 px-3 py-1 text-sm text-red-700"
+          >
+            Borrar torneo…
+          </button>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <label className="text-sm">
+              Para confirmar, escribe el nombre del torneo: <strong>{torneo.nombre}</strong>
+              <input
+                value={escrito}
+                onChange={(e) => setEscrito(e.target.value)}
+                className="mt-1 w-full rounded border p-2"
+                autoComplete="off"
+              />
+            </label>
+            <div className="flex gap-2">
+              <button
+                onClick={borrar}
+                disabled={ocupado || escrito.trim() !== torneo.nombre.trim()}
+                className="rounded bg-red-700 px-3 py-1 text-sm text-white disabled:opacity-40"
+              >
+                {ocupado ? "Borrando…" : "Borrar definitivamente"}
+              </button>
+              <button
+                onClick={() => {
+                  setConfirmando(false);
+                  setEscrito("");
+                }}
+                className="rounded border px-3 py-1 text-sm"
+              >
+                No borrar
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+      {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+    </section>
   );
 }
 
