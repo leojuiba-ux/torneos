@@ -62,7 +62,7 @@ export default function NuevoTorneoPage() {
       <h1 className="titulo-1 mb-4 mt-2">Nuevo torneo</h1>
 
       <form onSubmit={crear} className="flex flex-col gap-4">
-        <label className="flex flex-col gap-1">
+        <label className="etiqueta">
           Nombre
           <input
             required
@@ -73,7 +73,7 @@ export default function NuevoTorneoPage() {
           />
         </label>
 
-        <label className="flex flex-col gap-1">
+        <label className="etiqueta">
           Partidos al mejor de
           <select value={sets} onChange={(e) => setSets(e.target.value)} className="campo">
             <option value="1">1 set</option>
@@ -82,7 +82,7 @@ export default function NuevoTorneoPage() {
           </select>
         </label>
 
-        <label className="flex flex-col gap-1">
+        <label className="etiqueta">
           Juegos por set
           <input
             type="number"
@@ -95,7 +95,7 @@ export default function NuevoTorneoPage() {
           />
         </label>
 
-        <label className="flex flex-col gap-1">
+        <label className="etiqueta">
           Fecha de inicio (opcional)
           <input
             type="date"
