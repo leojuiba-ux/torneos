@@ -10,6 +10,7 @@ type TorneoResumen = {
   nombre: string;
   deporte: string;
   creado_por: string;
+  cancelado_en: string | null;
 };
 
 export default function Home() {
@@ -21,7 +22,7 @@ export default function Home() {
     // Gracias a las reglas de seguridad, solo llegan los torneos que organizas o en los que juegas.
     supabase
       .from("torneos")
-      .select("id, nombre, deporte, creado_por")
+      .select("id, nombre, deporte, creado_por, cancelado_en")
       .order("creado_en", { ascending: false })
       .then(({ data }) => setTorneos((data ?? []) as TorneoResumen[]));
   }, [user]);
@@ -61,8 +62,9 @@ export default function Home() {
               href={`/torneos/${t.id}`}
               className="flex items-center justify-between rounded border p-4 hover:bg-black/5 dark:hover:bg-white/10"
             >
-              <span className="font-medium">{t.nombre}</span>
+              <span className={`font-medium ${t.cancelado_en ? "line-through opacity-60" : ""}`}>{t.nombre}</span>
               <span className="text-sm opacity-70">
+                {t.cancelado_en && "Cancelado · "}
                 {t.creado_por === user.id ? "Organizador" : "Jugador"}
               </span>
             </Link>
