@@ -48,7 +48,7 @@ export default function LoginPage() {
 
   return (
     <main className="mx-auto max-w-sm p-8">
-      <h1 className="mb-4 text-2xl font-bold">Entrar</h1>
+      <h1 className="titulo-1 mb-4">Entrar</h1>
 
       {step === "email" && (
         <form onSubmit={sendCode} className="flex flex-col gap-3">
@@ -58,9 +58,9 @@ export default function LoginPage() {
             placeholder="tu@correo.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="rounded border p-2"
+            className="campo"
           />
-          <button className="rounded bg-black p-2 text-white">
+          <button className="btn-primario">
             Enviar código
           </button>
         </form>
@@ -73,16 +73,16 @@ export default function LoginPage() {
             placeholder="Código del correo"
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            className="rounded border p-2"
+            className="campo"
           />
-          <button className="rounded bg-black p-2 text-white">Entrar</button>
+          <button className="btn-primario">Entrar</button>
         </form>
       )}
 
       {message && <p className="mt-4 text-sm">{message}</p>}
 
       {step === "done" && (
-        <Link href="/" className="mt-4 inline-block rounded bg-black px-4 py-2 text-white">
+        <Link href="/" className="btn-primario mt-4">
           Ir a mis torneos
         </Link>
       )}

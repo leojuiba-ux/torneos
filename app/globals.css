@@ -1,26 +1,131 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Paleta de Rondia (estilo B1: arcilla y bosque) */
+@theme {
+  --color-arena: #fff6ec;
+  --color-tinta: #14301f;
+  --color-bosque: #14532d;
+  --color-arcilla: #d43e09;
+  --color-arcilla-oscura: #9a2a04;
+  --color-lima: #d9f24b;
+  --color-suave: #55645a;
+  --color-borde: #ebd9c6;
+  --color-aviso: #fbe1d6;
+  --color-campo: #d9c7b0;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-barlow), "Arial Narrow", sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-arena);
+  color: var(--color-tinta);
+}
+
+/* Bordes del color de la paleta por defecto */
+*,
+::before,
+::after {
+  border-color: var(--color-borde);
+}
+
+@layer components {
+  .titulo-1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 2.5rem;
+    line-height: 1;
+    color: var(--color-bosque);
+  }
+  .titulo-2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 1.5rem;
+    line-height: 1.1;
+    color: var(--color-bosque);
+  }
+  .titulo-hero {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 2.75rem;
+    line-height: 1;
+  }
+  .hero {
+    background: var(--color-bosque);
+    color: var(--color-arena);
+    border-radius: 14px;
+    padding: 1.25rem;
+  }
+  .tarjeta {
+    background: #fff;
+    border: 1px solid var(--color-borde);
+    border-radius: 14px;
+    padding: 1rem;
+  }
+  .campo {
+    padding: 0.75rem;
+    border: 1px solid var(--color-campo);
+    border-radius: 10px;
+    background: #fff;
+    font-size: 1rem;
+  }
+  .btn-primario {
+    display: inline-block;
+    text-align: center;
+    background: var(--color-arcilla);
+    color: #fff;
+    border-radius: 12px;
+    padding: 0.7rem 1.25rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+  }
+  .btn-primario:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-secundario {
+    display: inline-block;
+    border: 2px solid var(--color-bosque);
+    color: var(--color-bosque);
+    border-radius: 10px;
+    padding: 0.4rem 0.9rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .btn-secundario:disabled {
+    opacity: 0.5;
+  }
+  .btn-peligro {
+    display: inline-block;
+    border: 2px solid var(--color-arcilla);
+    color: var(--color-arcilla-oscura);
+    border-radius: 10px;
+    padding: 0.4rem 0.9rem;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .zona-peligro {
+    border: 2px solid var(--color-arcilla);
+    border-radius: 14px;
+    padding: 1rem;
+  }
+  .caja-aviso {
+    background: var(--color-aviso);
+    color: var(--color-arcilla-oscura);
+    border-radius: 10px;
+    padding: 0.75rem;
+  }
+  .enlace-volver {
+    color: var(--color-bosque);
+    font-weight: 600;
+    font-size: 0.875rem;
+  }
 }
