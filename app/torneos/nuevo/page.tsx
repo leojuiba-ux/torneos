@@ -10,6 +10,7 @@ export default function NuevoTorneoPage() {
   const router = useRouter();
   const { user, loading } = useUser();
   const [nombre, setNombre] = useState("");
+  const [organizacion, setOrganizacion] = useState("");
   const [sets, setSets] = useState("3");
   const [juegos, setJuegos] = useState("6");
   const [fechaInicio, setFechaInicio] = useState("");
@@ -26,6 +27,7 @@ export default function NuevoTorneoPage() {
       .from("torneos")
       .insert({
         nombre: nombre.trim(),
+        organizacion: organizacion.trim() || null,
         deporte: "tenis",
         creado_por: user.id, // la regla de seguridad exige que sea tu propio usuario
         fecha_inicio: fechaInicio || null,
@@ -71,6 +73,20 @@ export default function NuevoTorneoPage() {
             placeholder="Liga de enero"
             className="campo"
           />
+        </label>
+
+        <label className="etiqueta">
+          Organización o club (opcional)
+          <input
+            maxLength={80}
+            value={organizacion}
+            onChange={(e) => setOrganizacion(e.target.value)}
+            placeholder="Club de Tenis Cocentaina"
+            className="campo"
+          />
+          <span className="text-xs font-normal text-suave">
+            Se mostrará en la cabecera del torneo, en tu lista y en el correo de invitación.
+          </span>
         </label>
 
         <label className="etiqueta">
