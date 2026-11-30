@@ -1,7 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Inter, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
-import Cabecera from "./components/cabecera";
+import Cabecera, { CabeceraBase } from "./components/cabecera";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -26,7 +27,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${inter.variable} ${barlow.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Cabecera />
+        {/* usePathname necesita un <Suspense> en esta versión de Next (cacheComponents activado). */}
+        <Suspense fallback={<CabeceraBase />}>
+          <Cabecera />
+        </Suspense>
         {children}
       </body>
     </html>

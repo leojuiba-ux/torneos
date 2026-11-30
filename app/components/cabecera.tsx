@@ -98,3 +98,18 @@ export default function Cabecera() {
     </header>
   );
 }
+
+// Cabecera mínima mientras se carga la completa (solo el logo).
+export function CabeceraBase() {
+  return (
+    <header className="border-b border-borde">
+      <div className="mx-auto flex max-w-2xl items-center px-6 py-3">
+        <span className="flex items-center gap-2 font-display text-2xl font-bold uppercase tracking-wide text-bosque">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.svg" alt="" width={32} height={32} className="rounded-lg" />
+          Rondia
+        </span>
+      </div>
+    </header>
+  );
+}
