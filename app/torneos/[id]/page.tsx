@@ -19,8 +19,9 @@ type Torneo = {
 };
 type Participante = {
   jugador_id: string;
-  jugadores: { nombre: string; correo: string; correo_rebotado: boolean; rebote_motivo: string | null } | null;
+  jugadores: { nombre: string } | null;
 };
+type CorreoJugador = { jugador_id: string; correo: string; correo_rebotado: boolean; rebote_motivo: string | null };
 type SetPartido = { numero_set: number; juegos_a: number; juegos_b: number };
 type Partido = {
   id: string;
@@ -62,15 +63,16 @@ function TorneoContenido() {
   const [partidos, setPartidos] = useState<Partido[]>([]);
   const [tabla, setTabla] = useState<FilaClasificacion[]>([]);
   const [miJugadorId, setMiJugadorId] = useState<string | null>(null);
+  const [correos, setCorreos] = useState<Map<string, CorreoJugador>>(new Map());
   const [estado, setEstado] = useState<"cargando" | "ok" | "no-encontrado">("cargando");
 
   const cargar = useCallback(async () => {
     if (!userId) return;
-    const [t, pa, pt, cl, yo] = await Promise.all([
+    const [t, pa, pt, cl, yo, co] = await Promise.all([
       supabase.from("torneos").select("*").eq("id", id).maybeSingle(),
       supabase
         .from("participantes")
-        .select("jugador_id, jugadores(nombre, correo, correo_rebotado, rebote_motivo)")
+        .select("jugador_id, jugadores(nombre)")
         .eq("torneo_id", id),
       supabase
         .from("partidos")
@@ -85,6 +87,8 @@ function TorneoContenido() {
         .eq("torneo_id", id)
         .order("posicion", { ascending: true }),
       supabase.from("jugadores").select("id").eq("user_id", userId).maybeSingle(),
+      // Los correos solo los entrega la base de datos al organizador del torneo.
+      supabase.rpc("correos_torneo", { p_torneo: id }),
     ]);
 
     if (!t.data) {
@@ -96,6 +100,7 @@ function TorneoContenido() {
     setPartidos((pt.data ?? []) as unknown as Partido[]);
     setTabla((cl.data ?? []) as FilaClasificacion[]);
     setMiJugadorId((yo.data as { id: string } | null)?.id ?? null);
+    setCorreos(new Map(((co.data ?? []) as CorreoJugador[]).map((c) => [c.jugador_id, c])));
     setEstado("ok");
   }, [id, userId]);
 
@@ -185,7 +190,9 @@ function TorneoContenido() {
                   {tabla.map((f) => (
                     <tr key={f.jugador_id} className="border-b last:border-0">
                       <td className={`py-2.5 pr-3 font-bold ${f.posicion === 1 ? "text-arcilla" : ""}`}>{f.posicion}</td>
-                      <td className="py-2.5 pr-3 font-semibold">{f.nombre}</td>
+                      <td className="py-2.5 pr-3 font-semibold">
+                        <Link href={`/jugador/${f.jugador_id}`} className="hover:underline">{f.nombre}</Link>
+                      </td>
                       <td className="py-2.5 pr-3">{f.jugados}</td>
                       <td className="py-2.5 pr-3">{f.ganados}</td>
                       <td className="py-2.5 pr-3">{f.perdidos}</td>
@@ -225,15 +232,17 @@ function TorneoContenido() {
           <div className="tarjeta mb-4 py-1 text-sm">
             {participantes.map((p) => (
               <div key={p.jugador_id} className="border-b py-3 last:border-0">
-                <p className="font-semibold">{p.jugadores?.nombre}</p>
-                {esOrganizador && p.jugadores && (
+                <p className="font-semibold">
+                  <Link href={`/jugador/${p.jugador_id}`} className="hover:underline">{p.jugadores?.nombre}</Link>
+                </p>
+                {esOrganizador && p.jugadores && correos.get(p.jugador_id) && (
                   <p className="text-suave">
-                    {p.jugadores.correo}
+                    {correos.get(p.jugador_id)!.correo}
                     {!calendarioGenerado && !torneo.cancelado_en && (
-                      <BotonReenviar torneoId={torneo.id} nombre={p.jugadores.nombre} correo={p.jugadores.correo} />
+                      <BotonReenviar torneoId={torneo.id} nombre={p.jugadores.nombre} correo={correos.get(p.jugador_id)!.correo} />
                     )}
-                    {p.jugadores.correo_rebotado && (
-                      <span className="block font-semibold text-arcilla-oscura" title={p.jugadores.rebote_motivo ?? ""}>
+                    {correos.get(p.jugador_id)!.correo_rebotado && (
+                      <span className="block font-semibold text-arcilla-oscura" title={correos.get(p.jugador_id)!.rebote_motivo ?? ""}>
                         ⚠ Este correo no existe o no recibe mensajes. Revísalo.
                       </span>
                     )}
@@ -658,9 +667,9 @@ function PartidoCard({
     <li className={`tarjeta ${abierto ? "border-2 border-bosque" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-semibold">
-          <span className={partido.ganador_id === partido.jugador_a_id ? "underline" : ""}>{nombreA}</span>
+          <Link href={`/jugador/${partido.jugador_a_id}`} className={`hover:underline ${partido.ganador_id === partido.jugador_a_id ? "underline" : ""}`}>{nombreA}</Link>
           <span className="text-suave"> vs </span>
-          <span className={partido.ganador_id === partido.jugador_b_id ? "underline" : ""}>{nombreB}</span>
+          <Link href={`/jugador/${partido.jugador_b_id}`} className={`hover:underline ${partido.ganador_id === partido.jugador_b_id ? "underline" : ""}`}>{nombreB}</Link>
         </p>
         {partido.estado === "jugado" ? (
           <p className="font-display text-xl font-bold text-bosque">

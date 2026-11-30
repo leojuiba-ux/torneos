@@ -1,0 +1,64 @@
+import Link from "next/link";
+
+export const metadata = { title: "Política de privacidad · Rondia" };
+
+export default function PoliticaPage() {
+  const h = "titulo-3 mt-2";
+  const p = "text-sm leading-relaxed";
+  return (
+    <main className="mx-auto flex max-w-2xl flex-col gap-3 p-6">
+      <Link href="/" className="enlace-volver">← Rondia</Link>
+      <h1 className="titulo-1">Política de privacidad</h1>
+      <p className="text-xs text-suave">Versión 2026-11. Borrador pendiente de revisión legal antes del lanzamiento público.</p>
+
+      <h2 className={h}>Quién trata tus datos</h2>
+      <p className={p}>
+        Rondia (gorondia.com) es una plataforma para organizar ligas y torneos amateur. Para cualquier duda sobre tus
+        datos puedes escribir al correo de contacto que figure en la web.
+      </p>
+
+      <h2 className={h}>Qué datos guardamos</h2>
+      <p className={p}>
+        Tu correo electrónico (para entrar con código, sin contraseña), tu nombre, un alias opcional, los torneos en los
+        que participas y los resultados de tus partidos. De ellos calculamos tus estadísticas.
+      </p>
+
+      <h2 className={h}>Quién ve qué</h2>
+      <p className={p}>
+        Tu perfil es privado por defecto: solo tú lo ves. Tú decides si tus números, torneos, historial y cara a cara los
+        ven tus compañeros de torneo o cualquier persona. Tu correo nunca se muestra a otros jugadores; solo lo ve el
+        organizador del torneo al que te invita.
+      </p>
+      <p className={p}>
+        Aunque tu perfil sea privado, los participantes de un mismo torneo ven entre sí el nombre y los resultados de
+        ese torneo, porque forman parte de su clasificación y calendario.
+      </p>
+
+      <h2 className={h}>Para qué los usamos</h2>
+      <p className={p}>
+        Para gestionar los torneos, enviarte invitaciones y códigos de acceso por correo y mostrar tus estadísticas.
+        No vendemos tus datos ni los usamos para publicidad.
+      </p>
+
+      <h2 className={h}>Menores de edad</h2>
+      <p className={p}>
+        Si eres menor de edad, necesitas el permiso de tu madre, padre o tutor para usar Rondia. Recomendamos mantener
+        el perfil en privado.
+      </p>
+
+      <h2 className={h}>Tus derechos</h2>
+      <p className={p}>
+        Puedes cambiar tu nombre, alias y correo y ajustar tu privacidad en cualquier momento desde tu cuenta. Puedes
+        borrar tu cuenta cuando quieras: se eliminan tu acceso y tus datos personales, y tus partidos ya jugados quedan
+        en los torneos de los demás como «Jugador eliminado». También puedes solicitar acceso, rectificación o supresión
+        de tus datos escribiéndonos.
+      </p>
+
+      <h2 className={h}>Dónde se guardan</h2>
+      <p className={p}>
+        Los datos se almacenan en servidores de Supabase (Unión Europea) y los correos se envían a través de Resend.
+        La web se aloja en Vercel.
+      </p>
+    </main>
+  );
+}

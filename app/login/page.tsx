@@ -3,15 +3,31 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { VERSION_POLITICA } from "@/lib/perfil";
+
+const CLAVE_POLITICA = "rondia_politica_ok";
+
+// Si la persona marcó la casilla antes de pedir el código, registramos la aceptación en cuanto ya ha entrado
+// (también cuando entra pulsando el enlace del correo, que recarga la página).
+async function registrarAceptacion() {
+  try {
+    if (localStorage.getItem(CLAVE_POLITICA)) {
+      const { error } = await supabase.rpc("aceptar_politica", { p_version: VERSION_POLITICA });
+      if (!error) localStorage.removeItem(CLAVE_POLITICA);
+    }
+  } catch {}
+}
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"email" | "code" | "done">("email");
   const [message, setMessage] = useState("");
+  const [acepto, setAcepto] = useState(false);
   useEffect(() => {
   supabase.auth.getUser().then(({ data }) => {
     if (data.user) {
+      registrarAceptacion();
       setStep("done");
       setMessage(`Has entrado como ${data.user.email}`);
     }
@@ -19,6 +35,9 @@ export default function LoginPage() {
 }, []);
   async function sendCode(e: React.FormEvent) {
     e.preventDefault();
+    try {
+      localStorage.setItem(CLAVE_POLITICA, "1");
+    } catch {}
     const { error } = await supabase.auth.signInWithOtp({
   email,
   options: { emailRedirectTo: `${window.location.origin}/login` },
@@ -41,6 +60,7 @@ export default function LoginPage() {
     if (error) {
       setMessage(error.message);
     } else {
+      await registrarAceptacion();
       setStep("done");
       setMessage("¡Has entrado correctamente!");
     }
@@ -65,7 +85,24 @@ export default function LoginPage() {
               className="campo"
             />
           </label>
+          <label className="flex items-start gap-2.5 text-sm leading-relaxed">
+            <input
+              type="checkbox"
+              required
+              checked={acepto}
+              onChange={(e) => setAcepto(e.target.checked)}
+              className="mt-1 h-5 w-5 flex-none accent-[#14532D]"
+            />
+            <span>
+              He leído y acepto la{" "}
+              <Link href="/politica" target="_blank" className="font-semibold text-bosque underline">
+                política de privacidad
+              </Link>
+              . Mi perfil es privado por defecto y puedo cambiarlo cuando quiera.
+            </span>
+          </label>
           <button className="btn-primario">Enviar código</button>
+          <p className="text-xs text-suave">Si eres menor de edad, pide permiso a tu madre, padre o tutor.</p>
           {message && <p className="text-sm text-arcilla-oscura">{message}</p>}
         </form>
       )}
