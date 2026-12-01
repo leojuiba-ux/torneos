@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Inter, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import Cabecera, { CabeceraBase } from "./components/cabecera";
+import PuertaPolitica from "./components/puerta-politica";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -31,7 +32,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={<CabeceraBase />}>
           <Cabecera />
         </Suspense>
-        {children}
+        <Suspense fallback={null}>
+          <PuertaPolitica>{children}</PuertaPolitica>
+        </Suspense>
       </body>
     </html>
   );
