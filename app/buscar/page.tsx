@@ -37,6 +37,12 @@ export default function BuscarPage() {
           Alias del jugador
           <input
             required
+            maxLength={21}
+            pattern="@?[A-Za-z0-9_]{3,20}"
+            title="Un alias: de 3 a 20 letras sin tilde, números o _"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             placeholder="@pedro_r"
             value={alias}
             onChange={(e) => {
