@@ -4,6 +4,19 @@ import { correoInvitacion } from "@/lib/plantillas";
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Límite de peticiones por usuario (en memoria: frena ráfagas; el límite por torneo de más abajo es el definitivo).
+const peticiones = new Map<string, number[]>();
+function demasiadas(clave: string, max: number, ventanaMs: number) {
+  const ahora = Date.now();
+  const recientes = (peticiones.get(clave) ?? []).filter((t) => ahora - t < ventanaMs);
+  recientes.push(ahora);
+  peticiones.set(clave, recientes);
+  if (peticiones.size > 5000) peticiones.clear();
+  return recientes.length > max;
+}
+
 function json(data: object, status = 200) {
   return Response.json(data, { status });
 }
@@ -22,8 +35,19 @@ function sb(path: string, token: string, init?: RequestInit) {
 }
 
 export async function POST(request: Request) {
+  // Solo se acepta desde nuestra propia web (evita que otra página lance invitaciones en tu nombre).
+  const origen = request.headers.get("origin");
+  if (origen) {
+    try {
+      if (new URL(origen).host !== new URL(request.url).host) return json({ error: "Origen no permitido." }, 403);
+    } catch {
+      return json({ error: "Origen no permitido." }, 403);
+    }
+  }
+
   const token = request.headers.get("authorization")?.replace(/^Bearer /i, "");
   if (!token) return json({ error: "Tienes que entrar primero." }, 401);
+  if (token.length > 4096) return json({ error: "Petición no válida." }, 400);
 
   let body: { torneoId?: string; nombre?: string; correo?: string; reenviar?: boolean };
   try {
@@ -35,11 +59,17 @@ export async function POST(request: Request) {
   if (!torneoId || !nombre?.trim() || !correoEntrada) {
     return json({ error: "Faltan datos (nombre y correo)." }, 400);
   }
+  if (typeof torneoId !== "string" || !UUID.test(torneoId)) return json({ error: "Torneo no válido." }, 400);
+  if (typeof nombre !== "string" || nombre.trim().length > 60) return json({ error: "El nombre es demasiado largo (máximo 60)." }, 400);
+  if (typeof correoEntrada !== "string" || correoEntrada.length > 254) return json({ error: "Correo no válido." }, 400);
 
   // 1. ¿Quién es?
   const ru = await sb("/auth/v1/user", token);
   if (!ru.ok) return json({ error: "Sesión caducada. Vuelve a entrar." }, 401);
   const usuario = (await ru.json()) as { id: string; email?: string };
+  if (demasiadas(usuario.id, 20, 10 * 60 * 1000)) {
+    return json({ error: "Demasiadas peticiones seguidas. Espera unos minutos." }, 429);
+  }
 
   // 2. ¿Es el organizador de este torneo?
   const rt = await sb(`/rest/v1/torneos?id=eq.${encodeURIComponent(torneoId)}&select=nombre,creado_por,organizacion`, token);
@@ -47,6 +77,19 @@ export async function POST(request: Request) {
   const torneo = torneos?.[0];
   if (!torneo || torneo.creado_por !== usuario.id) {
     return json({ error: "Solo el organizador puede invitar jugadores." }, 403);
+  }
+
+  // 2b. Tope de invitaciones nuevas por torneo y hora (protege tu cupo de correos y evita el spam).
+  if (!reenviar) {
+    const desde = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const rc = await sb(
+      `/rest/v1/participantes?torneo_id=eq.${encodeURIComponent(torneoId)}&invitado_en=gte.${encodeURIComponent(desde)}&select=jugador_id`,
+      token
+    );
+    const recientes = rc.ok ? ((await rc.json()) as unknown[]) : [];
+    if (recientes.length >= 30) {
+      return json({ error: "Has añadido muchos jugadores seguidos. Espera un rato antes de añadir más." }, 429);
+    }
   }
 
   // 3. Validar el correo ANTES de añadir nada.

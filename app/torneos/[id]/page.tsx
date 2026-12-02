@@ -491,6 +491,11 @@ function InvitarForm({ torneoId, alTerminar }: { torneoId: string; alTerminar: (
       <h3 className="titulo-3">Añadir jugador</h3>
       <input
         required
+        maxLength={60}
+        pattern=".*\S.*"
+        title="Escribe un nombre"
+        autoComplete="off"
+        aria-label="Nombre del jugador"
         value={nombre}
         onChange={(e) => setNombre(e.target.value)}
         placeholder="Nombre"
@@ -499,6 +504,9 @@ function InvitarForm({ torneoId, alTerminar }: { torneoId: string; alTerminar: (
       <input
         required
         type="email"
+        maxLength={254}
+        autoComplete="off"
+        aria-label="Correo del jugador"
         value={correo}
         onChange={(e) => setCorreo(e.target.value)}
         placeholder="correo@ejemplo.com"

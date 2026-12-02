@@ -1,9 +1,12 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import Cabecera, { CabeceraBase } from "./components/cabecera";
 import PuertaPolitica from "./components/puerta-politica";
+import Pie from "./components/pie";
+import AvisoCookies from "./components/aviso-cookies";
+import Analitica from "./components/analitica";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -16,10 +19,28 @@ const barlow = Barlow_Condensed({
   weight: ["600", "700"],
 });
 
+const sitio = process.env.NEXT_PUBLIC_SITE_URL ?? "https://gorondia.com";
+const titulo = "Rondia · Organiza tus ligas y torneos amateur";
+const descripcion =
+  "Calendario, resultados y clasificación en un solo sitio. Crea tu liga o torneo amateur, invita a los jugadores y deja que la tabla se actualice sola.";
+
 export const metadata: Metadata = {
-  title: "Rondia",
-  description: "Organiza tus ligas y torneos amateur",
+  metadataBase: new URL(sitio),
+  title: { default: titulo, template: "%s · Rondia" },
+  description: descripcion,
+  applicationName: "Rondia",
+  openGraph: {
+    type: "website",
+    locale: "es_ES",
+    siteName: "Rondia",
+    title: titulo,
+    description: descripcion,
+    url: "/",
+  },
+  twitter: { card: "summary_large_image", title: titulo, description: descripcion },
 };
+
+export const viewport: Viewport = { themeColor: "#14532D" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -35,6 +56,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <PuertaPolitica>{children}</PuertaPolitica>
         </Suspense>
+        <Pie />
+        <Suspense fallback={null}>
+          <AvisoCookies />
+        </Suspense>
+        <Analitica />
       </body>
     </html>
   );

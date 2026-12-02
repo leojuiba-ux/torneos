@@ -20,6 +20,10 @@ export default function NuevoTorneoPage() {
   async function crear(e: React.FormEvent) {
     e.preventDefault();
     if (!user) return;
+    if (nombre.trim().length < 2) {
+      setError("El nombre del torneo debe tener al menos 2 letras.");
+      return;
+    }
     setGuardando(true);
     setError("");
 
@@ -68,6 +72,8 @@ export default function NuevoTorneoPage() {
           Nombre
           <input
             required
+            minLength={2}
+            maxLength={80}
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
             placeholder="Liga de enero"

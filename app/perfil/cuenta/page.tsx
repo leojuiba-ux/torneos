@@ -104,7 +104,7 @@ export default function CuentaPage() {
       <form onSubmit={guardar} className="flex flex-col gap-4">
         <label className="etiqueta">
           Nombre
-          <input required maxLength={60} value={nombre} onChange={(e) => setNombre(e.target.value)} disabled={!cargado} className="campo" />
+          <input required maxLength={60} pattern=".*\S.*" title="Escribe tu nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} disabled={!cargado} className="campo" />
           <span className={ayuda}>Es el que ven tus compañeros de torneo.</span>
         </label>
         <label className="etiqueta">
@@ -112,7 +112,12 @@ export default function CuentaPage() {
           <input
             value={alias}
             maxLength={20}
-            onChange={(e) => setAlias(e.target.value.replace(/^@/, ""))}
+            pattern="[a-z0-9_]{3,20}"
+            title="De 3 a 20 caracteres: letras minúsculas sin tilde, números o _"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            onChange={(e) => setAlias(e.target.value.replace(/^@/, "").toLowerCase())}
             disabled={!cargado}
             className="campo"
           />
@@ -137,6 +142,8 @@ export default function CuentaPage() {
         <input
           type="email"
           required
+          maxLength={254}
+          autoComplete="email"
           placeholder="nuevo@correo.com"
           value={correoNuevo}
           onChange={(e) => setCorreoNuevo(e.target.value)}
