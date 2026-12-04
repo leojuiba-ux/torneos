@@ -14,8 +14,8 @@ export default function AvisoLegalPage() {
         <p>En cumplimiento del artículo 10 de la Ley 34/2002 de Servicios de la Sociedad de la Información y de Comercio Electrónico (LSSI-CE), se informa de que este sitio web es titularidad de:</p>
         <ul className="list-disc pl-5">
           <li>Titular: {EMPRESA.nombre}</li>
-          <li>NIF/CIF: {EMPRESA.nif}</li>
-          <li>Domicilio: {EMPRESA.domicilio}</li>
+          {EMPRESA.nif && <li>NIF/CIF: {EMPRESA.nif}</li>}
+          {EMPRESA.domicilio && <li>Domicilio: {EMPRESA.domicilio}</li>}
           <li>Correo electrónico de contacto: {EMPRESA.email}</li>
           <li>Sitio web: {EMPRESA.web}</li>
         </ul>

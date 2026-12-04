@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EMPRESA } from "@/lib/empresa";
 
 export const metadata = { title: "Política de privacidad · Rondia" };
 
@@ -13,8 +14,9 @@ export default function PoliticaPage() {
 
       <h2 className={h}>Quién trata tus datos</h2>
       <p className={p}>
-        Rondia (gorondia.com) es una plataforma para organizar ligas y torneos amateur. Para cualquier duda sobre tus
-        datos puedes escribir al correo de contacto que figure en la web.
+        El responsable del tratamiento es {EMPRESA.nombre}, titular de Rondia (gorondia.com), una plataforma para
+        organizar ligas y torneos amateur. Para cualquier duda sobre tus datos o para ejercer tus derechos puedes
+        escribir a <a href={`mailto:${EMPRESA.email}`} className="font-semibold text-bosque underline">{EMPRESA.email}</a>.
       </p>
 
       <h2 className={h}>Qué datos guardamos</h2>
@@ -50,8 +52,9 @@ export default function PoliticaPage() {
       <p className={p}>
         Puedes cambiar tu nombre, alias y correo y ajustar tu privacidad en cualquier momento desde tu cuenta. Puedes
         borrar tu cuenta cuando quieras: se eliminan tu acceso y tus datos personales, y tus partidos ya jugados quedan
-        en los torneos de los demás como «Jugador eliminado». También puedes solicitar acceso, rectificación o supresión
-        de tus datos escribiéndonos.
+        en los torneos de los demás como «Jugador eliminado». También puedes solicitar acceso, rectificación, oposición,
+        limitación o portabilidad de tus datos escribiéndonos, y reclamar ante la Agencia Española de Protección de
+        Datos (aepd.es) si crees que no los tratamos bien.
       </p>
 
       <h2 className={h}>Dónde se guardan</h2>
