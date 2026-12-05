@@ -49,19 +49,25 @@ export async function POST(request: Request) {
   if (!token) return json({ error: "Tienes que entrar primero." }, 401);
   if (token.length > 4096) return json({ error: "Petición no válida." }, 400);
 
-  let body: { torneoId?: string; nombre?: string; correo?: string; reenviar?: boolean };
+  let body: { torneoId?: string; nombre?: string; correo?: string; reenviar?: boolean; jugadorId?: string };
   try {
     body = await request.json();
   } catch {
     return json({ error: "Petición no válida." }, 400);
   }
-  const { torneoId, nombre, correo: correoEntrada, reenviar } = body;
-  if (!torneoId || !nombre?.trim() || !correoEntrada) {
-    return json({ error: "Faltan datos (nombre y correo)." }, 400);
+  const { torneoId, jugadorId, reenviar } = body;
+  let nombre = body.nombre;
+  const correoEntrada = body.correo;
+  if (!torneoId || typeof torneoId !== "string" || !UUID.test(torneoId)) return json({ error: "Torneo no válido." }, 400);
+  if (jugadorId !== undefined) {
+    // Invitar a un favorito: solo hace falta su id; el nombre y el correo los lee el servidor.
+    if (typeof jugadorId !== "string" || !UUID.test(jugadorId)) return json({ error: "Jugador no válido." }, 400);
+    if (reenviar) return json({ error: "Petición no válida." }, 400);
+  } else {
+    if (!nombre?.trim() || !correoEntrada) return json({ error: "Faltan datos (nombre y correo)." }, 400);
+    if (typeof nombre !== "string" || nombre.trim().length > 60) return json({ error: "El nombre es demasiado largo (máximo 60)." }, 400);
+    if (typeof correoEntrada !== "string" || correoEntrada.length > 254) return json({ error: "Correo no válido." }, 400);
   }
-  if (typeof torneoId !== "string" || !UUID.test(torneoId)) return json({ error: "Torneo no válido." }, 400);
-  if (typeof nombre !== "string" || nombre.trim().length > 60) return json({ error: "El nombre es demasiado largo (máximo 60)." }, 400);
-  if (typeof correoEntrada !== "string" || correoEntrada.length > 254) return json({ error: "Correo no válido." }, 400);
 
   // 1. ¿Quién es?
   const ru = await sb("/auth/v1/user", token);
@@ -92,15 +98,42 @@ export async function POST(request: Request) {
     }
   }
 
-  // 3. Validar el correo ANTES de añadir nada.
-  const v = await validarCorreo(correoEntrada);
-  if (!v.ok) return json({ error: v.error }, 422);
+  // 3. Validar el correo ANTES de añadir nada (un favorito ya tiene cuenta, así que no hace falta).
+  let v: { ok: true; correo: string };
+  if (jugadorId === undefined) {
+    const vc = await validarCorreo(correoEntrada as string);
+    if (!vc.ok) return json({ error: vc.error }, 422);
+    v = { ok: true, correo: vc.correo };
+  } else {
+    v = { ok: true, correo: "" };
+  }
 
   // 4. Añadir al torneo (salvo que solo se reenvíe el aviso).
-  if (!reenviar) {
+  if (jugadorId !== undefined) {
+    // La base de datos comprueba que eres el organizador y que su perfil es visible para ti.
+    const rr = await sb("/rest/v1/rpc/invitar_favorito", token, {
+      method: "POST",
+      body: JSON.stringify({ p_torneo: torneoId, p_jugador: jugadorId }),
+    });
+    if (!rr.ok) {
+      const e = (await rr.json().catch(() => ({}))) as { message?: string };
+      return json({ error: e.message ?? "No se ha podido añadir al jugador." }, 400);
+    }
+    // Ya está dentro. Solo ahora el servidor lee su correo (con la clave secreta) para avisarle.
+    const claveSb = process.env.SUPABASE_SECRET_KEY;
+    const rj = claveSb
+      ? await fetch(`${SUPABASE_URL}/rest/v1/jugadores?id=eq.${encodeURIComponent(jugadorId)}&select=nombre,correo`, {
+          headers: { apikey: claveSb, Authorization: `Bearer ${claveSb}` },
+        })
+      : null;
+    const fila = rj?.ok ? ((await rj.json()) as { nombre: string; correo: string }[])[0] : undefined;
+    if (!fila) return json({ anadido: true, enviado: false, aviso: "Jugador añadido, pero no se ha podido avisarle por correo." });
+    nombre = fila.nombre;
+    v = { ok: true, correo: fila.correo };
+  } else if (!reenviar) {
     const rr = await sb("/rest/v1/rpc/invitar_jugador", token, {
       method: "POST",
-      body: JSON.stringify({ p_torneo: torneoId, p_nombre: nombre.trim(), p_correo: v.correo }),
+      body: JSON.stringify({ p_torneo: torneoId, p_nombre: (nombre as string).trim(), p_correo: v.correo }),
     });
     if (!rr.ok) {
       const e = (await rr.json().catch(() => ({}))) as { message?: string };
@@ -115,7 +148,7 @@ export async function POST(request: Request) {
   }
   const sitio = (process.env.NEXT_PUBLIC_SITE_URL ?? new URL(request.url).origin).replace(/\/$/, "");
   const { asunto, html, texto } = correoInvitacion({
-    nombreJugador: nombre.trim(),
+    nombreJugador: (nombre as string).trim(),
     nombreTorneo: torneo.nombre,
     organizacion: torneo.organizacion,
     organizador: usuario.email ?? "El organizador",

@@ -22,7 +22,8 @@ export default function PoliticaPage() {
       <h2 className={h}>Qué datos guardamos</h2>
       <p className={p}>
         Tu correo electrónico (para entrar con código, sin contraseña), tu nombre, un alias opcional, los torneos en los
-        que participas y los resultados de tus partidos. De ellos calculamos tus estadísticas.
+        que participas, los resultados de tus partidos y, si la usas, tu lista de jugadores favoritos (solo la ves tú).
+        De ellos calculamos tus estadísticas.
       </p>
 
       <h2 className={h}>Quién ve qué</h2>
