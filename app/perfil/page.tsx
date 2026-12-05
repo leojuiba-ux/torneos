@@ -105,6 +105,7 @@ export default function MiPerfilPage() {
       </div>
 
       <Link href="/perfil/privacidad" className="btn-verde">Privacidad</Link>
+      <Link href="/perfil/avisos" className="btn-verde">Avisos por correo</Link>
       <Link href="/perfil/cuenta" className="btn-verde">Mi cuenta</Link>
       <p className="text-xs text-suave">Solo tú ves esta pantalla completa. Tu correo no aparece en ningún sitio.</p>
     </main>

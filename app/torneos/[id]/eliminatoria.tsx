@@ -30,6 +30,12 @@ export function nombreRonda(ronda: number, total: number) {
   return `Ronda ${ronda}`;
 }
 
+// «la final», «semifinales», «cuartos»… para frases como «En semifinales».
+export function lugarRonda(ronda: number, total: number) {
+  const d = total - ronda;
+  return d === 0 ? "la final" : d === 1 ? "semifinales" : d === 2 ? "cuartos" : d === 3 ? "octavos" : `la ronda ${ronda}`;
+}
+
 function cuandoAcaben(ronda: number, total: number) {
   const prev = ronda - 1;
   const d = total - prev;
