@@ -11,8 +11,10 @@ export function useUser() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      setUser(data.user);
+    // getSession lee la sesión guardada en el navegador (al instante, sin esperar a la red).
+    // La base de datos sigue comprobando el token en cada petición, así que esto no resta seguridad.
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data.session?.user ?? null);
       setLoading(false);
     });
     const { data: suscripcion } = supabase.auth.onAuthStateChange((evento, sesion) => {

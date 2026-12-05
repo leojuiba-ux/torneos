@@ -28,6 +28,17 @@ body {
   border-color: var(--color-borde);
 }
 
+/* Portada: el visitante ve la presentación al instante; quien ya entró ve «Cargando…» mientras se comprueba su sesión. */
+.solo-sesion {
+  display: none;
+}
+html[data-sesion="1"] .solo-sesion {
+  display: block;
+}
+html[data-sesion="1"] .solo-visitante {
+  display: none;
+}
+
 @layer components {
   .titulo-1 {
     font-family: var(--font-display);

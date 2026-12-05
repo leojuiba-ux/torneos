@@ -844,6 +844,19 @@ function PartidosEliminatoria({
   );
 }
 
+async function avisarResultado(partidoId: string) {
+  try {
+    const { data } = await supabase.auth.getSession();
+    await fetch("/api/avisar-resultado", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token ?? ""}` },
+      body: JSON.stringify({ partidoId }),
+    });
+  } catch {
+    /* el aviso es un extra: nunca debe estropear el guardado del resultado */
+  }
+}
+
 function formatearFecha(fecha: string) {
   return new Date(`${fecha}T00:00:00`).toLocaleDateString("es-ES", { day: "numeric", month: "short" });
 }
@@ -931,6 +944,7 @@ function PartidoCard({
     }
     setAbierto(false);
     alGuardar();
+    avisarResultado(partido.id); // el rival recibe un correo (si no lo ha desactivado); si falla, no pasa nada
   }
 
   const hoy = new Date().toISOString().slice(0, 10);

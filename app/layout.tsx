@@ -47,7 +47,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="es"
       className={`${inter.variable} ${barlow.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        {/* Antes de pintar, anota si hay una sesión iniciada para no enseñar la portada de visitante a quien ya entró. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(/(?:^|; )sb-[^=]*-auth-token/.test(document.cookie))document.documentElement.setAttribute('data-sesion','1')}catch(e){}",
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col">
         {/* usePathname necesita un <Suspense> en esta versión de Next (cacheComponents activado). */}
         <Suspense fallback={<CabeceraBase />}>
