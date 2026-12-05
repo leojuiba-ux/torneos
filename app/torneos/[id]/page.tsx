@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/use-user";
+import { Cuadro, Posiciones, PartidoEnEspera, nombreRonda, totalRondas, type PartidoEl } from "./eliminatoria";
 
 type Torneo = {
   id: string;
@@ -16,6 +17,9 @@ type Torneo = {
   juegos_por_set: number;
   cancelado_en: string | null;
   organizacion: string | null;
+  tipo: "liga" | "eliminatoria";
+  eliminatoria_sorteo: boolean;
+  tercer_puesto: boolean;
 };
 type Participante = {
   jugador_id: string;
@@ -25,11 +29,14 @@ type CorreoJugador = { jugador_id: string; correo: string; correo_rebotado: bool
 type SetPartido = { numero_set: number; juegos_a: number; juegos_b: number };
 type Partido = {
   id: string;
-  jugador_a_id: string;
-  jugador_b_id: string;
+  jugador_a_id: string | null;
+  jugador_b_id: string | null;
   fecha_limite: string | null;
   estado: "pendiente" | "jugado";
   ganador_id: string | null;
+  ronda: number | null;
+  posicion: number | null;
+  es_tercer_puesto: boolean;
   sets_partido: SetPartido[];
 };
 type FilaClasificacion = {
@@ -77,7 +84,7 @@ function TorneoContenido() {
       supabase
         .from("partidos")
         .select(
-          "id, jugador_a_id, jugador_b_id, fecha_limite, estado, ganador_id, sets_partido(numero_set, juegos_a, juegos_b)"
+          "id, jugador_a_id, jugador_b_id, fecha_limite, estado, ganador_id, ronda, posicion, es_tercer_puesto, sets_partido(numero_set, juegos_a, juegos_b)"
         )
         .eq("torneo_id", id)
         .order("fecha_limite", { ascending: true }),
@@ -135,6 +142,7 @@ function TorneoContenido() {
   const esOrganizador = torneo.creado_por === user.id;
   const nombres = new Map(participantes.map((p) => [p.jugador_id, p.jugadores?.nombre ?? "—"]));
   const calendarioGenerado = partidos.length > 0;
+  const esEliminatoria = torneo.tipo === "eliminatoria";
   const estoyDentro = miJugadorId !== null && participantes.some((p) => p.jugador_id === miJugadorId);
   const yaHaJugado = partidos.some(
     (p) => p.estado === "jugado" && (p.jugador_a_id === miJugadorId || p.jugador_b_id === miJugadorId)
@@ -144,8 +152,10 @@ function TorneoContenido() {
     <main className="mx-auto max-w-2xl p-6">
       <Link href="/" className="enlace-volver">← Mis torneos</Link>
       <div className="hero mb-6 mt-3">
-        {torneo.organizacion && (
-          <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-lima">{torneo.organizacion}</p>
+        {(torneo.organizacion || esEliminatoria) && (
+          <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-lima">
+            {[torneo.organizacion, esEliminatoria ? "Eliminatoria" : null].filter(Boolean).join(" · ")}
+          </p>
         )}
         <p className="mb-1 text-sm text-lima">
           Al mejor de {torneo.sets_por_partido} {torneo.sets_por_partido === 1 ? "set" : "sets"} · sets a{" "}
@@ -162,13 +172,42 @@ function TorneoContenido() {
       {!calendarioGenerado && (
         <p className="mb-6 text-sm text-suave">
           {esOrganizador
-            ? "Invita a los jugadores y genera el calendario cuando estén todos."
+            ? esEliminatoria
+              ? "Invita a los jugadores y genera el cuadro cuando estén todos."
+              : "Invita a los jugadores y genera el calendario cuando estén todos."
             : "El organizador aún no ha generado el calendario."}
         </p>
       )}
 
       {calendarioGenerado && (
         <>
+          {esEliminatoria ? (
+            <>
+              {/* CUADRO */}
+              <section className="mb-8">
+                <h2 className="titulo-2 mb-2">Cuadro</h2>
+                <Cuadro partidos={partidos as PartidoEl[]} nombres={nombres} />
+              </section>
+              <section className="mb-8">
+                <h2 className="titulo-2 mb-2">Posiciones</h2>
+                <Posiciones
+                  tabla={tabla}
+                  partidos={partidos as PartidoEl[]}
+                  esYo={(jid) => jid === miJugadorId}
+                />
+              </section>
+              {/* PARTIDOS POR RONDA */}
+              <PartidosEliminatoria
+                partidos={partidos}
+                nombres={nombres}
+                torneo={torneo}
+                esOrganizador={esOrganizador}
+                miJugadorId={miJugadorId}
+                alGuardar={cargar}
+              />
+            </>
+          ) : (
+            <>
           {/* CLASIFICACIÓN */}
           <section className="mb-8">
             <h2 className="titulo-2 mb-2">Clasificación</h2>
@@ -222,6 +261,8 @@ function TorneoContenido() {
               ))}
             </ul>
           </section>
+            </>
+          )}
         </>
       )}
 
@@ -255,16 +296,16 @@ function TorneoContenido() {
 
         {esOrganizador && !calendarioGenerado && !torneo.cancelado_en && (
           <div className="flex flex-col gap-4">
-            <InvitarForm torneoId={torneo.id} alTerminar={cargar} />
+            <InvitarForm torneoId={torneo.id} yaDentro={new Set(participantes.map((p) => p.jugador_id))} alTerminar={cargar} />
             {participantes.length >= 2 && (
-              <GenerarCalendario torneoId={torneo.id} alTerminar={cargar} />
+              <GenerarCalendario torneo={torneo} numJugadores={participantes.length} alTerminar={cargar} />
             )}
           </div>
         )}
       </section>
 
       {estoyDentro && !torneo.cancelado_en && (
-        <SalirDelTorneo torneoId={torneo.id} yaHaJugado={yaHaJugado} />
+        <SalirDelTorneo torneoId={torneo.id} yaHaJugado={yaHaJugado} cuadroHecho={esEliminatoria && calendarioGenerado} />
       )}
 
       {esOrganizador && <ZonaPeligro torneo={torneo} alCambiar={cargar} />}
@@ -272,7 +313,7 @@ function TorneoContenido() {
   );
 }
 
-function SalirDelTorneo({ torneoId, yaHaJugado }: { torneoId: string; yaHaJugado: boolean }) {
+function SalirDelTorneo({ torneoId, yaHaJugado, cuadroHecho }: { torneoId: string; yaHaJugado: boolean; cuadroHecho: boolean }) {
   const router = useRouter();
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState("");
@@ -298,7 +339,12 @@ function SalirDelTorneo({ torneoId, yaHaJugado }: { torneoId: string; yaHaJugado
   return (
     <section className="tarjeta mb-8 flex flex-col gap-2.5">
       <h3 className="titulo-3">Salir del torneo</h3>
-      {yaHaJugado ? (
+      {cuadroHecho ? (
+        <p className="text-sm leading-relaxed text-suave">
+          En una eliminatoria el cuadro ya está hecho y no se puede salir. Si hay algún problema, habla con el
+          organizador.
+        </p>
+      ) : yaHaJugado ? (
         <p className="text-sm leading-relaxed text-suave">
           Ya has jugado un partido, así que no puedes salir del torneo. Si hay algún problema, habla con el
           organizador.
@@ -426,7 +472,7 @@ function ZonaPeligro({ torneo, alCambiar }: { torneo: Torneo; alCambiar: () => v
   );
 }
 
-async function invitar(torneoId: string, nombre: string, correo: string, reenviar: boolean) {
+async function invitar(torneoId: string, nombre: string, correo: string, reenviar: boolean, jugadorId?: string) {
   const { data } = await supabase.auth.getSession();
   const res = await fetch("/api/invitar", {
     method: "POST",
@@ -434,7 +480,7 @@ async function invitar(torneoId: string, nombre: string, correo: string, reenvia
       "Content-Type": "application/json",
       Authorization: `Bearer ${data.session?.access_token ?? ""}`,
     },
-    body: JSON.stringify({ torneoId, nombre, correo, reenviar }),
+    body: JSON.stringify(jugadorId ? { torneoId, jugadorId } : { torneoId, nombre, correo, reenviar }),
   });
   return (await res.json().catch(() => ({ error: "Respuesta no válida del servidor." }))) as {
     error?: string;
@@ -461,70 +507,198 @@ function BotonReenviar({ torneoId, nombre, correo }: { torneoId: string; nombre:
   );
 }
 
-function InvitarForm({ torneoId, alTerminar }: { torneoId: string; alTerminar: () => void }) {
+type Favorito = { id: string; nombre: string; alias: string | null };
+
+function sinTildes(t: string) {
+  return t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+// Nombre con la parte escrita resaltada (como en el diseño: en color arcilla).
+function Resaltado({ texto, buscado }: { texto: string; buscado: string }) {
+  const i = sinTildes(texto).indexOf(sinTildes(buscado.trim()));
+  if (i < 0 || !buscado.trim()) return <>{texto}</>;
+  const f = i + buscado.trim().length;
+  return (
+    <>
+      {texto.slice(0, i)}
+      <span className="text-arcilla">{texto.slice(i, f)}</span>
+      {texto.slice(f)}
+    </>
+  );
+}
+
+function InvitarForm({
+  torneoId,
+  yaDentro,
+  alTerminar,
+}: {
+  torneoId: string;
+  yaDentro: Set<string>;
+  alTerminar: () => void;
+}) {
   const [nombre, setNombre] = useState("");
   const [correo, setCorreo] = useState("");
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
-
   const [aviso, setAviso] = useState("");
+  const [favoritos, setFavoritos] = useState<Favorito[]>([]);
+  const [elegido, setElegido] = useState<Favorito | null>(null);
+  const [abierto, setAbierto] = useState(false);
+
+  useEffect(() => {
+    supabase.rpc("mis_favoritos").then(({ data }) => setFavoritos((data ?? []) as Favorito[]));
+  }, []);
+
+  const q = sinTildes(nombre.trim());
+  const sugerencias =
+    q.length === 0
+      ? []
+      : favoritos
+          .filter((f) => !yaDentro.has(f.id) && (sinTildes(f.nombre).includes(q) || sinTildes(f.alias ?? "").includes(q)))
+          .slice(0, 5);
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
     setEnviando(true);
     setError("");
     setAviso("");
-    const r = await invitar(torneoId, nombre, correo, false);
+    const r = elegido
+      ? await invitar(torneoId, elegido.nombre, "", false, elegido.id)
+      : await invitar(torneoId, nombre, correo, false);
     setEnviando(false);
     if (r.error) {
       setError(r.error);
       return;
     }
-    setAviso(r.enviado ? `Añadido. Hemos enviado un correo a ${correo}.` : r.aviso ?? "Añadido.");
+    setAviso(
+      r.enviado
+        ? elegido
+          ? `Añadido. Hemos avisado a ${elegido.nombre} por correo.`
+          : `Añadido. Hemos enviado un correo a ${correo}.`
+        : r.aviso ?? "Añadido."
+    );
     setNombre("");
     setCorreo("");
+    setElegido(null);
     alTerminar();
+    // El favorito recién añadido ya no se sugiere: se filtra solo con yaDentro.
   }
 
   return (
     <form onSubmit={enviar} className="tarjeta flex flex-col gap-3">
       <h3 className="titulo-3">Añadir jugador</h3>
-      <input
-        required
-        maxLength={60}
-        pattern=".*\S.*"
-        title="Escribe un nombre"
-        autoComplete="off"
-        aria-label="Nombre del jugador"
-        value={nombre}
-        onChange={(e) => setNombre(e.target.value)}
-        placeholder="Nombre"
-        className="campo"
-      />
-      <input
-        required
-        type="email"
-        maxLength={254}
-        autoComplete="off"
-        aria-label="Correo del jugador"
-        value={correo}
-        onChange={(e) => setCorreo(e.target.value)}
-        placeholder="correo@ejemplo.com"
-        className="campo"
-      />
+
+      {elegido ? (
+        <div className="flex items-center justify-between gap-3 rounded-[10px] bg-lima px-3.5 py-2.5 text-bosque">
+          <span className="min-w-0 truncate font-semibold">
+            ★ {elegido.nombre}
+            {elegido.alias && <span className="font-normal"> @{elegido.alias}</span>}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setElegido(null);
+              setNombre("");
+            }}
+            className="shrink-0 text-sm font-semibold underline"
+          >
+            Cambiar
+          </button>
+        </div>
+      ) : (
+        <div className="relative">
+          <input
+            required
+            maxLength={60}
+            pattern=".*\S.*"
+            title="Escribe un nombre"
+            autoComplete="off"
+            aria-label="Nombre del jugador"
+            aria-autocomplete="list"
+            aria-expanded={abierto && sugerencias.length > 0}
+            value={nombre}
+            onChange={(e) => {
+              setNombre(e.target.value);
+              setAbierto(true);
+            }}
+            onFocus={() => setAbierto(true)}
+            onBlur={() => setAbierto(false)}
+            onKeyDown={(e) => e.key === "Escape" && setAbierto(false)}
+            placeholder="Nombre"
+            className="campo w-full"
+          />
+          {abierto && sugerencias.length > 0 && (
+            <ul
+              role="listbox"
+              aria-label="Tus favoritos"
+              className="absolute left-0 right-0 z-10 mt-1 overflow-hidden rounded-[10px] border border-campo bg-white shadow-md"
+            >
+              <li className="bg-arena px-3.5 py-1.5 text-xs font-semibold uppercase tracking-widest text-suave">
+                Tus favoritos
+              </li>
+              {sugerencias.map((f) => (
+                <li key={f.id} role="option" aria-selected={false}>
+                  <button
+                    type="button"
+                    // mouseDown (y no click) para elegir antes de que el campo pierda el foco
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      setElegido(f);
+                      setAbierto(false);
+                    }}
+                    className="flex w-full items-center gap-2.5 border-t px-3.5 py-2.5 text-left hover:bg-[#F4FBD3]"
+                  >
+                    <span className="text-arcilla" aria-hidden>★</span>
+                    <span className="font-semibold">
+                      <Resaltado texto={f.nombre} buscado={nombre} />
+                    </span>
+                    {f.alias && <span className="text-sm text-suave">@{f.alias}</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {!elegido && (
+        <input
+          required
+          type="email"
+          maxLength={254}
+          autoComplete="off"
+          aria-label="Correo del jugador"
+          value={correo}
+          onChange={(e) => setCorreo(e.target.value)}
+          placeholder="correo@ejemplo.com"
+          className="campo"
+        />
+      )}
       <button disabled={enviando} className="btn-primario">
         {enviando ? "Añadiendo…" : "Añadir"}
       </button>
       {error && <p className="text-sm text-arcilla-oscura">{error}</p>}
       {aviso && <p className="text-sm text-bosque">{aviso}</p>}
       <p className="text-xs text-suave">
-        Le llegará un correo avisándole. Para entrar, debe usar este mismo correo en la pantalla de entrar.
+        {elegido
+          ? "Tiene cuenta en Rondia: no hace falta su correo. Le llegará un aviso."
+          : "Le llegará un correo avisándole. Para entrar, debe usar este mismo correo en la pantalla de entrar."}
       </p>
     </form>
   );
 }
 
-function GenerarCalendario({ torneoId, alTerminar }: { torneoId: string; alTerminar: () => void }) {
+function GenerarCalendario({
+  torneo,
+  numJugadores,
+  alTerminar,
+}: {
+  torneo: Torneo;
+  numJugadores: number;
+  alTerminar: () => void;
+}) {
+  const torneoId = torneo.id;
+  const eliminatoria = torneo.tipo === "eliminatoria";
   const [primerPlazo, setPrimerPlazo] = useState("");
   const [dias, setDias] = useState("7");
   const [error, setError] = useState("");
@@ -532,7 +706,14 @@ function GenerarCalendario({ torneoId, alTerminar }: { torneoId: string; alTermi
 
   async function generar(e: React.FormEvent) {
     e.preventDefault();
-    if (!confirm("Al generar el calendario ya no podrás añadir más jugadores. ¿Continuar?")) return;
+    if (
+      !confirm(
+        eliminatoria
+          ? "Al generar el cuadro ya no podrás añadir más jugadores ni cambiar los emparejamientos. ¿Continuar?"
+          : "Al generar el calendario ya no podrás añadir más jugadores. ¿Continuar?"
+      )
+    )
+      return;
     setGenerando(true);
     setError("");
     const { error } = await supabase.rpc("generar_calendario", {
@@ -550,7 +731,16 @@ function GenerarCalendario({ torneoId, alTerminar }: { torneoId: string; alTermi
 
   return (
     <form onSubmit={generar} className="tarjeta flex flex-col gap-3">
-      <h3 className="titulo-3">Generar calendario</h3>
+      <h3 className="titulo-3">{eliminatoria ? "Generar cuadro" : "Generar calendario"}</h3>
+      {eliminatoria && (
+        <p className="text-sm leading-relaxed text-suave">
+          {torneo.eliminatoria_sorteo
+            ? "Los emparejamientos se sortearán al azar."
+            : "Los emparejamientos seguirán el orden en que añadiste a los jugadores: el primero se mide con el último."}{" "}
+          Si no sois 4, 8, 16… jugadores, los primeros pasan directamente a la siguiente ronda.
+          {torneo.tercer_puesto && numJugadores < 4 && " El partido por el tercer puesto necesita al menos 4 jugadores."}
+        </p>
+      )}
       <label className="etiqueta">
         Fecha límite de la primera ronda (opcional)
         <input
@@ -572,10 +762,85 @@ function GenerarCalendario({ torneoId, alTerminar }: { torneoId: string; alTermi
         />
       </label>
       <button disabled={generando} className="btn-verde">
-        {generando ? "Generando…" : "Generar partidos"}
+        {generando ? "Generando…" : eliminatoria ? "Generar cuadro" : "Generar partidos"}
       </button>
       {error && <p className="text-sm text-arcilla-oscura">{error}</p>}
     </form>
+  );
+}
+
+// Partidos de una eliminatoria, agrupados por ronda: primero los que faltan, luego los jugados.
+function PartidosEliminatoria({
+  partidos,
+  nombres,
+  torneo,
+  esOrganizador,
+  miJugadorId,
+  alGuardar,
+}: {
+  partidos: Partido[];
+  nombres: Map<string, string>;
+  torneo: Torneo;
+  esOrganizador: boolean;
+  miJugadorId: string | null;
+  alGuardar: () => void;
+}) {
+  const total = totalRondas(partidos as PartidoEl[]);
+  const grupos: { clave: string; titulo: string; lista: Partido[] }[] = [];
+  for (let r = 1; r <= total; r++) {
+    grupos.push({
+      clave: `r${r}`,
+      titulo: nombreRonda(r, total),
+      lista: partidos.filter((p) => !p.es_tercer_puesto && p.ronda === r).sort((a, b) => (a.posicion ?? 0) - (b.posicion ?? 0)),
+    });
+  }
+  const tercero = partidos.filter((p) => p.es_tercer_puesto);
+  if (tercero.length) grupos.push({ clave: "tp", titulo: "Tercer puesto", lista: tercero });
+
+  const tarjeta = (p: Partido) => {
+    const completo = p.jugador_a_id !== null && p.jugador_b_id !== null;
+    if (!completo) return <PartidoEnEspera key={p.id} p={p as PartidoEl} nombres={nombres} total={total} />;
+    return (
+      <PartidoCard
+        key={p.id}
+        partido={p}
+        nombres={nombres}
+        torneo={torneo}
+        puedeEditar={!torneo.cancelado_en && (esOrganizador || p.jugador_a_id === miJugadorId || p.jugador_b_id === miJugadorId)}
+        alGuardar={alGuardar}
+      />
+    );
+  };
+
+  return (
+    <section className="mb-8">
+      <h2 className="titulo-2 mb-2">Partidos</h2>
+      <div className="flex flex-col gap-5">
+        {grupos.map((g) => {
+          const pendientes = g.lista.filter((p) => p.estado === "pendiente");
+          const jugados = g.lista.filter((p) => p.estado === "jugado");
+          if (g.lista.length === 0) return null;
+          return (
+            <div key={g.clave}>
+              {pendientes.length > 0 && (
+                <>
+                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-widest text-suave">{g.titulo}</h3>
+                  <ul className="flex flex-col gap-3">{pendientes.map(tarjeta)}</ul>
+                </>
+              )}
+              {jugados.length > 0 && (
+                <>
+                  <h3 className={`mb-2 text-xs font-semibold uppercase tracking-widest text-suave ${pendientes.length ? "mt-4" : ""}`}>
+                    {g.titulo} · jugados
+                  </h3>
+                  <ul className="flex flex-col gap-3">{jugados.map(tarjeta)}</ul>
+                </>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
@@ -596,8 +861,8 @@ function PartidoCard({
   puedeEditar: boolean;
   alGuardar: () => void;
 }) {
-  const nombreA = nombres.get(partido.jugador_a_id) ?? "—";
-  const nombreB = nombres.get(partido.jugador_b_id) ?? "—";
+  const nombreA = (partido.jugador_a_id && nombres.get(partido.jugador_a_id)) || "—";
+  const nombreB = (partido.jugador_b_id && nombres.get(partido.jugador_b_id)) || "—";
   const setsOrdenados = [...partido.sets_partido].sort((x, y) => x.numero_set - y.numero_set);
 
   const [abierto, setAbierto] = useState(false);

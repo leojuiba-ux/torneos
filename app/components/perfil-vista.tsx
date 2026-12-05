@@ -1,4 +1,5 @@
 import type { Perfil } from "@/lib/perfil";
+import { BotonFavorito } from "./favoritos";
 
 const NOMBRES_BLOQUE: Record<string, string> = {
   resumen: "sus números",
@@ -38,6 +39,8 @@ export default function PerfilVista({ perfil }: { perfil: Perfil }) {
         <h1 className="titulo-hero">{perfil.nombre}</h1>
         {perfil.es_yo && desde && <p className="mt-2 text-[13px] text-[#E8EFD8]">Jugando desde {desde}</p>}
       </div>
+
+      {!perfil.es_yo && perfil.id && <BotonFavorito jugadorId={perfil.id} nombre={perfil.nombre ?? "este jugador"} />}
 
       {r && (
         <section className="tarjeta flex flex-col gap-3">

@@ -14,6 +14,9 @@ export default function NuevoTorneoPage() {
   const [sets, setSets] = useState("3");
   const [juegos, setJuegos] = useState("6");
   const [fechaInicio, setFechaInicio] = useState("");
+  const [tipo, setTipo] = useState<"liga" | "eliminatoria">("liga");
+  const [sorteo, setSorteo] = useState(true);
+  const [tercerPuesto, setTercerPuesto] = useState(false);
   const [error, setError] = useState("");
   const [guardando, setGuardando] = useState(false);
 
@@ -37,6 +40,9 @@ export default function NuevoTorneoPage() {
         fecha_inicio: fechaInicio || null,
         sets_por_partido: Number(sets),
         juegos_por_set: Number(juegos),
+        tipo,
+        eliminatoria_sorteo: tipo === "eliminatoria" ? sorteo : true,
+        tercer_puesto: tipo === "eliminatoria" ? tercerPuesto : false,
       })
       .select("id")
       .single();
@@ -95,6 +101,69 @@ export default function NuevoTorneoPage() {
           </span>
         </label>
 
+        <fieldset className="flex flex-col gap-2">
+          <legend className="etiqueta mb-1">Tipo de torneo</legend>
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {(
+              [
+                ["liga", "Liga", "Todos juegan contra todos. Gana quien suma más puntos."],
+                ["eliminatoria", "Eliminatoria", "Quien pierde, queda fuera. Se juega por rondas hasta la final."],
+              ] as const
+            ).map(([valor, titulo, texto]) => (
+              <label
+                key={valor}
+                className={`flex cursor-pointer flex-col gap-1 rounded-[12px] border-2 p-3.5 ${
+                  tipo === valor ? "border-bosque bg-[#F4FBD3]" : "border-borde bg-white/50"
+                }`}
+              >
+                <span className="flex items-center gap-2 font-semibold">
+                  <input
+                    type="radio"
+                    name="tipo"
+                    value={valor}
+                    checked={tipo === valor}
+                    onChange={() => setTipo(valor)}
+                    className="h-4 w-4 accent-[#14532D]"
+                  />
+                  {titulo}
+                </span>
+                <span className="text-[13px] leading-snug text-suave">{texto}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        {tipo === "eliminatoria" && (
+          <div className="flex flex-col gap-3 rounded-[14px] bg-[#FBF1E3] p-4">
+            <fieldset className="flex flex-col gap-2">
+              <legend className="etiqueta mb-1">Orden de los emparejamientos</legend>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="radio" name="orden" checked={sorteo} onChange={() => setSorteo(true)} className="h-4 w-4 accent-[#14532D]" />
+                Sorteo al azar
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="radio" name="orden" checked={!sorteo} onChange={() => setSorteo(false)} className="h-4 w-4 accent-[#14532D]" />
+                En el orden en que los añadí
+              </label>
+            </fieldset>
+            <label className="flex items-start gap-2.5 text-sm">
+              <input
+                type="checkbox"
+                checked={tercerPuesto}
+                onChange={(e) => setTercerPuesto(e.target.checked)}
+                className="mt-0.5 h-5 w-5 accent-[#14532D]"
+              />
+              <span>
+                Partido por el tercer puesto
+                <span className="block text-[13px] text-suave">Lo juegan los que pierden las semifinales.</span>
+              </span>
+            </label>
+            <p className="text-[13px] leading-relaxed text-suave">
+              Si no sois 4, 8, 16… jugadores, algunos pasan directamente a la siguiente ronda (los primeros del orden).
+            </p>
+          </div>
+        )}
+
         <label className="etiqueta">
           Partidos al mejor de
           <select value={sets} onChange={(e) => setSets(e.target.value)} className="campo">
@@ -130,6 +199,7 @@ export default function NuevoTorneoPage() {
         <button disabled={guardando} className="btn-primario">
           {guardando ? "Creando…" : "Crear torneo"}
         </button>
+        <p className="text-xs text-suave">El tipo no se puede cambiar una vez creado el torneo.</p>
         {error && <p className="text-sm text-arcilla-oscura">{error}</p>}
       </form>
     </main>

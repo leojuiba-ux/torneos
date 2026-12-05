@@ -171,8 +171,9 @@ export default function CuentaPage() {
         <h2 className="titulo-3 !text-arcilla">Borrar mi cuenta</h2>
         <p className="text-sm leading-relaxed text-suave">
           Se borra tu acceso y tus datos personales. Tus partidos ya jugados se quedan en los torneos de los demás como
-          «Jugador eliminado» para no romper sus clasificaciones. Tus partidos pendientes desaparecen. No se puede
-          deshacer.
+          «Jugador eliminado» para no romper sus clasificaciones. Tus partidos pendientes de ligas desaparecen; en las
+          eliminatorias se conservan para no romper el cuadro, y el organizador los puede cerrar. Tu lista de
+          favoritos se borra. No se puede deshacer.
         </p>
         <p className="text-sm leading-relaxed text-suave">
           Si organizas algún torneo, tendrás que borrarlo o cancelarlo antes.

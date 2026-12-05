@@ -5,6 +5,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/use-user";
 import PerfilVista from "@/app/components/perfil-vista";
+import { MisFavoritos } from "@/app/components/favoritos";
 import { VERSION_POLITICA, type Nivel, type Perfil } from "@/lib/perfil";
 
 export default function MiPerfilPage() {
@@ -76,6 +77,8 @@ export default function MiPerfilPage() {
       )}
 
       <PerfilVista perfil={perfil} />
+
+      <MisFavoritos />
 
       <div className="tarjeta flex flex-col gap-2.5">
         <h2 className="titulo-3">Compartir mi perfil</h2>

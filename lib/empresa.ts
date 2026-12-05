@@ -1,11 +1,17 @@
-// Datos del titular de la web (exigidos por la ley en el Aviso legal).
-// RELLENA ESTO con los datos reales antes de abrir la web al público: mientras empiecen por «[» se ven como pendientes.
-export const EMPRESA = {
-  nombre: "[NOMBRE Y APELLIDOS O RAZÓN SOCIAL]",
-  nif: "[NIF / CIF]",
-  domicilio: "[DOMICILIO COMPLETO]",
-  email: "[CORREO DE CONTACTO]",
+// Datos del titular de la web (los exige la ley en el Aviso legal y la política de privacidad).
+// Los campos en null no se muestran. Cuando tengas NIF y domicilio de actividad, rellénalos aquí.
+export const EMPRESA: {
+  nombre: string;
+  nif: string | null;
+  domicilio: string | null;
+  email: string;
+  web: string;
+} = {
+  nombre: "Leo Juan Ibáñez",
+  nif: null,
+  domicilio: null,
+  email: "info@gorondia.com",
   web: "gorondia.com",
 };
 
-export const ACTUALIZADO = "2 de diciembre de 2026";
+export const ACTUALIZADO = "4 de diciembre de 2026";
