@@ -11,5 +11,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/cookies", 0.3],
     ["/terminos", 0.3],
   ];
-  return paginas.map(([ruta, prioridad]) => ({ url: `${sitio}${ruta}`, priority: prioridad }));
+  const hoy = new Date();
+  return paginas.map(([ruta, prioridad]) => ({ url: `${sitio}${ruta}`, lastModified: hoy, priority: prioridad }));
 }
