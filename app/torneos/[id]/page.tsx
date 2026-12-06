@@ -92,10 +92,6 @@ function TorneoContenido() {
         .select("jugador_id, jugadores(nombre)")
         .eq("torneo_id", id),
       supabase
-        .from("pareja_miembros")
-        .select("jugador_id, pareja_id, titular, parejas(nombre)")
-        .eq("torneo_id", id),
-      supabase
         .from("partidos")
         .select(
           "id, jugador_a_id, jugador_b_id, fecha_limite, estado, ganador_id, ronda, posicion, es_tercer_puesto, sets_partido(numero_set, juegos_a, juegos_b)"
@@ -110,6 +106,10 @@ function TorneoContenido() {
       supabase.from("jugadores").select("id").eq("user_id", userId).maybeSingle(),
       // Los correos solo los entrega la base de datos al organizador del torneo.
       supabase.rpc("correos_torneo", { p_torneo: id }),
+      supabase
+        .from("pareja_miembros")
+        .select("jugador_id, pareja_id, titular, parejas(nombre)")
+        .eq("torneo_id", id),
     ]);
 
     if (!t.data) {
@@ -847,7 +847,7 @@ function PartidosEliminatoria({
         partido={p}
         nombres={nombres}
         torneo={torneo}
-        puedeEditar={!torneo.cancelado_en && (esOrganizador || p.jugador_a_id === miTitular || p.jugador_b_id === miTitular)}
+        puedeEditar={!torneo.cancelado_en && (esOrganizador || p.jugador_a_id === miJugadorId || p.jugador_b_id === miJugadorId)}
         alGuardar={alGuardar}
       />
     );
