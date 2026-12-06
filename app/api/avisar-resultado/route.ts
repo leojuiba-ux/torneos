@@ -56,13 +56,29 @@ export async function POST(request: Request) {
   }[])[0];
   if (!partido || partido.estado !== "jugado" || !partido.jugador_a_id || !partido.jugador_b_id) return Response.json({ enviados: 0 });
 
+  // En dobles, cada lado es una pareja: avisamos a sus dos jugadores y nombramos la pareja.
+  const rm = await sb(
+    `/rest/v1/pareja_miembros?torneo_id=eq.${partido.torneos.id}&select=jugador_id,pareja_id,titular,parejas(nombre)`,
+    token
+  );
+  const miembros = ((await rm.json().catch(() => [])) as {
+    jugador_id: string; pareja_id: string; titular: boolean; parejas: { nombre: string } | null;
+  }[]);
+  const ladoDe = (titular: string) => {
+    const pareja = miembros.find((m) => m.jugador_id === titular)?.pareja_id;
+    return pareja ? miembros.filter((m) => m.pareja_id === pareja).map((m) => m.jugador_id) : [titular];
+  };
+  const nombrePareja = (titular: string) => miembros.find((m) => m.jugador_id === titular)?.parejas?.nombre ?? null;
+  const ladoA = ladoDe(partido.jugador_a_id);
+  const ladoB = ladoDe(partido.jugador_b_id);
+  const ids = [...ladoA, ...ladoB];
+
   const ryo = await sb(`/rest/v1/jugadores?user_id=eq.${usuario.id}&select=id,nombre`, token);
   const yo = ((await ryo.json().catch(() => [])) as { id: string; nombre: string }[])[0];
-  const soyJugador = yo && (yo.id === partido.jugador_a_id || yo.id === partido.jugador_b_id);
+  const soyJugador = !!yo && ids.includes(yo.id);
   if (!soyJugador && partido.torneos.creado_por !== usuario.id) return Response.json({ error: "No puedes avisar de este partido." }, { status: 403 });
 
-  const destinos = [partido.jugador_a_id, partido.jugador_b_id].filter((id) => id !== yo?.id);
-  const ids = [partido.jugador_a_id, partido.jugador_b_id];
+  const destinos = ids.filter((id) => id !== yo?.id);
   const rj = await sbAdmin(`/rest/v1/jugadores?id=in.(${ids.join(",")})&select=id,nombre,correo,correo_rebotado`);
   const jugadores = new Map(((await rj.json().catch(() => [])) as Fila[]).map((j) => [j.id, j]));
   const sets = [...partido.sets_partido].sort((a, b) => a.numero_set - b.numero_set);
@@ -88,7 +104,8 @@ export async function POST(request: Request) {
     const linkBaja = urlBaja(sitio, pr.baja_token);
     const c = correoResultado({
       nombre: j.nombre, torneo: partido.torneos.nombre, quien,
-      jugadorA: jugadores.get(partido.jugador_a_id)?.nombre ?? "—", jugadorB: jugadores.get(partido.jugador_b_id)?.nombre ?? "—",
+      jugadorA: nombrePareja(partido.jugador_a_id) ?? jugadores.get(partido.jugador_a_id)?.nombre ?? "—",
+      jugadorB: nombrePareja(partido.jugador_b_id) ?? jugadores.get(partido.jugador_b_id)?.nombre ?? "—",
       marcador, urlTorneo: `${sitio}/torneos/${partido.torneos.id}`, urlLogo: `${sitio}/logo-email.png`, urlBaja: linkBaja,
     });
     const r = await enviarCorreo({ para: j.correo, asunto: c.asunto, html: c.html, texto: c.texto, urlBaja: linkBaja });

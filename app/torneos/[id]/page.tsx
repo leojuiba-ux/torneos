@@ -18,12 +18,20 @@ type Torneo = {
   cancelado_en: string | null;
   organizacion: string | null;
   tipo: "liga" | "eliminatoria";
+  modalidad: "individual" | "dobles";
   eliminatoria_sorteo: boolean;
   tercer_puesto: boolean;
 };
 type Participante = {
   jugador_id: string;
   jugadores: { nombre: string } | null;
+};
+// En dobles, cada pareja tiene un titular que aparece en los partidos y en la clasificación.
+type MiembroPareja = {
+  jugador_id: string;
+  pareja_id: string;
+  titular: boolean;
+  parejas: { nombre: string } | null;
 };
 type CorreoJugador = { jugador_id: string; correo: string; correo_rebotado: boolean; rebote_motivo: string | null };
 type SetPartido = { numero_set: number; juegos_a: number; juegos_b: number };
@@ -49,6 +57,7 @@ type FilaClasificacion = {
   dif_sets: number;
   dif_juegos: number;
   posicion: number;
+  nombre_pareja: string | null;
 };
 
 // useParams necesita un <Suspense> alrededor en esta versión de Next (cacheComponents activado).
@@ -70,16 +79,21 @@ function TorneoContenido() {
   const [partidos, setPartidos] = useState<Partido[]>([]);
   const [tabla, setTabla] = useState<FilaClasificacion[]>([]);
   const [miJugadorId, setMiJugadorId] = useState<string | null>(null);
+  const [miembros, setMiembros] = useState<MiembroPareja[]>([]);
   const [correos, setCorreos] = useState<Map<string, CorreoJugador>>(new Map());
   const [estado, setEstado] = useState<"cargando" | "ok" | "no-encontrado">("cargando");
 
   const cargar = useCallback(async () => {
     if (!userId) return;
-    const [t, pa, pt, cl, yo, co] = await Promise.all([
+    const [t, pa, pt, cl, yo, co, pm] = await Promise.all([
       supabase.from("torneos").select("*").eq("id", id).maybeSingle(),
       supabase
         .from("participantes")
         .select("jugador_id, jugadores(nombre)")
+        .eq("torneo_id", id),
+      supabase
+        .from("pareja_miembros")
+        .select("jugador_id, pareja_id, titular, parejas(nombre)")
         .eq("torneo_id", id),
       supabase
         .from("partidos")
@@ -103,6 +117,7 @@ function TorneoContenido() {
       return;
     }
     setTorneo(t.data as Torneo);
+    setMiembros((pm.data ?? []) as unknown as MiembroPareja[]);
     setParticipantes((pa.data ?? []) as unknown as Participante[]);
     setPartidos((pt.data ?? []) as unknown as Partido[]);
     setTabla((cl.data ?? []) as FilaClasificacion[]);
@@ -140,21 +155,29 @@ function TorneoContenido() {
   }
 
   const esOrganizador = torneo.creado_por === user.id;
+  const esDobles = torneo.modalidad === "dobles";
+  // Si estoy en una pareja, mi "jugador" en los partidos es el titular de mi pareja.
+  const miPareja = miembros.find((m) => m.jugador_id === miJugadorId)?.pareja_id ?? null;
+  const miTitular =
+    miPareja !== null ? (miembros.find((m) => m.pareja_id === miPareja && m.titular)?.jugador_id ?? null) : miJugadorId;
   const nombres = new Map(participantes.map((p) => [p.jugador_id, p.jugadores?.nombre ?? "—"]));
+  for (const m of miembros) if (m.titular && m.parejas?.nombre) nombres.set(m.jugador_id, m.parejas.nombre);
   const calendarioGenerado = partidos.length > 0;
   const esEliminatoria = torneo.tipo === "eliminatoria";
   const estoyDentro = miJugadorId !== null && participantes.some((p) => p.jugador_id === miJugadorId);
   const yaHaJugado = partidos.some(
-    (p) => p.estado === "jugado" && (p.jugador_a_id === miJugadorId || p.jugador_b_id === miJugadorId)
+    (p) => p.estado === "jugado" && (p.jugador_a_id === miTitular || p.jugador_b_id === miTitular)
   );
 
   return (
     <main className="mx-auto max-w-2xl p-6">
       <Link href="/" className="enlace-volver">← Mis torneos</Link>
       <div className="hero mb-6 mt-3">
-        {(torneo.organizacion || esEliminatoria) && (
+        {(torneo.organizacion || esEliminatoria || esDobles) && (
           <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-lima">
-            {[torneo.organizacion, esEliminatoria ? "Eliminatoria" : null].filter(Boolean).join(" · ")}
+            {[torneo.organizacion, esEliminatoria ? "Eliminatoria" : null, esDobles ? "Dobles" : null]
+              .filter(Boolean)
+              .join(" · ")}
           </p>
         )}
         <p className="mb-1 text-sm text-lima">
@@ -193,7 +216,7 @@ function TorneoContenido() {
                 <Posiciones
                   tabla={tabla}
                   partidos={partidos as PartidoEl[]}
-                  esYo={(jid) => jid === miJugadorId}
+                  esYo={(jid) => jid === miTitular}
                 />
               </section>
               {/* PARTIDOS POR RONDA */}
@@ -202,7 +225,7 @@ function TorneoContenido() {
                 nombres={nombres}
                 torneo={torneo}
                 esOrganizador={esOrganizador}
-                miJugadorId={miJugadorId}
+                miJugadorId={miTitular}
                 alGuardar={cargar}
               />
             </>
@@ -230,7 +253,7 @@ function TorneoContenido() {
                     <tr key={f.jugador_id} className="border-b last:border-0">
                       <td className={`py-2.5 pr-3 font-bold ${f.posicion === 1 ? "text-arcilla" : ""}`}>{f.posicion}</td>
                       <td className="py-2.5 pr-3 font-semibold">
-                        <Link href={`/jugador/${f.jugador_id}`} className="hover:underline">{f.nombre}</Link>
+                        <Link href={`/jugador/${f.jugador_id}`} className="hover:underline">{f.nombre_pareja ?? f.nombre}</Link>
                       </td>
                       <td className="py-2.5 pr-3">{f.jugados}</td>
                       <td className="py-2.5 pr-3">{f.ganados}</td>
@@ -255,7 +278,7 @@ function TorneoContenido() {
                   partido={p}
                   nombres={nombres}
                   torneo={torneo}
-                  puedeEditar={!torneo.cancelado_en && (esOrganizador || p.jugador_a_id === miJugadorId || p.jugador_b_id === miJugadorId)}
+                  puedeEditar={!torneo.cancelado_en && (esOrganizador || p.jugador_a_id === miTitular || p.jugador_b_id === miTitular)}
                   alGuardar={cargar}
                 />
               ))}
@@ -276,6 +299,11 @@ function TorneoContenido() {
                 <p className="font-semibold">
                   <Link href={`/jugador/${p.jugador_id}`} className="hover:underline">{p.jugadores?.nombre}</Link>
                 </p>
+                {esDobles && miembros.find((m) => m.jugador_id === p.jugador_id)?.parejas?.nombre && (
+                  <p className="text-xs text-suave">
+                    Pareja: {miembros.find((m) => m.jugador_id === p.jugador_id)?.parejas?.nombre}
+                  </p>
+                )}
                 {esOrganizador && p.jugadores && correos.get(p.jugador_id) && (
                   <p className="text-suave">
                     {correos.get(p.jugador_id)!.correo}
@@ -761,7 +789,20 @@ function GenerarCalendario({
           className="campo"
         />
       </label>
-      <button disabled={generando} className="btn-verde">
+      {torneo.modalidad === "dobles" && (
+        <p className="text-sm leading-relaxed text-suave">
+          Las parejas se sortean al azar al generar. Hace falta un número par de jugadores, con un mínimo de 4.
+          {numJugadores % 2 === 1 && (
+            <span className="block font-semibold text-arcilla-oscura">
+              Ahora sois {numJugadores}. Añade a una persona más antes de generar.
+            </span>
+          )}
+        </p>
+      )}
+      <button
+        disabled={generando || (torneo.modalidad === "dobles" && (numJugadores < 4 || numJugadores % 2 === 1))}
+        className="btn-verde"
+      >
         {generando ? "Generando…" : eliminatoria ? "Generar cuadro" : "Generar partidos"}
       </button>
       {error && <p className="text-sm text-arcilla-oscura">{error}</p>}
@@ -806,7 +847,7 @@ function PartidosEliminatoria({
         partido={p}
         nombres={nombres}
         torneo={torneo}
-        puedeEditar={!torneo.cancelado_en && (esOrganizador || p.jugador_a_id === miJugadorId || p.jugador_b_id === miJugadorId)}
+        puedeEditar={!torneo.cancelado_en && (esOrganizador || p.jugador_a_id === miTitular || p.jugador_b_id === miTitular)}
         alGuardar={alGuardar}
       />
     );

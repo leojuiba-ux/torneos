@@ -444,3 +444,9 @@ grant execute on function public.miembros_de(uuid, uuid) to authenticated;
 grant execute on function public.nombre_lado(uuid, uuid) to authenticated;
 -- generar_cuadro lo llaman las funciones del organizador, no el navegador
 revoke all on function public.generar_cuadro(uuid, date, integer) from public, anon, authenticated;
+
+-- 13. Borrar cuenta: no se puede si tienes partidos de dobles pendientes (aplicado aparte como "dobles_borrar_cuenta")
+-- Ver la definición completa de borrar_mi_cuenta en Supabase; el único cambio es el bloque:
+--   if v_j is not null and exists (select 1 from partidos p join pareja_miembros m on m.torneo_id = p.torneo_id
+--      and m.jugador_id = v_j where p.estado = 'pendiente' and (p.jugador_a_id = titular_de(p.torneo_id, v_j)
+--      or p.jugador_b_id = titular_de(p.torneo_id, v_j))) then raise exception '...'; end if;

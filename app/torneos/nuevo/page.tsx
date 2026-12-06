@@ -15,6 +15,7 @@ export default function NuevoTorneoPage() {
   const [juegos, setJuegos] = useState("6");
   const [fechaInicio, setFechaInicio] = useState("");
   const [tipo, setTipo] = useState<"liga" | "eliminatoria">("liga");
+  const [modalidad, setModalidad] = useState<"individual" | "dobles">("individual");
   const [sorteo, setSorteo] = useState(true);
   const [tercerPuesto, setTercerPuesto] = useState(false);
   const [error, setError] = useState("");
@@ -50,6 +51,7 @@ export default function NuevoTorneoPage() {
         sets_por_partido: Number(sets),
         juegos_por_set: Number(juegos),
         tipo,
+        modalidad,
         eliminatoria_sorteo: tipo === "eliminatoria" ? sorteo : true,
         tercer_puesto: tipo === "eliminatoria" ? tercerPuesto : false,
       })
@@ -127,6 +129,43 @@ export default function NuevoTorneoPage() {
             Se mostrará en la cabecera del torneo, en tu lista y en el correo de invitación.
           </span>
         </label>
+
+        <fieldset className="flex flex-col gap-2">
+          <legend className="etiqueta mb-1">Modalidad</legend>
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {(
+              [
+                ["individual", "Individual", "Cada jugador compite solo."],
+                ["dobles", "Dobles", "Las parejas se sortean al generar el cuadro o el calendario."],
+              ] as const
+            ).map(([valor, titulo, texto]) => (
+              <label
+                key={valor}
+                className={`flex cursor-pointer flex-col gap-1 rounded-[12px] border-2 p-3.5 ${
+                  modalidad === valor ? "border-bosque bg-[#F4FBD3]" : "border-borde bg-white/50"
+                }`}
+              >
+                <span className="flex items-center gap-2 font-semibold">
+                  <input
+                    type="radio"
+                    name="modalidad"
+                    value={valor}
+                    checked={modalidad === valor}
+                    onChange={() => setModalidad(valor)}
+                    className="h-4 w-4 accent-[#14532D]"
+                  />
+                  {titulo}
+                </span>
+                <span className="text-[13px] leading-snug text-suave">{texto}</span>
+              </label>
+            ))}
+          </div>
+          {modalidad === "dobles" && (
+            <span className="text-xs text-suave">
+              Hace falta un número par de jugadores, con un mínimo de 4. Cada pareja aparece como una sola fila en la clasificación.
+            </span>
+          )}
+        </fieldset>
 
         <fieldset className="flex flex-col gap-2">
           <legend className="etiqueta mb-1">Tipo de torneo</legend>
