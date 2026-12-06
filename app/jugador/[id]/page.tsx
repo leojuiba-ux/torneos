@@ -42,7 +42,7 @@ function Contenido() {
     <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
       <button type="button" onClick={() => router.back()} className="enlace-volver self-start">← Volver</button>
       {perfil === null ? <p>Cargando…</p> : perfil.disponible ? <PerfilVista perfil={perfil} /> : <PerfilPrivado />}
-      {id && perfil?.disponible && !perfil.es_yo && <PermisoOrganizador jugadorId={id} nombre={perfil.nombre} />}
+      {id && perfil?.disponible && !perfil.es_yo && <PermisoOrganizador jugadorId={id} nombre={perfil.nombre ?? ""} />}
     </main>
   );
 }
