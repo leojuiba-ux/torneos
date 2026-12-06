@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/use-user";
 import PerfilVista from "@/app/components/perfil-vista";
 import { MisFavoritos } from "@/app/components/favoritos";
+import { RolCuenta } from "@/app/components/rol-cuenta";
 import { VERSION_POLITICA, type Nivel, type Perfil } from "@/lib/perfil";
 
 export default function MiPerfilPage() {
@@ -58,6 +59,7 @@ export default function MiPerfilPage() {
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
       <Link href="/" className="enlace-volver">← Mis torneos</Link>
+      <RolCuenta />
 
       {perfil.politica_aceptada === false && (
         <div className="tarjeta flex flex-col gap-2.5 bg-[#FBF1E3]">
