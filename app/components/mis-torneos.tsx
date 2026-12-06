@@ -44,7 +44,12 @@ export default function MisTorneos({ userId }: { userId: string }) {
     torneos: Torneo[]; participantes: Participante[]; partidos: Partido[]; filas: Fila[]; yo: string | null;
   } | null>(null);
   const [verCancelados, setVerCancelados] = useState(false);
+  const [permisos, setPermisos] = useState<{ administrador: boolean; puede_crear: boolean } | null>(null);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    supabase.rpc("mis_permisos").then(({ data }) => setPermisos((data ?? null) as { administrador: boolean; puede_crear: boolean } | null));
+  }, []);
 
   useEffect(() => {
     // Gracias a las reglas de seguridad, solo llegan los torneos que organizas o en los que juegas.
@@ -193,7 +198,11 @@ export default function MisTorneos({ userId }: { userId: string }) {
           <span className="text-sm leading-normal text-suave">
             Liga o eliminatoria: invitas a los jugadores, generas el calendario y cada uno apunta sus resultados.
           </span>
-          <Link href="/torneos/nuevo" className="btn-primario mt-1.5 self-stretch">Crear torneo</Link>
+          {permisos?.puede_crear ? (
+            <Link href="/torneos/nuevo" className="btn-primario mt-1.5 self-stretch">Crear torneo</Link>
+          ) : (
+            <span className="text-sm text-suave">Por ahora solo organizan las personas que autoriza Rondia.</span>
+          )}
         </div>
         <p className="text-sm leading-normal text-suave">
           ¿Te han invitado a uno? Entra con el mismo correo al que te llegó el aviso y aparecerá aquí.
@@ -213,9 +222,16 @@ export default function MisTorneos({ userId }: { userId: string }) {
         </p>
       </div>
 
-      <Link href="/torneos/nuevo" className="btn-primario flex items-center justify-center gap-2 !py-3.5">
-        <span className="text-2xl leading-none" aria-hidden>+</span> Crear torneo
-      </Link>
+      {permisos?.puede_crear && (
+        <Link href="/torneos/nuevo" className="btn-primario flex items-center justify-center gap-2 !py-3.5">
+          <span className="text-2xl leading-none" aria-hidden>+</span> Crear torneo
+        </Link>
+      )}
+      {permisos?.administrador && (
+        <Link href="/admin/organizadores" className="self-start text-sm font-semibold text-bosque underline">
+          Gestionar organizadores
+        </Link>
+      )}
 
       {proximoGlobal && (
         <div className="flex flex-col gap-2 rounded-[14px] bg-bosque p-4 text-arena">

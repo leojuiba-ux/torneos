@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
@@ -19,6 +19,15 @@ export default function NuevoTorneoPage() {
   const [tercerPuesto, setTercerPuesto] = useState(false);
   const [error, setError] = useState("");
   const [guardando, setGuardando] = useState(false);
+  // null = comprobando; false = sin permiso para crear torneos todavía.
+  const [puedeCrear, setPuedeCrear] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    supabase.rpc("mis_permisos").then(({ data }) => {
+      setPuedeCrear(Boolean((data as { puede_crear?: boolean } | null)?.puede_crear));
+    });
+  }, [user]);
 
   async function crear(e: React.FormEvent) {
     e.preventDefault();
@@ -64,6 +73,24 @@ export default function NuevoTorneoPage() {
         <Link href="/login" className="btn-primario">
           Entrar
         </Link>
+      </main>
+    );
+  }
+
+  if (puedeCrear === null) return <main className="mx-auto max-w-md p-6">Cargando…</main>;
+
+  if (!puedeCrear) {
+    return (
+      <main className="mx-auto flex max-w-md flex-col gap-4 p-6">
+        <Link href="/" className="enlace-volver">← Mis torneos</Link>
+        <h1 className="titulo-1 mt-2">Crear un torneo</h1>
+        <p className="tarjeta text-sm leading-relaxed">
+          Por ahora solo pueden crear torneos las personas que autoriza Rondia. Si quieres organizar uno, escribe a
+          info@gorondia.com y te damos acceso.
+        </p>
+        <p className="text-sm leading-relaxed text-suave">
+          Si ya organizas algún torneo, sigues pudiendo gestionarlo desde Mis torneos.
+        </p>
       </main>
     );
   }
