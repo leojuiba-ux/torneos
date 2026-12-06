@@ -15,6 +15,7 @@ type Partido = {
 };
 type Participante = { torneo_id: string; jugador_id: string; jugadores: { nombre: string } | null };
 type Fila = { torneo_id: string; jugador_id: string; posicion: number };
+type Miembro = { torneo_id: string; jugador_id: string; pareja_id: string; titular: boolean; parejas: { nombre: string } | null };
 
 type Proximo = { partido: Partido; rival: string; vencido: boolean };
 
@@ -41,7 +42,7 @@ function BloqueProximo({ p }: { p: Proximo }) {
 
 export default function MisTorneos({ userId }: { userId: string }) {
   const [datos, setDatos] = useState<{
-    torneos: Torneo[]; participantes: Participante[]; partidos: Partido[]; filas: Fila[]; yo: string | null;
+    torneos: Torneo[]; participantes: Participante[]; partidos: Partido[]; filas: Fila[]; yo: string | null; miembros: Miembro[];
   } | null>(null);
   const [verCancelados, setVerCancelados] = useState(false);
   const [permisos, setPermisos] = useState<{ administrador: boolean; puede_crear: boolean } | null>(null);
@@ -59,7 +60,8 @@ export default function MisTorneos({ userId }: { userId: string }) {
       supabase.from("partidos").select("id, torneo_id, jugador_a_id, jugador_b_id, estado, fecha_limite, ronda, es_tercer_puesto"),
       supabase.from("clasificacion").select("torneo_id, jugador_id, posicion"),
       supabase.from("jugadores").select("id").eq("user_id", userId).maybeSingle(),
-    ]).then(([t, pa, pt, cl, yo]) => {
+      supabase.from("pareja_miembros").select("torneo_id, jugador_id, pareja_id, titular, parejas(nombre)"),
+    ]).then(([t, pa, pt, cl, yo, pm]) => {
       if (t.error) {
         setError("No se han podido cargar tus torneos. Prueba a recargar la página.");
         return;
@@ -70,6 +72,7 @@ export default function MisTorneos({ userId }: { userId: string }) {
         partidos: (pt.data ?? []) as Partido[],
         filas: (cl.data ?? []) as Fila[],
         yo: (yo.data as { id: string } | null)?.id ?? null,
+        miembros: (pm.data ?? []) as unknown as Miembro[],
       });
     });
   }, [userId]);
@@ -77,19 +80,38 @@ export default function MisTorneos({ userId }: { userId: string }) {
   if (error) return <main className="mx-auto max-w-2xl p-6"><p className="caja-aviso text-sm">{error}</p></main>;
   if (!datos) return <main className="mx-auto max-w-2xl p-6">Cargando…</main>;
 
-  const { torneos, participantes, partidos, filas, yo } = datos;
+  const { torneos, participantes, partidos, filas, yo, miembros } = datos;
   const hoy = new Date().toISOString().slice(0, 10);
   const nombres = new Map(participantes.map((p) => [p.jugador_id, p.jugadores?.nombre ?? "—"]));
+  // En dobles, el "jugador" de un partido es el titular de la pareja, y se nombra por pareja.
+  const miembroDe = (torneoId: string, jugadorId: string) =>
+    miembros.find((m) => m.torneo_id === torneoId && m.jugador_id === jugadorId);
+  const titularDeYo = (torneoId: string): string | null => {
+    if (!yo) return null;
+    const pareja = miembroDe(torneoId, yo)?.pareja_id;
+    if (!pareja) return yo;
+    return miembros.find((m) => m.torneo_id === torneoId && m.pareja_id === pareja && m.titular)?.jugador_id ?? yo;
+  };
+  const nombreLado = (torneoId: string, titular: string) =>
+    miembros.find((m) => m.torneo_id === torneoId && m.jugador_id === titular && m.titular)?.parejas?.nombre ??
+    nombres.get(titular) ?? "—";
 
   // Mis partidos por jugar (con los dos jugadores ya conocidos), el más urgente primero.
   const activos = new Set(torneos.filter((t) => !t.cancelado_en).map((t) => t.id));
   const mios: Proximo[] = partidos
-    .filter((p) => yo && activos.has(p.torneo_id) && p.estado === "pendiente" && p.jugador_a_id && p.jugador_b_id && (p.jugador_a_id === yo || p.jugador_b_id === yo))
-    .map((p) => ({
-      partido: p,
-      rival: nombres.get(p.jugador_a_id === yo ? p.jugador_b_id! : p.jugador_a_id!) ?? "—",
-      vencido: p.fecha_limite !== null && p.fecha_limite < hoy,
-    }))
+    .filter((p) => {
+      const mi = yo ? titularDeYo(p.torneo_id) : null;
+      return mi && activos.has(p.torneo_id) && p.estado === "pendiente" && p.jugador_a_id && p.jugador_b_id && (p.jugador_a_id === mi || p.jugador_b_id === mi);
+    })
+    .map((p) => {
+      const mi = titularDeYo(p.torneo_id);
+      const rivalId = p.jugador_a_id === mi ? p.jugador_b_id! : p.jugador_a_id!;
+      return {
+        partido: p,
+        rival: nombreLado(p.torneo_id, rivalId),
+        vencido: p.fecha_limite !== null && p.fecha_limite < hoy,
+      };
+    })
     .sort((a, b) => (a.partido.fecha_limite ?? "9999").localeCompare(b.partido.fecha_limite ?? "9999"));
   const proximoGlobal = mios[0];
   const torneoDe = (id: string) => torneos.find((t) => t.id === id);
@@ -104,7 +126,8 @@ export default function MisTorneos({ userId }: { userId: string }) {
     const enPreparacion = suyos.length === 0;
     const terminado = !enPreparacion && pendientes === 0;
     const proximo = mios.find((m) => m.partido.torneo_id === t.id);
-    const miFila = yo ? filas.find((f) => f.torneo_id === t.id && f.jugador_id === yo) : undefined;
+    const miTitular = yo ? titularDeYo(t.id) : null;
+    const miFila = miTitular ? filas.find((f) => f.torneo_id === t.id && f.jugador_id === miTitular) : undefined;
 
     let estado = "En juego";
     if (enPreparacion) estado = "En preparación";
