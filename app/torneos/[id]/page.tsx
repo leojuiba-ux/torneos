@@ -165,7 +165,7 @@ function TorneoContenido() {
   if (estado === "no-encontrado" || !torneo) {
     return (
       <main className="mx-auto max-w-2xl p-6">
-        <Link href="/" className="enlace-volver">← Mis torneos</Link>
+        <Link href="/" className="enlace-volver">Mis torneos</Link>
         <p className="mt-4">No encontramos este torneo, o no tienes acceso a él.</p>
       </main>
     );
@@ -188,7 +188,7 @@ function TorneoContenido() {
 
   return (
     <main className="mx-auto max-w-2xl p-6">
-      <Link href="/" className="enlace-volver">← Mis torneos</Link>
+      <Link href="/" className="enlace-volver">Mis torneos</Link>
       <div className="hero mb-6 mt-3">
         {(torneo.organizacion || esEliminatoria || esDobles) && (
           <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-lima">

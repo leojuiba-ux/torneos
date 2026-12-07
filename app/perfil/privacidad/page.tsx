@@ -64,7 +64,7 @@ export default function PrivacidadPage() {
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
-      <Link href="/perfil" className="enlace-volver">← Mi perfil</Link>
+      <Link href="/perfil" className="enlace-volver">Mi perfil</Link>
       <h1 className="titulo-1">Privacidad</h1>
       <p className="text-sm leading-relaxed text-suave">
         Por defecto todo es privado: solo lo ves tú. Elige qué puede ver cada persona. Tu correo nunca se muestra, salvo

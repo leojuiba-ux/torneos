@@ -1,0 +1,23 @@
+import { notFound } from "next/navigation";
+import { Cancelaciones, ComoFunciona, Cuenta, Planes, Privacidad, Torneos } from "../contenido";
+import { TEMAS } from "../temas";
+
+const VISTAS = {
+  "como-funciona": ComoFunciona,
+  torneos: Torneos,
+  planes: Planes,
+  cancelaciones: Cancelaciones,
+  privacidad: Privacidad,
+  cuenta: Cuenta,
+} as const;
+
+export function generateStaticParams() {
+  return TEMAS.map((t) => ({ tema: t.slug }));
+}
+
+export default async function Page({ params }: { params: Promise<{ tema: string }> }) {
+  const { tema } = await params;
+  const Vista = VISTAS[tema as keyof typeof VISTAS];
+  if (!Vista) notFound();
+  return <Vista />;
+}

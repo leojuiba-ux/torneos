@@ -26,7 +26,7 @@ function Contenido() {
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
-      <Link href="/" className="enlace-volver">← Rondia</Link>
+      <Link href="/" className="enlace-volver">Rondia</Link>
       {perfil === null ? <p>Cargando…</p> : perfil.disponible ? <PerfilVista perfil={perfil} /> : <PerfilPrivado />}
     </main>
   );

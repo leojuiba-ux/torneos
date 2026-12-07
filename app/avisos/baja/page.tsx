@@ -43,7 +43,7 @@ function Contenido() {
             Listo: no te enviaremos más avisos de plazos, resultados ni resúmenes. Los correos necesarios (el código para entrar
             y las invitaciones a un torneo) seguirán llegando.
           </p>
-          <p className="text-sm text-suave">Si cambias de idea, puedes volver a activarlos en Mi perfil → Avisos por correo.</p>
+          <p className="text-sm text-suave">Si cambias de idea, puedes volver a activarlos en Mi perfil, sección Avisos por correo.</p>
           <Link href="/" className="btn-verde self-start">Ir a Rondia</Link>
         </>
       ) : (

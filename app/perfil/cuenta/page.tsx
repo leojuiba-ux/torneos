@@ -98,7 +98,7 @@ export default function CuentaPage() {
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
-      <Link href="/perfil" className="enlace-volver">← Mi perfil</Link>
+      <Link href="/perfil" className="enlace-volver">Mi perfil</Link>
       <h1 className="titulo-1">Mi cuenta</h1>
 
       <form onSubmit={guardar} className="flex flex-col gap-4">
