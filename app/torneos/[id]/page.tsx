@@ -147,6 +147,16 @@ function TorneoContenido() {
     };
   }, [esperandoPago, sigueBorrador, cargar]);
 
+  async function quitarJugador(jugadorId: string, nombre: string) {
+    if (!confirm(`¿Quitar a ${nombre} del torneo?`)) return;
+    const { error } = await supabase.from("participantes").delete().eq("torneo_id", id).eq("jugador_id", jugadorId);
+    if (error) {
+      alert(error.message);
+      return;
+    }
+    cargar();
+  }
+
   if (cargandoUsuario) return <main className="mx-auto max-w-2xl p-6">Cargando…</main>;
 
   if (!user) {
@@ -320,9 +330,16 @@ function TorneoContenido() {
           <div className="tarjeta mb-4 py-1 text-sm">
             {participantes.map((p) => (
               <div key={p.jugador_id} className="border-b py-3 last:border-0">
-                <p className="font-semibold">
-                  <Link href={`/jugador/${p.jugador_id}`} className="hover:underline">{p.jugadores?.nombre}</Link>
-                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-semibold">
+                    <Link href={`/jugador/${p.jugador_id}`} className="hover:underline">{p.jugadores?.nombre}</Link>
+                  </p>
+                  {esOrganizador && !calendarioGenerado && !torneo.cancelado_en && (
+                    <button type="button" onClick={() => quitarJugador(p.jugador_id, p.jugadores?.nombre ?? "este jugador")} className="btn-nav">
+                      Quitar
+                    </button>
+                  )}
+                </div>
                 {esDobles && miembros.find((m) => m.jugador_id === p.jugador_id)?.parejas?.nombre && (
                   <p className="text-xs text-suave">
                     Pareja: {miembros.find((m) => m.jugador_id === p.jugador_id)?.parejas?.nombre}

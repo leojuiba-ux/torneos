@@ -1,5 +1,6 @@
 import { validarCorreo } from "@/lib/validar-correo";
 import { correoInvitacion } from "@/lib/plantillas";
+import { cabecerasAdmin } from "@/lib/avisos-servidor";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -124,7 +125,7 @@ export async function POST(request: Request) {
     const claveSb = process.env.SUPABASE_SECRET_KEY;
     const rj = claveSb
       ? await fetch(`${SUPABASE_URL}/rest/v1/jugadores?id=eq.${encodeURIComponent(jugadorId)}&select=nombre,correo`, {
-          headers: { apikey: claveSb, Authorization: `Bearer ${claveSb}` },
+          headers: cabecerasAdmin(),
         })
       : null;
     const fila = rj?.ok ? ((await rj.json()) as { nombre: string; correo: string }[])[0] : undefined;

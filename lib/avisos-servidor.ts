@@ -6,11 +6,16 @@ export function claveAdmin() {
 }
 
 // Llamada a Supabase con la clave secreta (se salta las reglas de seguridad: usar solo tras comprobar permisos).
-export function sbAdmin(path: string, init?: RequestInit) {
+export function cabecerasAdmin(): Record<string, string> {
   const clave = claveAdmin()!;
+  // Las claves nuevas (sb_secret_…) no son un token JWT: solo van en «apikey». Las antiguas (eyJ…) también como Bearer.
+  return clave.startsWith("eyJ") ? { apikey: clave, Authorization: `Bearer ${clave}` } : { apikey: clave };
+}
+
+export function sbAdmin(path: string, init?: RequestInit) {
   return fetch(`${SUPABASE_URL}${path}`, {
     ...init,
-    headers: { apikey: clave, Authorization: `Bearer ${clave}`, "Content-Type": "application/json", ...(init?.headers ?? {}) },
+    headers: { ...cabecerasAdmin(), "Content-Type": "application/json", ...(init?.headers ?? {}) },
   });
 }
 
