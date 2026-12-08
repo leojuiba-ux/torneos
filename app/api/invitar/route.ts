@@ -78,8 +78,8 @@ export async function POST(request: Request) {
   }
 
   // 2. ¿Es el organizador de este torneo?
-  const rt = await sb(`/rest/v1/torneos?id=eq.${encodeURIComponent(torneoId)}&select=nombre,creado_por,organizacion`, token);
-  const torneos = (await rt.json()) as { nombre: string; creado_por: string; organizacion: string | null }[];
+  const rt = await sb(`/rest/v1/torneos?id=eq.${encodeURIComponent(torneoId)}&select=nombre,creado_por,organizacion,estado`, token);
+  const torneos = (await rt.json()) as { nombre: string; creado_por: string; organizacion: string | null; estado: string }[];
   const torneo = torneos?.[0];
   if (!torneo || torneo.creado_por !== usuario.id) {
     return json({ error: "Solo el organizador puede invitar jugadores." }, 403);
@@ -119,6 +119,7 @@ export async function POST(request: Request) {
       const e = (await rr.json().catch(() => ({}))) as { message?: string };
       return json({ error: e.message ?? "No se ha podido añadir al jugador." }, 400);
     }
+    if (torneo.estado === "borrador") return json({ anadido: true, enviado: false, borrador: true });
     // Ya está dentro. Solo ahora el servidor lee su correo (con la clave secreta) para avisarle.
     const claveSb = process.env.SUPABASE_SECRET_KEY;
     const rj = claveSb
@@ -140,6 +141,9 @@ export async function POST(request: Request) {
       return json({ error: e.message ?? "No se ha podido añadir al jugador." }, 400);
     }
   }
+
+  // En un borrador sin pagar no se envía nada: las invitaciones salen cuando el torneo se activa.
+  if (torneo.estado === "borrador") return json({ anadido: !reenviar, enviado: false, borrador: true });
 
   // 5. Enviar el correo.
   const clave = process.env.RESEND_API_KEY;

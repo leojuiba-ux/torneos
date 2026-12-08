@@ -16,6 +16,10 @@ type Torneo = {
   sets_por_partido: number;
   juegos_por_set: number;
   cancelado_en: string | null;
+  estado: "borrador" | "activo";
+  borrador_expira: string | null;
+  pagado_en: string | null;
+  max_jugadores: number | null;
   organizacion: string | null;
   tipo: "liga" | "eliminatoria";
   modalidad: "individual" | "dobles";
@@ -130,6 +134,19 @@ function TorneoContenido() {
     cargar();
   }, [cargar]);
 
+  // Al volver de Stripe (?pago=ok) el torneo se activa por aviso del servidor: consultamos unos segundos hasta verlo.
+  const esperandoPago = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("pago") === "ok";
+  const sigueBorrador = torneo?.estado === "borrador";
+  useEffect(() => {
+    if (!esperandoPago || !sigueBorrador) return;
+    const t = setInterval(cargar, 3000);
+    const parar = setTimeout(() => clearInterval(t), 60000);
+    return () => {
+      clearInterval(t);
+      clearTimeout(parar);
+    };
+  }, [esperandoPago, sigueBorrador, cargar]);
+
   if (cargandoUsuario) return <main className="mx-auto max-w-2xl p-6">Cargando…</main>;
 
   if (!user) {
@@ -148,7 +165,7 @@ function TorneoContenido() {
   if (estado === "no-encontrado" || !torneo) {
     return (
       <main className="mx-auto max-w-2xl p-6">
-        <Link href="/" className="enlace-volver">← Mis torneos</Link>
+        <Link href="/" className="enlace-volver">Mis torneos</Link>
         <p className="mt-4">No encontramos este torneo, o no tienes acceso a él.</p>
       </main>
     );
@@ -171,7 +188,7 @@ function TorneoContenido() {
 
   return (
     <main className="mx-auto max-w-2xl p-6">
-      <Link href="/" className="enlace-volver">← Mis torneos</Link>
+      <Link href="/" className="enlace-volver">Mis torneos</Link>
       <div className="hero mb-6 mt-3">
         {(torneo.organizacion || esEliminatoria || esDobles) && (
           <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-lima">
@@ -192,7 +209,14 @@ function TorneoContenido() {
         </p>
       )}
 
-      {!calendarioGenerado && (
+      {torneo.estado === "borrador" && esOrganizador && (
+        <PagarTorneo torneo={torneo} numJugadores={participantes.length} esperandoPago={esperandoPago} />
+      )}
+      {torneo.estado === "borrador" && !esOrganizador && (
+        <p className="mb-6 caja-aviso text-sm">Este torneo todavía no está activo: el organizador aún no lo ha pagado.</p>
+      )}
+
+      {!calendarioGenerado && torneo.estado !== "borrador" && (
         <p className="mb-6 text-sm text-suave">
           {esOrganizador
             ? esEliminatoria
@@ -307,7 +331,7 @@ function TorneoContenido() {
                 {esOrganizador && p.jugadores && correos.get(p.jugador_id) && (
                   <p className="text-suave">
                     {correos.get(p.jugador_id)!.correo}
-                    {!calendarioGenerado && !torneo.cancelado_en && (
+                    {!calendarioGenerado && !torneo.cancelado_en && torneo.estado !== "borrador" && (
                       <BotonReenviar torneoId={torneo.id} nombre={p.jugadores.nombre} correo={correos.get(p.jugador_id)!.correo} />
                     )}
                     {correos.get(p.jugador_id)!.correo_rebotado && (
@@ -325,7 +349,7 @@ function TorneoContenido() {
         {esOrganizador && !calendarioGenerado && !torneo.cancelado_en && (
           <div className="flex flex-col gap-4">
             <InvitarForm torneoId={torneo.id} yaDentro={new Set(participantes.map((p) => p.jugador_id))} alTerminar={cargar} />
-            {participantes.length >= 2 && (
+            {participantes.length >= 2 && torneo.estado !== "borrador" && (
               <GenerarCalendario torneo={torneo} numJugadores={participantes.length} alTerminar={cargar} />
             )}
           </div>
@@ -336,7 +360,7 @@ function TorneoContenido() {
         <SalirDelTorneo torneoId={torneo.id} yaHaJugado={yaHaJugado} cuadroHecho={esEliminatoria && calendarioGenerado} />
       )}
 
-      {esOrganizador && <ZonaPeligro torneo={torneo} alCambiar={cargar} />}
+      {esOrganizador && torneo.estado === "activo" && <ZonaPeligro torneo={torneo} alCambiar={cargar} />}
     </main>
   );
 }
@@ -401,22 +425,46 @@ function ZonaPeligro({ torneo, alCambiar }: { torneo: Torneo; alCambiar: () => v
   const [error, setError] = useState("");
   const cancelado = torneo.cancelado_en !== null;
 
-  async function cambiarCancelado(valor: boolean) {
-    const texto = valor
-      ? "Vas a CANCELAR este torneo.\n\nSe conservarán los jugadores, partidos y resultados, pero nadie podrá apuntar resultados ni añadir jugadores. Podrás reactivarlo cuando quieras.\n\n¿Continuar?"
-      : "Vas a REACTIVAR este torneo. Se podrán volver a apuntar resultados.\n\n¿Continuar?";
-    if (!confirm(texto)) return;
+  const [pidiendo, setPidiendo] = useState<"no" | "pedido">("no");
+  const [codigo, setCodigo] = useState("");
+
+  async function llamar(cuerpo: object) {
+    const { data } = await supabase.auth.getSession();
+    const res = await fetch("/api/torneos/cancelar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token ?? ""}` },
+      body: JSON.stringify({ torneoId: torneo.id, ...cuerpo }),
+    });
+    return (await res.json().catch(() => ({ error: "Respuesta no válida del servidor." }))) as { error?: string };
+  }
+
+  async function pedirCodigo() {
     setOcupado(true);
     setError("");
-    const { error } = await supabase
-      .from("torneos")
-      .update({ cancelado_en: valor ? new Date().toISOString() : null })
-      .eq("id", torneo.id);
+    const r = await llamar({ accion: "pedir" });
     setOcupado(false);
-    if (error) {
-      setError(error.message);
-      return;
-    }
+    if (r.error) return setError(r.error);
+    setPidiendo("pedido");
+  }
+
+  async function confirmarCancelacion() {
+    setOcupado(true);
+    setError("");
+    const r = await llamar({ accion: "confirmar", codigo: codigo.trim() });
+    setOcupado(false);
+    if (r.error) return setError(r.error);
+    setPidiendo("no");
+    setCodigo("");
+    alCambiar();
+  }
+
+  async function reactivar() {
+    if (!confirm("Vas a REACTIVAR este torneo. Se podrán volver a apuntar resultados.\n\n¿Continuar?")) return;
+    setOcupado(true);
+    setError("");
+    const { error } = await supabase.from("torneos").update({ cancelado_en: null }).eq("id", torneo.id);
+    setOcupado(false);
+    if (error) return setError(error.message);
     alCambiar();
   }
 
@@ -441,15 +489,43 @@ function ZonaPeligro({ torneo, alCambiar }: { torneo: Torneo; alCambiar: () => v
             ? "El torneo vuelve a estar activo y se pueden apuntar resultados otra vez."
             : "El torneo queda congelado: se conservan jugadores, partidos y resultados, pero no se podrán apuntar más resultados ni añadir jugadores. Es reversible: puedes reactivarlo cuando quieras."}
         </p>
-        <button
-          onClick={() => cambiarCancelado(!cancelado)}
-          disabled={ocupado}
-          className="btn-secundario"
-        >
-          {cancelado ? "Reactivar torneo" : "Cancelar torneo"}
-        </button>
+        {cancelado ? (
+          <button onClick={reactivar} disabled={ocupado} className="btn-secundario">
+            Reactivar torneo
+          </button>
+        ) : pidiendo === "no" ? (
+          <button onClick={pedirCodigo} disabled={ocupado} className="btn-secundario">
+            {ocupado ? "Enviando código…" : "Cancelar torneo…"}
+          </button>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <label className="etiqueta">
+              Te hemos enviado un código de 6 cifras a tu correo. Escríbelo para confirmar:
+              <input
+                value={codigo}
+                onChange={(e) => setCodigo(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                className="campo mt-1 w-full"
+              />
+            </label>
+            <div className="flex gap-2">
+              <button onClick={confirmarCancelacion} disabled={ocupado || codigo.length !== 6} className="btn-primario">
+                {ocupado ? "Comprobando…" : "Cancelar el torneo"}
+              </button>
+              <button onClick={() => { setPidiendo("no"); setCodigo(""); setError(""); }} className="btn-secundario">
+                Volver
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
+      {torneo.pagado_en ? (
+        <p className="text-sm text-suave">
+          Los torneos pagados no se pueden borrar: si ya no los necesitas, cancélalos. Para cualquier otra cosa, escribe a info@gorondia.com.
+        </p>
+      ) : (
       <div>
         <h3 className="titulo-3 mb-1 text-arcilla-oscura">Borrar torneo para siempre</h3>
         <p className="mb-2 text-sm text-suave">
@@ -495,7 +571,89 @@ function ZonaPeligro({ torneo, alCambiar }: { torneo: Torneo; alCambiar: () => v
           </div>
         )}
       </div>
+      )}
       {error && <p className="mt-3 text-sm text-arcilla-oscura">{error}</p>}
+    </section>
+  );
+}
+
+// El precio mostrado es orientativo: el que se cobra lo calcula el servidor con los jugadores apuntados.
+function precioEuros(n: number) {
+  return n <= 16 ? 10 : 10 + 5 * Math.ceil((n - 16) / 10);
+}
+
+function PagarTorneo({ torneo, numJugadores, esperandoPago }: { torneo: Torneo; numJugadores: number; esperandoPago: boolean }) {
+  const router = useRouter();
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState("");
+  const [descartando, setDescartando] = useState(false);
+
+  async function pagar() {
+    setOcupado(true);
+    setError("");
+    const { data } = await supabase.auth.getSession();
+    const res = await fetch("/api/pagos/crear-sesion", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token ?? ""}` },
+      body: JSON.stringify({ torneoId: torneo.id }),
+    });
+    const r = (await res.json().catch(() => ({ error: "Respuesta no válida del servidor." }))) as { url?: string; error?: string };
+    if (!r.url) {
+      setOcupado(false);
+      setError(r.error ?? "No se pudo iniciar el pago.");
+      return;
+    }
+    window.location.href = r.url;
+  }
+
+  async function descartar() {
+    if (!confirm("Se borrará este torneo y los jugadores que hayas añadido. ¿Continuar?")) return;
+    setDescartando(true);
+    const { error } = await supabase.from("torneos").delete().eq("id", torneo.id);
+    if (error) {
+      setDescartando(false);
+      setError(error.message);
+      return;
+    }
+    router.push("/");
+  }
+
+  const caduca = torneo.borrador_expira
+    ? new Date(torneo.borrador_expira).toLocaleString("es-ES", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })
+    : null;
+
+  if (esperandoPago) {
+    return <p className="mb-6 caja-aviso text-sm">Estamos confirmando tu pago… En unos segundos el torneo se activará solo.</p>;
+  }
+  return (
+    <section className="mb-6 tarjeta">
+      <h2 className="titulo-2 mb-1">Torneo sin activar</h2>
+      <p className="mb-3 text-sm leading-relaxed text-suave">
+        Configura el torneo y añade a tus jugadores. Cuando estés listo, págalo para activarlo: entonces podrás generar el
+        calendario y se enviarán las invitaciones. {caduca && <>Si no lo pagas, se borrará el {caduca}.</>}
+      </p>
+      <p className="mb-3 text-sm">
+        Jugadores apuntados: <strong>{numJugadores}</strong>
+        {numJugadores >= 2 && (
+          <>
+            {" · "}Precio: <strong>{precioEuros(numJugadores)} €</strong>
+          </>
+        )}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <button onClick={pagar} disabled={ocupado || numJugadores < 2} className="btn-primario">
+          {ocupado ? "Abriendo el pago…" : "Pagar y activar el torneo"}
+        </button>
+        <button onClick={descartar} disabled={descartando} className="btn-secundario">
+          Descartar borrador
+        </button>
+      </div>
+      {numJugadores < 2 && <p className="mt-2 text-xs text-suave">Añade al menos 2 jugadores para poder pagar.</p>}
+      <p className="mt-3 text-xs text-suave">
+        10 € hasta 16 jugadores · 15 € hasta 26 · 20 € hasta 36 · +5 € por cada 10 más. ¿Eres un club? Para el plan club
+        contacta con nosotros en info@gorondia.com.
+      </p>
+      {error && <p className="mt-2 text-sm text-arcilla-oscura">{error}</p>}
     </section>
   );
 }

@@ -24,7 +24,7 @@ export function RolCuenta() {
     ? "Puedes crear torneos y decidir quién más puede hacerlo."
     : permisos.puede_crear
       ? "Puedes crear torneos. Si organizas alguno, lo gestionas desde Mis torneos."
-      : "Puedes apuntarte a torneos y jugar. Para crear uno, pide acceso al gestor (info@gorondia.com).";
+      : "Puedes apuntarte a torneos y jugar, y crear los tuyos pagando cada uno. Si organizas muchos (plan club), escribe a info@gorondia.com.";
 
   return (
     <section className="tarjeta flex flex-col gap-2">

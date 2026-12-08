@@ -52,6 +52,7 @@ export default function NuevoTorneoPage() {
         juegos_por_set: Number(juegos),
         tipo,
         modalidad,
+        estado: puedeCrear ? "activo" : "borrador", // quien no es organizador crea un borrador que se paga al final
         eliminatoria_sorteo: tipo === "eliminatoria" ? sorteo : true,
         tercer_puesto: tipo === "eliminatoria" ? tercerPuesto : false,
       })
@@ -81,26 +82,18 @@ export default function NuevoTorneoPage() {
 
   if (puedeCrear === null) return <main className="mx-auto max-w-md p-6">Cargando…</main>;
 
-  if (!puedeCrear) {
-    return (
-      <main className="mx-auto flex max-w-md flex-col gap-4 p-6">
-        <Link href="/" className="enlace-volver">← Mis torneos</Link>
-        <h1 className="titulo-1 mt-2">Crear un torneo</h1>
-        <p className="tarjeta text-sm leading-relaxed">
-          Por ahora solo pueden crear torneos las personas que autoriza Rondia. Si quieres organizar uno, escribe a
-          info@gorondia.com y te damos acceso.
-        </p>
-        <p className="text-sm leading-relaxed text-suave">
-          Si ya organizas algún torneo, sigues pudiendo gestionarlo desde Mis torneos.
-        </p>
-      </main>
-    );
-  }
-
   return (
     <main className="mx-auto max-w-md p-6">
-      <Link href="/" className="enlace-volver">← Mis torneos</Link>
+      <Link href="/" className="enlace-volver">Mis torneos</Link>
       <h1 className="titulo-1 mb-4 mt-2">Nuevo torneo</h1>
+      {!puedeCrear && (
+        <p className="tarjeta mb-4 text-sm leading-relaxed">
+          Configura el torneo y añade a tus jugadores sin pagar nada. Cuando lo tengas listo, podrás pagarlo para activarlo:
+          10 € hasta 16 jugadores, 15 € hasta 26, 20 € hasta 36 y +5 € por cada 10 jugadores más. Si no lo pagas, se queda
+          en Borradores 30 días y después se borra. ¿Eres un club y organizas muchos torneos? Contacta con nosotros en
+          info@gorondia.com para el plan club.
+        </p>
+      )}
 
       <form onSubmit={crear} className="flex flex-col gap-4">
         <label className="etiqueta">
@@ -263,7 +256,7 @@ export default function NuevoTorneoPage() {
         </label>
 
         <button disabled={guardando} className="btn-primario">
-          {guardando ? "Creando…" : "Crear torneo"}
+          {guardando ? "Creando…" : puedeCrear ? "Crear torneo" : "Crear borrador"}
         </button>
         <p className="text-xs text-suave">El tipo no se puede cambiar una vez creado el torneo.</p>
         {error && <p className="text-sm text-arcilla-oscura">{error}</p>}

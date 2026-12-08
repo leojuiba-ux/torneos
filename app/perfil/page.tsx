@@ -58,7 +58,7 @@ export default function MiPerfilPage() {
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
-      <Link href="/" className="enlace-volver">← Mis torneos</Link>
+      <Link href="/" className="enlace-volver">Mis torneos</Link>
       <RolCuenta />
 
       {perfil.politica_aceptada === false && (

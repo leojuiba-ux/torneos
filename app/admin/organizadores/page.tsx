@@ -72,7 +72,7 @@ export default function OrganizadoresPage() {
 
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-6">
-      <Link href="/" className="enlace-volver">← Mis torneos</Link>
+      <Link href="/" className="enlace-volver">Mis torneos</Link>
       <h1 className="titulo-1">Organizadores</h1>
       <p className="text-sm leading-relaxed text-suave">
         Solo tú decides quién puede crear torneos. La persona debe tener ya una cuenta confirmada en Rondia. Quien organiza

@@ -52,9 +52,16 @@ export default function Cabecera() {
         </Link>
 
         {!loading && (
-          <div className="ml-auto flex items-center gap-2.5">
+          <div className="ml-auto flex items-center gap-2">
             {user ? (
               <>
+                <Link
+                  href="/ajustes"
+                  aria-current={pathname.startsWith("/ajustes") ? "page" : undefined}
+                  className="btn-nav"
+                >
+                  Ajustes
+                </Link>
                 <Link
                   href="/buscar"
                   aria-label="Buscar jugador"
@@ -78,8 +85,6 @@ export default function Cabecera() {
                   {abierto && (
                     <div className="absolute right-0 top-11 z-10 w-52 overflow-hidden rounded-xl border bg-white py-1.5 shadow-md">
                       <Link href="/perfil" className={opcion}>Mi perfil</Link>
-                      <Link href="/perfil/privacidad" className={opcion}>Privacidad</Link>
-                      <Link href="/perfil/cuenta" className={opcion}>Mi cuenta</Link>
                       <button type="button" onClick={cerrarSesion} className={`${opcion} w-full border-t text-left text-suave`}>
                         Cerrar sesión
                       </button>

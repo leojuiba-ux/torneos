@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { lugarRonda } from "@/app/torneos/[id]/eliminatoria";
 
 type Torneo = {
-  id: string; nombre: string; creado_por: string; cancelado_en: string | null;
+  id: string; nombre: string; creado_por: string; cancelado_en: string | null; estado: "borrador" | "activo"; borrador_expira: string | null;
   organizacion: string | null; tipo: "liga" | "eliminatoria";
 };
 type Partido = {
@@ -55,7 +55,7 @@ export default function MisTorneos({ userId }: { userId: string }) {
   useEffect(() => {
     // Gracias a las reglas de seguridad, solo llegan los torneos que organizas o en los que juegas.
     Promise.all([
-      supabase.from("torneos").select("id, nombre, creado_por, cancelado_en, organizacion, tipo").order("creado_en", { ascending: false }),
+      supabase.from("torneos").select("id, nombre, creado_por, cancelado_en, estado, borrador_expira, organizacion, tipo").order("creado_en", { ascending: false }),
       supabase.from("participantes").select("torneo_id, jugador_id, jugadores(nombre)"),
       supabase.from("partidos").select("id, torneo_id, jugador_a_id, jugador_b_id, estado, fecha_limite, ronda, es_tercer_puesto"),
       supabase.from("clasificacion").select("torneo_id, jugador_id, posicion"),
@@ -80,7 +80,10 @@ export default function MisTorneos({ userId }: { userId: string }) {
   if (error) return <main className="mx-auto max-w-2xl p-6"><p className="caja-aviso text-sm">{error}</p></main>;
   if (!datos) return <main className="mx-auto max-w-2xl p-6">Cargando…</main>;
 
-  const { torneos, participantes, partidos, filas, yo, miembros } = datos;
+  const { torneos: todos, participantes, partidos, filas, yo, miembros } = datos;
+  // Los borradores (torneos sin pagar) no se mezclan con los demás: van en su bloque, al final.
+  const torneos = todos.filter((t) => t.estado !== "borrador");
+  const borradores = todos.filter((t) => t.estado === "borrador" && t.creado_por === userId);
   const hoy = new Date().toISOString().slice(0, 10);
   const nombres = new Map(participantes.map((p) => [p.jugador_id, p.jugadores?.nombre ?? "—"]));
   // En dobles, el "jugador" de un partido es el titular de la pareja, y se nombra por pareja.
@@ -206,6 +209,30 @@ export default function MisTorneos({ userId }: { userId: string }) {
   const cancelados = torneos.filter((t) => t.cancelado_en);
   const organizo = activosLista.filter((t) => t.creado_por === userId);
   const juego = activosLista.filter((t) => t.creado_por !== userId);
+  const bloqueBorradores =
+    borradores.length > 0 ? (
+      <section className="mt-4 flex flex-col gap-2.5">
+        <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-suave">Borradores</h2>
+        <p className="text-[13px] leading-snug text-suave">
+          Torneos que aún no has pagado. Cuando los actives podrás generar el calendario e invitar a los jugadores.
+        </p>
+        {borradores.map((t) => {
+          const n = participantes.filter((p) => p.torneo_id === t.id).length;
+          return (
+            <Link key={t.id} href={`/torneos/${t.id}`} className="flex flex-col gap-1 rounded-[14px] border border-dashed border-campo bg-white p-4 hover:bg-white/60">
+              <span className="flex items-start justify-between gap-2.5">
+                <span className="text-[17px] font-semibold">{t.nombre}</span>
+                <span className={`${chip} whitespace-nowrap bg-aviso text-arcilla-oscura`}>Sin pagar</span>
+              </span>
+              <span className="text-[13px] text-suave">
+                {n} {n === 1 ? "jugador apuntado" : "jugadores apuntados"}
+                {t.borrador_expira && ` · se borra el ${new Date(t.borrador_expira).toLocaleDateString("es-ES", { day: "numeric", month: "long" })}`}
+              </span>
+            </Link>
+          );
+        })}
+      </section>
+    ) : null;
   const etiqueta = "mb-[-4px] mt-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-suave";
 
   if (torneos.length === 0) {
@@ -221,15 +248,12 @@ export default function MisTorneos({ userId }: { userId: string }) {
           <span className="text-sm leading-normal text-suave">
             Liga o eliminatoria: invitas a los jugadores, generas el calendario y cada uno apunta sus resultados.
           </span>
-          {permisos?.puede_crear ? (
-            <Link href="/torneos/nuevo" className="btn-primario mt-1.5 self-stretch">Crear torneo</Link>
-          ) : (
-            <span className="text-sm text-suave">Por ahora solo organizan las personas que autoriza Rondia.</span>
-          )}
+          <Link href="/torneos/nuevo" className="btn-primario mt-1.5 self-stretch">Crear torneo</Link>
         </div>
         <p className="text-sm leading-normal text-suave">
           ¿Te han invitado a uno? Entra con el mismo correo al que te llegó el aviso y aparecerá aquí.
         </p>
+        {bloqueBorradores}
       </main>
     );
   }
@@ -245,7 +269,7 @@ export default function MisTorneos({ userId }: { userId: string }) {
         </p>
       </div>
 
-      {permisos?.puede_crear && (
+      {permisos && (
         <Link href="/torneos/nuevo" className="btn-primario flex items-center justify-center gap-2 !py-3.5">
           <span className="text-2xl leading-none" aria-hidden>+</span> Crear torneo
         </Link>
@@ -284,6 +308,7 @@ export default function MisTorneos({ userId }: { userId: string }) {
           {verCancelados && cancelados.map((t) => renderTarjeta(t))}
         </>
       )}
+      {bloqueBorradores}
     </main>
   );
 }

@@ -30,7 +30,7 @@ export default function BuscarPage() {
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
-      <Link href="/" className="enlace-volver">← Volver</Link>
+      <Link href="/" className="enlace-volver">Volver</Link>
       <h1 className="titulo-1">Buscar jugador</h1>
       <form onSubmit={buscar} className="flex flex-col gap-4">
         <label className="etiqueta">
@@ -64,7 +64,7 @@ export default function BuscarPage() {
             <span className="text-base font-semibold">{resultado.nombre}</span>
             <span className="text-[13px] text-suave">@{resultado.alias}</span>
           </span>
-          <span className="text-sm font-semibold text-bosque">Ver perfil →</span>
+          <span className="btn-nav">Ver perfil</span>
         </Link>
       )}
       {resultado === "nada" && (

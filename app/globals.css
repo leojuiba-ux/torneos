@@ -180,9 +180,27 @@ html[data-sesion="1"] .solo-visitante {
     border-radius: 10px;
     padding: 0.75rem;
   }
-  .enlace-volver {
+  /* Botón de navegación compacto (volver, ajustes…): un botón de verdad, sin flechas ni texto suelto */
+  .enlace-volver,
+  .btn-nav {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    width: fit-content;
+    border: 1.5px solid var(--color-bosque);
+    background: transparent;
     color: var(--color-bosque);
+    border-radius: 10px;
+    padding: 0.25rem 0.75rem;
     font-weight: 600;
     font-size: 0.875rem;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  .enlace-volver:hover,
+  .btn-nav:hover,
+  .btn-nav[aria-current="page"] {
+    background: var(--color-bosque);
+    color: #fff;
   }
 }
