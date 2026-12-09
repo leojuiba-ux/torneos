@@ -89,8 +89,7 @@ export function Planes() {
       <RolCuenta />
       {[
         ["Jugador", "Gratis para jugar", "Te apuntas a los torneos a los que te invitan, apuntas tus resultados y sigues la clasificación. Si quieres crear un torneo, lo pagas una vez (ver Torneos y precios)."],
-        ["Organizador", "Torneos sin límite", "Crea todos los torneos que quieras sin pagar uno a uno. Este rol lo asigna Rondia."],
-        ["Plan club", "Pago anual", "Pensado para clubes, gimnasios y escuelas que organizan muchos torneos. Se ajusta a cada club."],
+        ["Organizador", "Torneos sin límite", "Crea todos los torneos que quieras sin pagar uno a uno. Pensado para clubes, gimnasios y escuelas que organizan muchos. Este rol lo asigna Rondia."],
       ].map(([t, sub, d]) => (
         <section key={t} className="tarjeta flex flex-col gap-1">
           <span className="flex items-baseline justify-between gap-2">
@@ -101,7 +100,7 @@ export function Planes() {
         </section>
       ))}
       <p className={parrafo}>
-        <strong>Para contratar el plan club o ser organizador, contacta con nosotros:</strong>{" "}
+        <strong>Para ser organizador, contacta con nosotros:</strong>{" "}
         <a href="mailto:info@gorondia.com" className="font-semibold text-bosque underline">info@gorondia.com</a>.
       </p>
     </>

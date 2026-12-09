@@ -90,8 +90,8 @@ export default function NuevoTorneoPage() {
         <p className="tarjeta mb-4 text-sm leading-relaxed">
           Configura el torneo y añade a tus jugadores sin pagar nada. Cuando lo tengas listo, podrás pagarlo para activarlo:
           10 € hasta 16 jugadores, 15 € hasta 26, 20 € hasta 36 y +5 € por cada 10 jugadores más. Si no lo pagas, se queda
-          en Borradores 30 días y después se borra. ¿Eres un club y organizas muchos torneos? Contacta con nosotros en
-          info@gorondia.com para el plan club.
+          en Borradores 30 días y después se borra. ¿Organizas muchos torneos? Pide ser organizador escribiendo a
+          info@gorondia.com.
         </p>
       )}
 

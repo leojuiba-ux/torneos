@@ -189,6 +189,15 @@ function TorneoContenido() {
     miPareja !== null ? (miembros.find((m) => m.pareja_id === miPareja && m.titular)?.jugador_id ?? null) : miJugadorId;
   const nombres = new Map(participantes.map((p) => [p.jugador_id, p.jugadores?.nombre ?? "—"]));
   for (const m of miembros) if (m.titular && m.parejas?.nombre) nombres.set(m.jugador_id, m.parejas.nombre);
+  // En dobles, las posiciones muestran la inicial de cada jugador de la pareja (titular primero).
+  const etiquetaPareja = (jugadorId: string): string | null => {
+    if (!esDobles) return null;
+    const pareja = miembros.find((m) => m.jugador_id === jugadorId)?.pareja_id;
+    if (!pareja) return null;
+    const ids = miembros.filter((m) => m.pareja_id === pareja).sort((a, b) => Number(b.titular) - Number(a.titular)).map((m) => m.jugador_id);
+    const letras = ids.map((id) => (participantes.find((p) => p.jugador_id === id)?.jugadores?.nombre ?? "").trim().charAt(0).toUpperCase());
+    return letras.every(Boolean) ? letras.join(" y ") : null;
+  };
   const calendarioGenerado = partidos.length > 0;
   const esEliminatoria = torneo.tipo === "eliminatoria";
   const estoyDentro = miJugadorId !== null && participantes.some((p) => p.jugador_id === miJugadorId);
@@ -251,6 +260,7 @@ function TorneoContenido() {
                   tabla={tabla}
                   partidos={partidos as PartidoEl[]}
                   esYo={(jid) => jid === miTitular}
+                  etiqueta={etiquetaPareja}
                 />
               </section>
               {/* PARTIDOS POR RONDA */}
@@ -667,8 +677,8 @@ function PagarTorneo({ torneo, numJugadores, esperandoPago }: { torneo: Torneo; 
       </div>
       {numJugadores < 2 && <p className="mt-2 text-xs text-suave">Añade al menos 2 jugadores para poder pagar.</p>}
       <p className="mt-3 text-xs text-suave">
-        10 € hasta 16 jugadores · 15 € hasta 26 · 20 € hasta 36 · +5 € por cada 10 más. ¿Eres un club? Para el plan club
-        contacta con nosotros en info@gorondia.com.
+        10 € hasta 16 jugadores · 15 € hasta 26 · 20 € hasta 36 · +5 € por cada 10 más. ¿Organizas muchos torneos? Pide ser
+        organizador en info@gorondia.com.
       </p>
       {error && <p className="mt-2 text-sm text-arcilla-oscura">{error}</p>}
     </section>

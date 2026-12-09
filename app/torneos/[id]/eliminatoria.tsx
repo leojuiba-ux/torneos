@@ -170,10 +170,12 @@ export function Posiciones({
   tabla,
   partidos,
   esYo,
+  etiqueta,
 }: {
   tabla: FilaPosicion[];
   partidos: PartidoEl[];
   esYo: (id: string) => boolean;
+  etiqueta?: (jugadorId: string) => string | null;
 }) {
   const total = totalRondas(partidos);
   return (
@@ -187,7 +189,7 @@ export function Posiciones({
                 {f.posicion}
               </span>
               <Link href={`/jugador/${f.jugador_id}`} className="truncate font-semibold hover:underline">
-                {f.nombre}
+                {etiqueta?.(f.jugador_id) ?? f.nombre}
                 {esYo(f.jugador_id) && <span className="font-normal text-suave"> (tú)</span>}
               </Link>
             </span>
