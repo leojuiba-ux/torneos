@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { RolCuenta } from "@/app/components/rol-cuenta";
+import InstalarApp from "@/app/components/instalar-app";
 
 const parrafo = "text-sm leading-relaxed";
 
@@ -162,6 +163,23 @@ export function Cuenta() {
         <Link href="/perfil" className="btn-verde">Mi perfil</Link>
         <Link href="/perfil/cuenta" className="btn-secundario">Mi cuenta</Link>
       </div>
+    </>
+  );
+}
+
+export function Instalar() {
+  return (
+    <>
+      <Titulo>Instalar la app</Titulo>
+      <p className={parrafo}>
+        Puedes tener Rondia en el móvil o en el ordenador como una aplicación más: con su icono, a pantalla completa y sin
+        tener que buscar la web cada vez. No ocupa casi nada y se actualiza sola.
+      </p>
+      <InstalarApp />
+      <p className={`${parrafo} text-suave`}>
+        Para entrar en la app usa el código de 6 cifras que te llega al correo: así la sesión se abre dentro de la app y no en el
+        navegador.
+      </p>
     </>
   );
 }
