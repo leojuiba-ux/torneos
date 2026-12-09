@@ -87,7 +87,7 @@ export async function POST(request: Request) {
   }
 
   // 2b. Tope de invitaciones nuevas por torneo y hora (protege tu cupo de correos y evita el spam).
-  if (!reenviar) {
+  if (!reenviar && torneo.estado !== "borrador") {
     const desde = new Date(Date.now() - 60 * 60 * 1000).toISOString();
     const rc = await sb(
       `/rest/v1/participantes?torneo_id=eq.${encodeURIComponent(torneoId)}&invitado_en=gte.${encodeURIComponent(desde)}&select=jugador_id`,

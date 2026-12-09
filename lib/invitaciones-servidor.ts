@@ -37,6 +37,7 @@ export async function enviarInvitacionesTorneo(torneoId: string, sitio: string) 
     });
     if (re.ok) enviados++;
     else fallidos++;
+    await new Promise((r) => setTimeout(r, 600)); // Resend permite unas 2 peticiones por segundo
   }
   return { enviados, fallidos };
 }
