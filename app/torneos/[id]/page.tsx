@@ -135,7 +135,9 @@ function TorneoContenido() {
   }, [cargar]);
 
   // Al volver de Stripe (?pago=ok) el torneo se activa por aviso del servidor: consultamos unos segundos hasta verlo.
-  const esperandoPago = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("pago") === "ok";
+  const parametroPago = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("pago") : null;
+  const esperandoPago = parametroPago === "ok";
+  const esperandoAmpliacion = parametroPago === "ampliado";
   const sigueBorrador = torneo?.estado === "borrador";
   useEffect(() => {
     if (!esperandoPago || !sigueBorrador) return;
@@ -146,6 +148,15 @@ function TorneoContenido() {
       clearTimeout(parar);
     };
   }, [esperandoPago, sigueBorrador, cargar]);
+  useEffect(() => {
+    if (!esperandoAmpliacion) return;
+    const t = setInterval(cargar, 3000);
+    const parar = setTimeout(() => clearInterval(t), 30000);
+    return () => {
+      clearInterval(t);
+      clearTimeout(parar);
+    };
+  }, [esperandoAmpliacion, cargar]);
 
   async function quitarJugador(jugadorId: string, nombre: string) {
     if (!confirm(`¿Quitar a ${nombre} del torneo?`)) return;
@@ -233,6 +244,10 @@ function TorneoContenido() {
       )}
       {torneo.estado === "borrador" && !esOrganizador && (
         <p className="mb-6 caja-aviso text-sm">Este torneo todavía no está activo: el organizador aún no lo ha pagado.</p>
+      )}
+
+      {esOrganizador && torneo.estado === "activo" && torneo.pagado_en && torneo.max_jugadores !== null && !calendarioGenerado && !torneo.cancelado_en && (
+        <AmpliarTorneo torneo={torneo} numJugadores={participantes.length} esperando={esperandoAmpliacion} />
       )}
 
       {!calendarioGenerado && torneo.estado !== "borrador" && (
@@ -600,6 +615,70 @@ function ZonaPeligro({ torneo, alCambiar }: { torneo: Torneo; alCambiar: () => v
       </div>
       )}
       {error && <p className="mt-3 text-sm text-arcilla-oscura">{error}</p>}
+    </section>
+  );
+}
+
+function AmpliarTorneo({ torneo, numJugadores, esperando }: { torneo: Torneo; numJugadores: number; esperando: boolean }) {
+  const max = torneo.max_jugadores as number;
+  const opciones = [1, 2, 3, 4].map((k) => max + 10 * k).filter((t) => t <= 100);
+  const [tope, setTope] = useState(opciones[0] ?? max);
+  const [abierto, setAbierto] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState("");
+
+  async function pagar() {
+    setOcupado(true);
+    setError("");
+    const { data } = await supabase.auth.getSession();
+    const res = await fetch("/api/pagos/ampliar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token ?? ""}` },
+      body: JSON.stringify({ torneoId: torneo.id, tope }),
+    });
+    const r = (await res.json().catch(() => ({ error: "Respuesta no válida del servidor." }))) as { url?: string; error?: string };
+    if (!r.url) {
+      setOcupado(false);
+      setError(r.error ?? "No se pudo iniciar el pago.");
+      return;
+    }
+    window.location.href = r.url;
+  }
+
+  if (opciones.length === 0) return null;
+  return (
+    <section className="mb-6 tarjeta">
+      <p className="text-sm">
+        Tu pago cubre hasta <strong>{max}</strong> jugadores · apuntados: <strong>{numJugadores}</strong>
+      </p>
+      {esperando && <p className="mt-2 caja-aviso text-sm">Estamos confirmando tu pago… el nuevo límite aparecerá en unos segundos.</p>}
+      {!abierto ? (
+        <button type="button" onClick={() => setAbierto(true)} className="btn-secundario mt-2">
+          Ampliar jugadores
+        </button>
+      ) : (
+        <div className="mt-3 flex flex-col gap-2">
+          <label className="etiqueta">
+            Ampliar hasta
+            <select value={tope} onChange={(e) => setTope(Number(e.target.value))} className="campo">
+              {opciones.map((t) => (
+                <option key={t} value={t}>
+                  {t} jugadores · +{precioEuros(t) - precioEuros(max)} €
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="flex gap-2">
+            <button type="button" onClick={pagar} disabled={ocupado} className="btn-primario">
+              {ocupado ? "Abriendo el pago…" : "Pagar la diferencia"}
+            </button>
+            <button type="button" onClick={() => setAbierto(false)} className="btn-secundario">
+              Cancelar
+            </button>
+          </div>
+          {error && <p className="text-sm text-arcilla-oscura">{error}</p>}
+        </div>
+      )}
     </section>
   );
 }

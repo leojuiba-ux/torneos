@@ -21,7 +21,7 @@ export async function POST(request: Request) {
         payment_status?: string;
         amount_total?: number;
         payment_intent?: string | null;
-        metadata?: { torneo_id?: string; jugadores?: string };
+        metadata?: { torneo_id?: string; jugadores?: string; ampliar_a?: string };
       };
     };
   };
@@ -31,6 +31,29 @@ export async function POST(request: Request) {
   const s = evento.data.object;
   const torneoId = s.metadata?.torneo_id;
   if (s.payment_status !== "paid" || !torneoId) return Response.json({ recibido: true });
+
+  // Ampliación de un torneo ya pagado: sube el límite y suma el importe.
+  if (s.metadata?.ampliar_a) {
+    const nuevo = Number(s.metadata.ampliar_a);
+    if (!Number.isInteger(nuevo)) return Response.json({ error: "Pago sin datos" }, { status: 400 });
+    const rq = await sbAdmin(`/rest/v1/torneos?id=eq.${torneoId}&select=max_jugadores,precio_cents,stripe_session_id`);
+    const t = rq.ok ? ((await rq.json()) as { max_jugadores: number | null; precio_cents: number | null; stripe_session_id: string | null }[])[0] : undefined;
+    if (!t) return Response.json({ recibido: true });
+    if (t.stripe_session_id === s.id) return Response.json({ recibido: true }); // aviso repetido
+    if (t.max_jugadores !== null && t.max_jugadores < nuevo) {
+      // La condición max_jugadores=eq.<actual> evita pisar otro cambio simultáneo; si falla, Stripe reintenta.
+      const ra = await sbAdmin(`/rest/v1/torneos?id=eq.${torneoId}&max_jugadores=eq.${t.max_jugadores}`, {
+        method: "PATCH",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ max_jugadores: nuevo, precio_cents: (t.precio_cents ?? 0) + (s.amount_total ?? 0), stripe_session_id: s.id }),
+      });
+      if (!ra.ok || ((await ra.json()) as unknown[]).length === 0) return Response.json({ error: "Reintentar" }, { status: 409 });
+    } else if (s.payment_intent) {
+      // Ya estaba ampliado a ese nivel con otro pago: este es un duplicado.
+      await stripePost("/refunds", { payment_intent: s.payment_intent, reason: "duplicate" });
+    }
+    return Response.json({ recibido: true });
+  }
 
   // El tope sale de los jugadores que había al crear el pago (dato fijado por el servidor y firmado por Stripe),
   // no de los que haya ahora: así no se puede pagar poco y añadir muchos después.
