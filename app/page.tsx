@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useUser } from "@/lib/use-user";
 import MisTorneos from "./components/mis-torneos";
+import AvisoInstalar from "./components/aviso-instalar";
 
 function Landing() {
   return (
@@ -39,5 +40,10 @@ export default function Home() {
     );
   }
   if (!user) return <Landing />;
-  return <MisTorneos userId={user.id} />;
+  return (
+    <>
+      <AvisoInstalar />
+      <MisTorneos userId={user.id} />
+    </>
+  );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { RolCuenta } from "@/app/components/rol-cuenta";
+import InstalarApp from "@/app/components/instalar-app";
 
 const parrafo = "text-sm leading-relaxed";
 
@@ -162,6 +163,19 @@ export function Cuenta() {
         <Link href="/perfil" className="btn-verde">Mi perfil</Link>
         <Link href="/perfil/cuenta" className="btn-secundario">Mi cuenta</Link>
       </div>
+    </>
+  );
+}
+
+export function Instalar() {
+  return (
+    <>
+      <Titulo>Instalar la app</Titulo>
+      <InstalarApp />
+      <p className={`${parrafo} text-suave`}>
+        No ocupa casi nada y se actualiza sola. Para entrar usa el código de 6 cifras que te llega al correo: así la sesión se abre
+        dentro de la app y no en el navegador.
+      </p>
     </>
   );
 }

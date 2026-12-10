@@ -5,4 +5,5 @@ export const TEMAS = [
   { slug: "cancelaciones", titulo: "Cancelar un torneo" },
   { slug: "privacidad", titulo: "Privacidad" },
   { slug: "cuenta", titulo: "Cuenta" },
+  { slug: "instalar", titulo: "Instalar la app" },
 ] as const;

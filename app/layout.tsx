@@ -7,6 +7,7 @@ import PuertaPolitica from "./components/puerta-politica";
 import Pie from "./components/pie";
 import AvisoCookies from "./components/aviso-cookies";
 import Analitica from "./components/analitica";
+import RegistrarApp from "./components/registrar-app";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -29,6 +30,9 @@ export const metadata: Metadata = {
   title: { default: titulo, template: "%s · Rondia" },
   description: descripcion,
   applicationName: "Rondia",
+  // En iPhone/iPad, al añadirla a la pantalla de inicio se abre a pantalla completa con este nombre.
+  appleWebApp: { capable: true, title: "Rondia", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
   openGraph: {
     type: "website",
     locale: "es_ES",
@@ -71,6 +75,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <AvisoCookies />
         </Suspense>
         <Analitica />
+        <RegistrarApp />
       </body>
     </html>
   );

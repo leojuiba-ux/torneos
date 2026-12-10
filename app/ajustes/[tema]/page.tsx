@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Cancelaciones, ComoFunciona, Cuenta, Planes, Privacidad, Torneos } from "../contenido";
+import { Cancelaciones, ComoFunciona, Cuenta, Instalar, Planes, Privacidad, Torneos } from "../contenido";
 import { TEMAS } from "../temas";
 
 const VISTAS = {
@@ -9,6 +9,7 @@ const VISTAS = {
   cancelaciones: Cancelaciones,
   privacidad: Privacidad,
   cuenta: Cuenta,
+  instalar: Instalar,
 } as const;
 
 export function generateStaticParams() {
