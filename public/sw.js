@@ -7,8 +7,9 @@
 // - Los archivos de /_next/static llevan un código en el nombre y no cambian nunca: se guardan y se reutilizan.
 // - Logos e iconos se sirven guardados y se actualizan por detrás.
 // - Nada de /api ni de Supabase pasa por aquí.
+// - Recibe las notificaciones (push) y, al tocarlas, abre el torneo.
 
-const VERSION = "rondia-v1";
+const VERSION = "rondia-v2";
 const ESTATICOS = `${VERSION}-estaticos`;
 const PRECARGA = ["/offline.html", "/logo.svg", "/icono-192.png"];
 
@@ -75,4 +76,42 @@ self.addEventListener("fetch", (evento) => {
       ),
     );
   }
+});
+
+// Notificaciones: el servidor envía { titulo, cuerpo, url, etiqueta } (ver lib/push-servidor.ts).
+self.addEventListener("push", (evento) => {
+  let datos = {};
+  try {
+    datos = evento.data ? evento.data.json() : {};
+  } catch {
+    datos = { cuerpo: evento.data ? evento.data.text() : "" };
+  }
+  evento.waitUntil(
+    self.registration.showNotification(datos.titulo || "Rondia", {
+      body: datos.cuerpo || "",
+      icon: "/icono-192.png",
+      badge: "/icono-maskable-192.png",
+      tag: datos.etiqueta,
+      renotify: !!datos.etiqueta,
+      data: { url: datos.url || "/" },
+      lang: "es",
+    }),
+  );
+});
+
+// Al tocar la notificación: si Rondia ya está abierta, se usa esa ventana; si no, se abre una nueva.
+self.addEventListener("notificationclick", (evento) => {
+  evento.notification.close();
+  const ruta = (evento.notification.data && evento.notification.data.url) || "/";
+  const destino = new URL(ruta.startsWith("/") ? ruta : "/", self.location.origin).href;
+  evento.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((ventanas) => {
+      for (const v of ventanas) {
+        if (new URL(v.url).origin === self.location.origin && "focus" in v) {
+          return v.focus().then(() => ("navigate" in v ? v.navigate(destino) : undefined));
+        }
+      }
+      return self.clients.openWindow(destino);
+    }),
+  );
 });

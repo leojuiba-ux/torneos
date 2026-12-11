@@ -1,4 +1,5 @@
 import { correoResultado } from "@/lib/plantillas";
+import { enviarPushAJugadores } from "@/lib/push-servidor";
 import { claveAdmin, enviarCorreo, liberarAviso, reservarAviso, sbAdmin, urlBaja, urlSitio } from "@/lib/avisos-servidor";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -99,18 +100,28 @@ export async function POST(request: Request) {
   for (const id of destinos) {
     const j = jugadores.get(id);
     const pr = prefs.get(id);
-    if (!j || !pr || !pr.resultados || j.correo_rebotado || j.correo.endsWith("@rondia.invalid")) continue;
+    if (!j || !pr || !pr.resultados) continue;
     if (!(await reservarAviso("resultado", partido.id, id))) continue; // un solo aviso por partido
+    const jugadorA = nombrePareja(partido.jugador_a_id) ?? jugadores.get(partido.jugador_a_id)?.nombre ?? "—";
+    const jugadorB = nombrePareja(partido.jugador_b_id) ?? jugadores.get(partido.jugador_b_id)?.nombre ?? "—";
+    // Notificación en el móvil (si la tiene activada).
+    const notificados = await enviarPushAJugadores([id], {
+      titulo: partido.torneos.nombre,
+      cuerpo: `${quien} ha apuntado el resultado: ${jugadorA} ${marcador} ${jugadorB}. Revísalo y corrígelo si no es correcto.`,
+      url: `/torneos/${partido.torneos.id}`,
+      etiqueta: `resultado-${partido.id}`,
+    }).catch(() => 0);
+    if (j.correo_rebotado || j.correo.endsWith("@rondia.invalid")) continue;
     const linkBaja = urlBaja(sitio, pr.baja_token);
     const c = correoResultado({
       nombre: j.nombre, torneo: partido.torneos.nombre, quien,
-      jugadorA: nombrePareja(partido.jugador_a_id) ?? jugadores.get(partido.jugador_a_id)?.nombre ?? "—",
-      jugadorB: nombrePareja(partido.jugador_b_id) ?? jugadores.get(partido.jugador_b_id)?.nombre ?? "—",
+      jugadorA,
+      jugadorB,
       marcador, urlTorneo: `${sitio}/torneos/${partido.torneos.id}`, urlLogo: `${sitio}/logo-email.png`, urlBaja: linkBaja,
     });
     const r = await enviarCorreo({ para: j.correo, asunto: c.asunto, html: c.html, texto: c.texto, urlBaja: linkBaja });
     if (r.ok) enviados++;
-    else await liberarAviso("resultado", partido.id, id);
+    else if (!notificados) await liberarAviso("resultado", partido.id, id);
   }
   return Response.json({ enviados });
 }

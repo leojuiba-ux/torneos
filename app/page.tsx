@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useUser } from "@/lib/use-user";
 import MisTorneos from "./components/mis-torneos";
 import AvisoInstalar from "./components/aviso-instalar";
+import AvisoNotificaciones from "./components/aviso-notificaciones";
+import Cargando from "@/app/components/cargando";
 
 function Landing() {
   return (
@@ -35,7 +37,7 @@ export default function Home() {
     return (
       <>
         <div className="solo-visitante"><Landing /></div>
-        <div className="solo-sesion"><main className="mx-auto max-w-2xl p-6">Cargando…</main></div>
+        <div className="solo-sesion"><Cargando /></div>
       </>
     );
   }
@@ -43,6 +45,7 @@ export default function Home() {
   return (
     <>
       <AvisoInstalar />
+      <AvisoNotificaciones />
       <MisTorneos userId={user.id} />
     </>
   );

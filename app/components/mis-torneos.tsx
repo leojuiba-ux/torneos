@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { lugarRonda } from "@/app/torneos/[id]/eliminatoria";
+import Cargando from "@/app/components/cargando";
 
 type Torneo = {
   id: string; nombre: string; creado_por: string; cancelado_en: string | null; estado: "borrador" | "activo"; borrador_expira: string | null;
@@ -78,7 +79,7 @@ export default function MisTorneos({ userId }: { userId: string }) {
   }, [userId]);
 
   if (error) return <main className="mx-auto max-w-2xl p-6"><p className="caja-aviso text-sm">{error}</p></main>;
-  if (!datos) return <main className="mx-auto max-w-2xl p-6">Cargando…</main>;
+  if (!datos) return <Cargando />;
 
   const { torneos: todos, participantes, partidos, filas, yo, miembros } = datos;
   // Los borradores (torneos sin pagar) no se mezclan con los demás: van en su bloque, al final.

@@ -6,11 +6,12 @@ import { useParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import PerfilVista, { PerfilPrivado } from "@/app/components/perfil-vista";
 import type { Perfil } from "@/lib/perfil";
+import Cargando from "@/app/components/cargando";
 
 // useParams necesita un <Suspense> alrededor en esta versión de Next (cacheComponents activado).
 export default function PerfilPublicoPage() {
   return (
-    <Suspense fallback={<main className="mx-auto max-w-2xl p-6">Cargando…</main>}>
+    <Suspense fallback={<Cargando />}>
       <Contenido />
     </Suspense>
   );
@@ -27,7 +28,7 @@ function Contenido() {
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
       <Link href="/" className="enlace-volver">Rondia</Link>
-      {perfil === null ? <p>Cargando…</p> : perfil.disponible ? <PerfilVista perfil={perfil} /> : <PerfilPrivado />}
+      {perfil === null ? <Cargando enLinea /> : perfil.disponible ? <PerfilVista perfil={perfil} /> : <PerfilPrivado />}
     </main>
   );
 }

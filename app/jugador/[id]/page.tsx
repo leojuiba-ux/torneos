@@ -8,11 +8,12 @@ import { useUser } from "@/lib/use-user";
 import PerfilVista, { PerfilPrivado } from "@/app/components/perfil-vista";
 import type { Perfil } from "@/lib/perfil";
 import { PermisoOrganizador } from "@/app/components/rol-cuenta";
+import Cargando from "@/app/components/cargando";
 
 // useParams necesita un <Suspense> alrededor en esta versión de Next (cacheComponents activado).
 export default function JugadorPage() {
   return (
-    <Suspense fallback={<main className="mx-auto max-w-2xl p-6">Cargando…</main>}>
+    <Suspense fallback={<Cargando />}>
       <Contenido />
     </Suspense>
   );
@@ -29,7 +30,7 @@ function Contenido() {
     supabase.rpc("ver_perfil", { p_jugador: id }).then(({ data }) => setPerfil(data as Perfil));
   }, [id, user]);
 
-  if (loading) return <main className="mx-auto max-w-2xl p-6">Cargando…</main>;
+  if (loading) return <Cargando />;
   if (!user)
     return (
       <main className="mx-auto max-w-2xl p-6">
@@ -41,7 +42,7 @@ function Contenido() {
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
       <button type="button" onClick={() => router.back()} className="enlace-volver">Volver</button>
-      {perfil === null ? <p>Cargando…</p> : perfil.disponible ? <PerfilVista perfil={perfil} /> : <PerfilPrivado />}
+      {perfil === null ? <Cargando enLinea /> : perfil.disponible ? <PerfilVista perfil={perfil} /> : <PerfilPrivado />}
       {id && perfil?.disponible && !perfil.es_yo && <PermisoOrganizador jugadorId={id} nombre={perfil.nombre ?? ""} />}
     </main>
   );

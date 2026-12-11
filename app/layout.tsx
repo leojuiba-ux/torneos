@@ -8,6 +8,7 @@ import Pie from "./components/pie";
 import AvisoCookies from "./components/aviso-cookies";
 import Analitica from "./components/analitica";
 import RegistrarApp from "./components/registrar-app";
+import { ProveedorConfirmar } from "./components/confirmar";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -67,9 +68,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={<CabeceraBase />}>
           <Cabecera />
         </Suspense>
-        <Suspense fallback={null}>
-          <PuertaPolitica>{children}</PuertaPolitica>
-        </Suspense>
+        <ProveedorConfirmar>
+          <Suspense fallback={null}>
+            <PuertaPolitica>{children}</PuertaPolitica>
+          </Suspense>
+        </ProveedorConfirmar>
         <Pie />
         <Suspense fallback={null}>
           <AvisoCookies />

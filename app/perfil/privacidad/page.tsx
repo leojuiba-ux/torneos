@@ -5,6 +5,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/use-user";
 import { NIVELES, type Nivel, type Perfil, type Privacidad } from "@/lib/perfil";
+import Cargando from "@/app/components/cargando";
 
 const BLOQUES: { clave: keyof Privacidad; titulo: string; ayuda: string }[] = [
   { clave: "perfil", titulo: "Que existe mi perfil", ayuda: "Si es privado, ni siquiera se encuentra tu alias." },
@@ -51,14 +52,14 @@ export default function PrivacidadPage() {
     }
   }
 
-  if (loading) return <main className="mx-auto max-w-2xl p-6">Cargando…</main>;
+  if (loading) return <Cargando />;
   if (!user)
     return (
       <main className="mx-auto max-w-2xl p-6">
         <Link href="/login" className="btn-primario">Entrar</Link>
       </main>
     );
-  if (!p) return <main className="mx-auto max-w-2xl p-6">Cargando…</main>;
+  if (!p) return <Cargando />;
 
   const visto = vista(p, quien);
 

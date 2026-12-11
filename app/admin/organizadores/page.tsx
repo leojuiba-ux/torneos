@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/use-user";
+import { useConfirmar } from "@/app/components/confirmar";
+import Cargando from "@/app/components/cargando";
 
 type Organizador = { user_id: string; correo: string; creado_en: string };
 
@@ -16,6 +18,7 @@ export default function OrganizadoresPage() {
   const [correo, setCorreo] = useState("");
   const [mensaje, setMensaje] = useState("");
   const [error, setError] = useState("");
+  const confirmar = useConfirmar();
 
   async function cargar() {
     const { data, error } = await supabase.rpc("listar_organizadores");
@@ -50,7 +53,13 @@ export default function OrganizadoresPage() {
   }
 
   async function quitar(id: string, correoQuitado: string) {
-    if (!confirm(`¿Quitar a ${correoQuitado}? Ya no podrá crear torneos nuevos, pero conserva los que ya organiza.`)) return;
+    const si = await confirmar({
+      titulo: `¿Quitar a ${correoQuitado}?`,
+      texto: "Ya no podrá crear torneos nuevos, pero conserva los que ya organiza.",
+      aceptar: "Quitar",
+      peligro: true,
+    });
+    if (!si) return;
     setError("");
     setMensaje("");
     const { error } = await supabase.rpc("quitar_organizador", { p_user: id });
@@ -61,7 +70,7 @@ export default function OrganizadoresPage() {
     }
   }
 
-  if (loading || (user && admin === null)) return <main className="mx-auto max-w-md p-6">Cargando…</main>;
+  if (loading || (user && admin === null)) return <Cargando />;
   if (!user || !admin)
     return (
       <main className="mx-auto max-w-md p-6">

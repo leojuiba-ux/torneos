@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function TerminosPage() {
   return (
-    <PaginaLegal titulo="Términos y condiciones" aviso={`Última actualización: ${ACTUALIZADO}. Borrador pendiente de revisión legal antes del lanzamiento público.`}>
+    <PaginaLegal titulo="Términos y condiciones" aviso={`Última actualización: ${ACTUALIZADO}.`}>
       <Seccion titulo="1. Qué es Rondia">
         <p>Rondia es un servicio gratuito para organizar ligas y torneos amateur. Al crear una cuenta o usar la web aceptas estos términos. Si no estás de acuerdo, no uses el servicio.</p>
       </Seccion>

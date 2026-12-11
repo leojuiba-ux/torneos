@@ -8,6 +8,7 @@ import PerfilVista from "@/app/components/perfil-vista";
 import { MisFavoritos } from "@/app/components/favoritos";
 import { RolCuenta } from "@/app/components/rol-cuenta";
 import { VERSION_POLITICA, type Nivel, type Perfil } from "@/lib/perfil";
+import Cargando from "@/app/components/cargando";
 
 export default function MiPerfilPage() {
   const { user, loading } = useUser();
@@ -37,7 +38,7 @@ export default function MiPerfilPage() {
     else cargar();
   }
 
-  if (loading) return <main className="mx-auto max-w-2xl p-6">Cargando…</main>;
+  if (loading) return <Cargando />;
   if (!user)
     return (
       <main className="mx-auto max-w-2xl p-6">
@@ -45,7 +46,7 @@ export default function MiPerfilPage() {
         <Link href="/login" className="btn-primario">Entrar</Link>
       </main>
     );
-  if (!perfil) return <main className="mx-auto max-w-2xl p-6">Cargando…</main>;
+  if (!perfil) return <Cargando />;
 
   const enlace = perfil.alias ? `${window.location.origin}/u/${perfil.alias}` : "";
   const puedeCompartir = !!perfil.alias && nivelPerfil === "publico";
@@ -107,7 +108,7 @@ export default function MiPerfilPage() {
       </div>
 
       <Link href="/perfil/privacidad" className="btn-verde">Privacidad</Link>
-      <Link href="/perfil/avisos" className="btn-verde">Avisos por correo</Link>
+      <Link href="/perfil/avisos" className="btn-verde">Avisos y notificaciones</Link>
       <Link href="/perfil/cuenta" className="btn-verde">Mi cuenta</Link>
       <p className="text-xs text-suave">Solo tú ves esta pantalla completa. Tu correo no aparece en ningún sitio.</p>
     </main>

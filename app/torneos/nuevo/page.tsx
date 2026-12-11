@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/use-user";
+import Cargando from "@/app/components/cargando";
 
 export default function NuevoTorneoPage() {
   const router = useRouter();
@@ -67,7 +68,7 @@ export default function NuevoTorneoPage() {
     router.push(`/torneos/${data.id}`);
   }
 
-  if (loading) return <main className="mx-auto max-w-md p-6">Cargando…</main>;
+  if (loading) return <Cargando />;
 
   if (!user) {
     return (
@@ -80,7 +81,7 @@ export default function NuevoTorneoPage() {
     );
   }
 
-  if (puedeCrear === null) return <main className="mx-auto max-w-md p-6">Cargando…</main>;
+  if (puedeCrear === null) return <Cargando />;
 
   return (
     <main className="mx-auto max-w-md p-6">

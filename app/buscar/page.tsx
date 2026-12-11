@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/use-user";
+import Cargando from "@/app/components/cargando";
 
 export default function BuscarPage() {
   const { user, loading } = useUser();
@@ -19,7 +20,7 @@ export default function BuscarPage() {
     setResultado(data ? (data as { alias: string; nombre: string }) : "nada");
   }
 
-  if (loading) return <main className="mx-auto max-w-2xl p-6">Cargando…</main>;
+  if (loading) return <Cargando />;
   if (!user)
     return (
       <main className="mx-auto max-w-2xl p-6">

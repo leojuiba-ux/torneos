@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/use-user";
+import NotificacionesMovil from "@/app/components/notificaciones-movil";
+import Cargando from "@/app/components/cargando";
 
 type Avisos = { plazos: boolean; resultados: boolean; resumen: boolean; organizo: boolean };
 
@@ -49,7 +51,7 @@ export default function AvisosPage() {
     }
   }
 
-  if (loading) return <main className="mx-auto max-w-2xl p-6">Cargando…</main>;
+  if (loading) return <Cargando />;
   if (!user)
     return (
       <main className="mx-auto max-w-2xl p-6">
@@ -67,13 +69,16 @@ export default function AvisosPage() {
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
       <Link href="/perfil" className="enlace-volver">Mi perfil</Link>
-      <h1 className="titulo-1">Avisos por correo</h1>
+      <h1 className="titulo-1">Avisos</h1>
       <p className="text-sm leading-relaxed text-suave">
-        Te escribimos solo cuando hace falta para que el torneo no se pare. Puedes apagar lo que no quieras.
+        Te avisamos solo cuando hace falta para que el torneo no se pare. Puedes apagar lo que no quieras: lo que elijas aquí vale
+        para los correos y para las notificaciones del móvil.
       </p>
 
+      <NotificacionesMovil />
+
       <div className="tarjeta flex flex-col gap-3.5">
-        {a === null && !error && <p className="text-sm text-suave">Cargando…</p>}
+        {a === null && !error && <Cargando enLinea />}
         {a &&
           filas.map((f, i) => (
             <div key={f.campo} className={`flex items-center justify-between gap-3.5 ${i < filas.length - 1 ? "border-b pb-3.5" : ""}`}>
