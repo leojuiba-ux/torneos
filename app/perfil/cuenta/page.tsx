@@ -5,9 +5,12 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/use-user";
 import type { Perfil } from "@/lib/perfil";
+import { useConfirmar } from "@/app/components/confirmar";
+import Cargando from "@/app/components/cargando";
 
 export default function CuentaPage() {
   const { user, loading } = useUser();
+  const preguntar = useConfirmar();
   const [nombre, setNombre] = useState("");
   const [alias, setAlias] = useState("");
   const [cargado, setCargado] = useState(false);
@@ -73,7 +76,13 @@ export default function CuentaPage() {
   }
 
   async function borrar() {
-    if (!confirm("Vas a borrar tu cuenta y no se puede deshacer. ¿Seguro?")) return;
+    const si = await preguntar({
+      titulo: "¿Borrar tu cuenta?",
+      texto: "Se borrarán tu perfil y tus datos. No se puede deshacer.",
+      aceptar: "Borrar cuenta",
+      peligro: true,
+    });
+    if (!si) return;
     setBorrando(true);
     setErrorBorrar("");
     const { error } = await supabase.rpc("borrar_mi_cuenta");
@@ -86,7 +95,7 @@ export default function CuentaPage() {
     window.location.href = "/";
   }
 
-  if (loading) return <main className="mx-auto max-w-2xl p-6">Cargando…</main>;
+  if (loading) return <Cargando />;
   if (!user)
     return (
       <main className="mx-auto max-w-2xl p-6">

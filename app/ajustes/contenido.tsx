@@ -139,7 +139,7 @@ export function Privacidad() {
       </p>
       <div className="flex flex-wrap gap-2">
         <Link href="/perfil/privacidad" className="btn-verde">Mi privacidad</Link>
-        <Link href="/perfil/avisos" className="btn-secundario">Avisos por correo</Link>
+        <Link href="/perfil/avisos" className="btn-secundario">Avisos y notificaciones</Link>
       </div>
       <h3 className="titulo-3">Documentos legales</h3>
       <div className="flex flex-wrap gap-2">

@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function AvisoLegalPage() {
   return (
-    <PaginaLegal titulo="Aviso legal" aviso={`Última actualización: ${ACTUALIZADO}. Borrador pendiente de revisión legal antes del lanzamiento público.`}>
+    <PaginaLegal titulo="Aviso legal" aviso={`Última actualización: ${ACTUALIZADO}.`}>
       <Seccion titulo="Titular del sitio web">
         <p>En cumplimiento del artículo 10 de la Ley 34/2002 de Servicios de la Sociedad de la Información y de Comercio Electrónico (LSSI-CE), se informa de que este sitio web es titularidad de:</p>
         <ul className="list-disc pl-5">

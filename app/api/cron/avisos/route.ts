@@ -1,4 +1,5 @@
 import { correoPlazo, correoVencido, correoResumen } from "@/lib/plantillas";
+import { enviarPushAJugadores, type Notificacion } from "@/lib/push-servidor";
 import { claveAdmin, enviadosHoy, enviarCorreo, liberarAviso, reservarAviso, sbAdmin, urlBaja, urlSitio } from "@/lib/avisos-servidor";
 
 // Tope diario de avisos: Resend gratis permite 100 correos al día y también se usan para los códigos de entrada.
@@ -23,6 +24,25 @@ type Aviso = {
   retrasados?: { a: string; b: string; fecha: string }[];
 };
 
+// Texto de la notificación del móvil (la de plazos; el resumen semanal solo va por correo).
+function notificacion(a: Aviso): Notificacion | null {
+  const url = `/torneos/${a.torneo_id}`;
+  const etiqueta = `partido-${a.clave}`;
+  if (a.tipo === "plazo") {
+    const cuando =
+      a.dias === 0
+        ? `Hoy es el último día para jugar contra ${a.rival}`
+        : a.dias === 1
+          ? `Mañana es el último día para jugar contra ${a.rival}`
+          : `Te quedan ${a.dias} días para jugar contra ${a.rival}`;
+    return { titulo: a.torneo, cuerpo: `${cuando}. Cuando terminéis, apunta el resultado.`, url, etiqueta };
+  }
+  if (a.tipo === "vencido") {
+    return { titulo: a.torneo, cuerpo: `Se ha pasado el plazo del partido contra ${a.rival}. Jugadlo cuanto antes y apuntad el resultado.`, url, etiqueta };
+  }
+  return null;
+}
+
 // Vercel llama a esta ruta cada mañana (ver vercel.json) con «Authorization: Bearer CRON_SECRET».
 export async function GET(request: Request) {
   const secreto = process.env.CRON_SECRET;
@@ -40,9 +60,12 @@ export async function GET(request: Request) {
   let margen = TOPE_DIARIO - (await enviadosHoy());
   let enviados = 0;
   let fallidos = 0;
+  let notificaciones = 0;
   for (const a of avisos) {
     if (margen <= 0) break; // lo que falte se enviará mañana
     if (!(await reservarAviso(a.tipo, a.clave, a.jugador_id))) continue;
+    const n = notificacion(a);
+    if (n) notificaciones += await enviarPushAJugadores([a.jugador_id], n).catch(() => 0);
     const base = { nombre: a.nombre, torneo: a.torneo, urlTorneo: `${sitio}/torneos/${a.torneo_id}`, urlLogo: `${sitio}/logo-email.png`, urlBaja: urlBaja(sitio, a.token) };
     const c =
       a.tipo === "plazo"
@@ -56,8 +79,9 @@ export async function GET(request: Request) {
       margen--;
     } else {
       fallidos++;
-      await liberarAviso(a.tipo, a.clave, a.jugador_id); // se reintentará mañana
+      // Se reintentará mañana, salvo que la notificación sí llegara (así no se repite en el móvil).
+      if (!n) await liberarAviso(a.tipo, a.clave, a.jugador_id);
     }
   }
-  return Response.json({ hoy, pendientes: avisos.length, enviados, fallidos });
+  return Response.json({ hoy, pendientes: avisos.length, enviados, fallidos, notificaciones });
 }

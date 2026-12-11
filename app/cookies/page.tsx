@@ -12,7 +12,7 @@ export default function CookiesPage() {
   const th = "py-2 pr-3 text-left text-xs font-normal text-suave";
   const td = "py-2.5 pr-3 align-top";
   return (
-    <PaginaLegal titulo="Cookies" aviso={`Última actualización: ${ACTUALIZADO}. Borrador pendiente de revisión legal antes del lanzamiento público.`}>
+    <PaginaLegal titulo="Cookies" aviso={`Última actualización: ${ACTUALIZADO}.`}>
       <p className="text-sm leading-relaxed text-suave">
         Tú decides. Puedes cambiar esto cuando quieras desde el enlace «Cookies» del pie de la web.
       </p>

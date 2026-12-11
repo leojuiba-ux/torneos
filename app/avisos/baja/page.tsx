@@ -4,12 +4,13 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import Cargando from "@/app/components/cargando";
 
 // Enlace «Dejar de recibir avisos» de los correos: funciona sin iniciar sesión.
 // Abrir el enlace no cambia nada; hay que pulsar el botón (así los antivirus de correo no te dan de baja sin querer).
 export default function BajaPage() {
   return (
-    <Suspense fallback={<main className="mx-auto max-w-md p-6">Cargando…</main>}>
+    <Suspense fallback={<Cargando />}>
       <Contenido />
     </Suspense>
   );
@@ -43,7 +44,7 @@ function Contenido() {
             Listo: no te enviaremos más avisos de plazos, resultados ni resúmenes. Los correos necesarios (el código para entrar
             y las invitaciones a un torneo) seguirán llegando.
           </p>
-          <p className="text-sm text-suave">Si cambias de idea, puedes volver a activarlos en Mi perfil, sección Avisos por correo.</p>
+          <p className="text-sm text-suave">Si cambias de idea, puedes volver a activarlos en Mi perfil, sección Avisos y notificaciones.</p>
           <Link href="/" className="btn-verde self-start">Ir a Rondia</Link>
         </>
       ) : (
