@@ -1,3 +1,4 @@
+import { cronAutorizado } from "@/lib/cron-auth";
 import { correoPlazo, correoVencido, correoResumen } from "@/lib/plantillas";
 import { enviarPushAJugadores, type Notificacion } from "@/lib/push-servidor";
 import { claveAdmin, enviadosHoy, enviarCorreo, liberarAviso, reservarAviso, sbAdmin, urlBaja, urlSitio } from "@/lib/avisos-servidor";
@@ -45,8 +46,7 @@ function notificacion(a: Aviso): Notificacion | null {
 
 // Vercel llama a esta ruta cada mañana (ver vercel.json) con «Authorization: Bearer CRON_SECRET».
 export async function GET(request: Request) {
-  const secreto = process.env.CRON_SECRET;
-  if (!secreto || request.headers.get("authorization") !== `Bearer ${secreto}`) {
+  if (!cronAutorizado(request)) {
     return Response.json({ error: "No autorizado" }, { status: 401 });
   }
   if (!claveAdmin()) return Response.json({ error: "Falta SUPABASE_SECRET_KEY" }, { status: 500 });

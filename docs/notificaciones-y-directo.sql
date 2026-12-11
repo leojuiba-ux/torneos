@@ -23,3 +23,13 @@ create policy "crear mis suscripciones" on public.suscripciones_push
   for insert to authenticated with check (user_id = (select auth.uid()));
 create policy "borrar mis suscripciones" on public.suscripciones_push
   for delete to authenticated using (user_id = (select auth.uid()));
+
+-- Endurecimiento de permisos (aplicado 11-12-2026)
+revoke all on public.suscripciones_push from anon, authenticated;
+revoke execute on function public.bloquear_partidos_borrador() from public, anon, authenticated;
+revoke execute on function public.limitar_participantes() from public, anon, authenticated;
+revoke execute on function public.torneos_proteger() from public, anon, authenticated;
+-- precio_torneo_cents y tope_jugadores_pagados: solo usuarios con sesión y servidor.
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+alter default privileges in schema public revoke all on sequences from anon, authenticated;
+alter default privileges in schema public revoke execute on functions from anon, public;

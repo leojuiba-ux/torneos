@@ -31,6 +31,8 @@ export async function POST(request: Request) {
   const s = evento.data.object;
   const torneoId = s.metadata?.torneo_id;
   if (s.payment_status !== "paid" || !torneoId) return Response.json({ recibido: true });
+  // Defensa extra: el id va dentro de una URL de la base de datos, así que debe ser un UUID.
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(torneoId)) return Response.json({ recibido: true });
 
   // Ampliación de un torneo ya pagado: sube el límite y suma el importe.
   if (s.metadata?.ampliar_a) {
