@@ -36,7 +36,7 @@ export function RolCuenta() {
       </span>
       <p className="text-sm leading-relaxed text-suave">{texto}</p>
       {permisos.administrador && (
-        <Link href="/admin/organizadores" className="btn-verde self-start">Gestionar organizadores</Link>
+        <Link href="/admin/organizadores" className="btn-ajuste self-start">Gestionar organizadores</Link>
       )}
     </section>
   );
