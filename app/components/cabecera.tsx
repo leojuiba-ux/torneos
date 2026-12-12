@@ -12,6 +12,7 @@ export default function Cabecera() {
   const { user, loading } = useUser();
   const pathname = usePathname();
   const [inicial, setInicial] = useState("");
+  const [foto, setFoto] = useState<string | null>(null);
   const [abierto, setAbierto] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
   const instalacion = useInstalacion();
@@ -20,6 +21,7 @@ export default function Cabecera() {
   useEffect(() => {
     if (!user) return;
     supabase.rpc("ver_mi_perfil").then(({ data }) => {
+      setFoto((data as Perfil | null)?.foto_url ?? null);
       const nombre = (data as Perfil | null)?.nombre ?? user.email ?? "";
       setInicial(nombre.trim().charAt(0).toUpperCase());
     });
@@ -81,13 +83,22 @@ export default function Cabecera() {
                     aria-label="Mi cuenta"
                     aria-expanded={abierto}
                     onClick={() => setAbierto((a) => !a)}
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-bosque font-display text-xl font-bold text-lima"
+                    className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-bosque font-display text-xl font-bold text-lima"
                   >
-                    {inicial || "·"}
+                    {foto ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={foto} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      inicial || "·"
+                    )}
                   </button>
                   {abierto && (
-                    <div className="absolute right-0 top-11 z-10 w-52 overflow-hidden rounded-xl border bg-white py-1.5 shadow-md">
+                    <div className="absolute right-0 top-11 z-10 w-60 overflow-hidden rounded-xl border bg-white py-1.5 shadow-md">
                       <Link href="/perfil" className={opcion}>Mi perfil</Link>
+                      <Link href="/perfil/estadisticas" className={opcion}>Estadísticas</Link>
+                      <Link href="/perfil/privacidad" className={opcion}>Privacidad</Link>
+                      <Link href="/perfil/avisos" className={opcion}>Avisos y notificaciones</Link>
+                      <Link href="/perfil/cuenta" className={opcion}>Mi cuenta</Link>
                       {instalacion && instalacion !== "app" && (
                         <Link href="/ajustes/instalar" className={opcion}>Instalar la app</Link>
                       )}

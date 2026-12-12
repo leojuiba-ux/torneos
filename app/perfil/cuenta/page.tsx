@@ -7,6 +7,8 @@ import { useUser } from "@/lib/use-user";
 import type { Perfil } from "@/lib/perfil";
 import { useConfirmar } from "@/app/components/confirmar";
 import Cargando from "@/app/components/cargando";
+import { MisFavoritos } from "@/app/components/favoritos";
+import CompartirPerfil from "@/app/components/compartir-perfil";
 
 export default function CuentaPage() {
   const { user, loading } = useUser();
@@ -167,6 +169,9 @@ export default function CuentaPage() {
           </p>
         )}
       </form>
+
+      <MisFavoritos />
+      <CompartirPerfil />
 
       <div className="tarjeta flex flex-col gap-2">
         <h2 className="titulo-3">Sesión</h2>
