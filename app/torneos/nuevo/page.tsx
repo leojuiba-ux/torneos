@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/use-user";
 import Cargando from "@/app/components/cargando";
 import { prepararLogo } from "@/lib/logo";
+import { AvisoLanzamiento } from "@/app/components/lanzamiento";
 
 export default function NuevoTorneoPage() {
   const router = useRouter();
@@ -24,15 +25,17 @@ export default function NuevoTorneoPage() {
   const [guardando, setGuardando] = useState(false);
   // null = comprobando; false = sin permiso para crear torneos todavía.
   const [puedeCrear, setPuedeCrear] = useState<boolean | null>(null);
+  const [gratis, setGratis] = useState(false);
   const [cupo, setCupo] = useState<{ ilimitado: boolean; restantes: number; anual: number; renueva: string | null } | null>(null);
-  const sinCupo = cupo !== null && cupo.restantes <= 0;
+  const sinCupo = cupo !== null && cupo.restantes <= 0 && !gratis;
   const [logo, setLogo] = useState<{ blob: Blob; ext: string; vista: string } | null>(null);
 
   useEffect(() => {
     if (!user) return;
     supabase.rpc("mis_permisos").then(({ data }) => {
-      const d = data as { puede_crear?: boolean; cupo?: { organizador: boolean; ilimitado: boolean; restantes: number; anual: number; renueva: string | null } } | null;
+      const d = data as { puede_crear?: boolean; lanzamiento_gratis?: boolean; cupo?: { organizador: boolean; ilimitado: boolean; restantes: number; anual: number; renueva: string | null } } | null;
       setPuedeCrear(Boolean(d?.puede_crear));
+      setGratis(Boolean(d?.lanzamiento_gratis));
       if (d?.cupo?.organizador && !d.cupo.ilimitado) setCupo(d.cupo);
     });
   }, [user]);
@@ -84,7 +87,7 @@ export default function NuevoTorneoPage() {
         tipo,
         logo_url: logoUrl,
         modalidad,
-        estado: puedeCrear && !sinCupo ? "activo" : "borrador", // quien no es organizador crea un borrador que se paga al final
+        estado: (puedeCrear && !sinCupo) || gratis ? "activo" : "borrador", // quien no es organizador crea un borrador que se paga al final
         eliminatoria_sorteo: tipo !== "liga" ? sorteo : true,
         tercer_puesto: tipo !== "liga" ? tercerPuesto : false,
       })
@@ -118,14 +121,15 @@ export default function NuevoTorneoPage() {
     <main className="mx-auto max-w-md p-6">
       <Link href="/" className="enlace-volver">Mis torneos</Link>
       <h1 className="titulo-1 mb-4 mt-2">Nuevo torneo</h1>
-      {cupo && (
+      {gratis && <div className="mb-4"><AvisoLanzamiento /></div>}
+      {cupo && !gratis && (
         <p className={`mb-4 text-sm leading-relaxed ${cupo.restantes > 0 ? "tarjeta" : "caja-aviso"}`}>
           {cupo.restantes > 0
             ? `Te quedan ${cupo.restantes} de ${cupo.anual} torneos este año${cupo.renueva ? ` (se renueva el ${new Date(cupo.renueva).toLocaleDateString("es-ES")})` : ""}.`
             : `Has usado los ${cupo.anual} torneos de tu plan. Puedes seguir creando torneos: este se queda como borrador y lo pagas aparte (10 € hasta 16 jugadores). Para ampliar tu plan escribe a info@gorondia.com.`}
         </p>
       )}
-      {!puedeCrear && !sinCupo && (
+      {!puedeCrear && !sinCupo && !gratis && (
         <p className="tarjeta mb-4 text-sm leading-relaxed">
           Configura el torneo y añade a tus jugadores sin pagar nada. Cuando lo tengas listo, podrás pagarlo para activarlo:
           10 € hasta 16 jugadores, 15 € hasta 26, 20 € hasta 36 y +5 € por cada 10 jugadores más. Si no lo pagas, se queda
@@ -305,7 +309,7 @@ export default function NuevoTorneoPage() {
         </label>
 
         <button disabled={guardando} className="btn-primario">
-          {guardando ? "Creando…" : puedeCrear && !sinCupo ? "Crear torneo" : "Crear borrador"}
+          {guardando ? "Creando…" : (puedeCrear && !sinCupo) || gratis ? "Crear torneo" : "Crear borrador"}
         </button>
         <p className="text-xs text-suave">El tipo no se puede cambiar una vez creado el torneo.</p>
         {error && <p className="text-sm text-arcilla-oscura">{error}</p>}
