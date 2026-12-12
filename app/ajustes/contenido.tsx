@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { RolCuenta } from "@/app/components/rol-cuenta";
 import InstalarApp from "@/app/components/instalar-app";
+import { AvisoLanzamiento, InterruptorLanzamiento } from "@/app/components/lanzamiento";
 
 const parrafo = "text-sm leading-relaxed";
 
@@ -40,6 +41,8 @@ export function Torneos() {
   return (
     <>
       <Titulo>Torneos y precios</Titulo>
+      <InterruptorLanzamiento />
+      <AvisoLanzamiento />
       <p className={parrafo}>
         Cualquier persona puede crear un torneo pagándolo una vez. El precio depende de cuántos jugadores tenga:
       </p>
