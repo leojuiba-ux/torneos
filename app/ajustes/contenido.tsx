@@ -90,7 +90,7 @@ export function Planes() {
       <RolCuenta />
       {[
         ["Jugador", "Gratis para jugar", "Te apuntas a los torneos a los que te invitan, apuntas tus resultados y sigues la clasificación. Si quieres crear un torneo, lo pagas una vez (ver Torneos y precios)."],
-        ["Organizador", "Torneos sin límite", "Crea todos los torneos que quieras sin pagar uno a uno. Pensado para clubes, gimnasios y escuelas que organizan muchos. Este rol lo asigna Rondia."],
+        ["Organizador", "Plan personalizado", "Un plan a medida para hacer muchos torneos sin tener que pagar uno a uno. Pensado para clubes y organizadores frecuentes. Se acuerda con Rondia según lo que necesites."],
       ].map(([t, sub, d]) => (
         <section key={t} className="tarjeta flex flex-col gap-1">
           <span className="flex items-baseline justify-between gap-2">
@@ -138,15 +138,15 @@ export function Privacidad() {
         que han añadido a su torneo.
       </p>
       <div className="flex flex-wrap gap-2">
-        <Link href="/perfil/privacidad" className="btn-verde">Mi privacidad</Link>
-        <Link href="/perfil/avisos" className="btn-secundario">Avisos y notificaciones</Link>
+        <Link href="/perfil/privacidad" className="btn-ajuste">Mi privacidad</Link>
+        <Link href="/perfil/avisos" className="btn-ajuste">Avisos y notificaciones</Link>
       </div>
       <h3 className="titulo-3">Documentos legales</h3>
       <div className="flex flex-wrap gap-2">
-        <Link href="/politica" className="btn-nav">Política de privacidad</Link>
-        <Link href="/cookies" className="btn-nav">Cookies</Link>
-        <Link href="/terminos" className="btn-nav">Términos</Link>
-        <Link href="/aviso-legal" className="btn-nav">Aviso legal</Link>
+        <Link href="/politica" className="btn-ajuste">Política de privacidad</Link>
+        <Link href="/cookies" className="btn-ajuste">Cookies</Link>
+        <Link href="/terminos" className="btn-ajuste">Términos</Link>
+        <Link href="/aviso-legal" className="btn-ajuste">Aviso legal</Link>
       </div>
     </>
   );
@@ -160,8 +160,8 @@ export function Cuenta() {
         Entras con tu correo y un código, sin contraseña. Desde aquí puedes ver tu perfil, cambiar el correo, cerrar sesión o borrar tu cuenta.
       </p>
       <div className="flex flex-wrap gap-2">
-        <Link href="/perfil" className="btn-verde">Mi perfil</Link>
-        <Link href="/perfil/cuenta" className="btn-secundario">Mi cuenta</Link>
+        <Link href="/perfil" className="btn-ajuste">Mi perfil</Link>
+        <Link href="/perfil/cuenta" className="btn-ajuste">Mi cuenta</Link>
       </div>
     </>
   );

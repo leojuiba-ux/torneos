@@ -158,6 +158,27 @@ html[data-sesion="1"] .solo-visitante {
     letter-spacing: 0.05em;
     cursor: pointer;
   }
+  /* Botón de ajustes: relleno del color de fondo, se aclara/oscurece un poco al pasar y se pone verde al pulsar */
+  .btn-ajuste {
+    display: inline-block;
+    text-align: center;
+    background: var(--color-arena);
+    color: var(--color-bosque);
+    border: 2px solid var(--color-bosque);
+    border-radius: 12px;
+    padding: 0.55rem 1.1rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .btn-ajuste:hover {
+    background: #f3e7d4;
+  }
+  .btn-ajuste:active {
+    background: var(--color-bosque);
+    color: #fff;
+  }
   .btn-verde:disabled {
     opacity: 0.5;
     cursor: not-allowed;
