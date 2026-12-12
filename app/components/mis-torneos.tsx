@@ -8,7 +8,7 @@ import Cargando from "@/app/components/cargando";
 
 type Torneo = {
   id: string; nombre: string; creado_por: string; cancelado_en: string | null; estado: "borrador" | "activo"; borrador_expira: string | null;
-  organizacion: string | null; tipo: "liga" | "eliminatoria";
+  organizacion: string | null; tipo: "liga" | "eliminatoria" | "grupos"; logo_url: string | null;
 };
 type Partido = {
   id: string; torneo_id: string; jugador_a_id: string | null; jugador_b_id: string | null;
@@ -56,7 +56,7 @@ export default function MisTorneos({ userId }: { userId: string }) {
   useEffect(() => {
     // Gracias a las reglas de seguridad, solo llegan los torneos que organizas o en los que juegas.
     Promise.all([
-      supabase.from("torneos").select("id, nombre, creado_por, cancelado_en, estado, borrador_expira, organizacion, tipo").order("creado_en", { ascending: false }),
+      supabase.from("torneos").select("id, nombre, creado_por, cancelado_en, estado, borrador_expira, organizacion, tipo, logo_url").order("creado_en", { ascending: false }),
       supabase.from("participantes").select("torneo_id, jugador_id, jugadores(nombre)"),
       supabase.from("partidos").select("id, torneo_id, jugador_a_id, jugador_b_id, estado, fecha_limite, ronda, es_tercer_puesto"),
       supabase.from("clasificacion").select("torneo_id, jugador_id, posicion"),
@@ -128,7 +128,7 @@ export default function MisTorneos({ userId }: { userId: string }) {
     const organizo = t.creado_por === userId;
     const eliminatoria = t.tipo === "eliminatoria";
     const enPreparacion = suyos.length === 0;
-    const terminado = !enPreparacion && pendientes === 0;
+    const terminado = !enPreparacion && pendientes === 0 && (t.tipo !== "grupos" || suyos.some((p) => p.ronda));
     const proximo = mios.find((m) => m.partido.torneo_id === t.id);
     const miTitular = yo ? titularDeYo(t.id) : null;
     const miFila = miTitular ? filas.find((f) => f.torneo_id === t.id && f.jugador_id === miTitular) : undefined;
@@ -151,7 +151,11 @@ export default function MisTorneos({ userId }: { userId: string }) {
         className={`flex flex-col gap-[11px] rounded-[14px] border bg-white p-4 hover:bg-white/60 ${t.cancelado_en ? "opacity-60" : ""}`}
       >
         <span className="flex items-start justify-between gap-2.5">
-          <span className="flex min-w-0 flex-col gap-0.5">
+          {t.logo_url && (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img src={t.logo_url} alt="" className="h-10 w-10 shrink-0 rounded-lg border bg-white object-contain" />
+          )}
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className={`text-[17px] font-semibold ${t.cancelado_en ? "line-through text-suave" : ""}`}>{t.nombre}</span>
             {t.organizacion && <span className="text-[13px] text-suave">{t.organizacion}</span>}
           </span>
@@ -161,7 +165,7 @@ export default function MisTorneos({ userId }: { userId: string }) {
         </span>
 
         <span className="flex flex-wrap gap-1.5">
-          <span className={`${chip} bg-[#EFE5D6] text-suave`}>{eliminatoria ? "Eliminatoria" : "Liga"}</span>
+          <span className={`${chip} bg-[#EFE5D6] text-suave`}>{eliminatoria ? "Eliminatoria" : t.tipo === "grupos" ? "Grupos" : "Liga"}</span>
           {t.cancelado_en ? (
             <span className={`${chip} bg-aviso text-arcilla-oscura`}>Cancelado</span>
           ) : (

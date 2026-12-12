@@ -67,7 +67,10 @@ export default function Jugadores({
                   )}
                 </div>
                 {pareja && <p className="text-xs text-suave">Pareja: {pareja}</p>}
-                {esOrganizador && p.jugadores && correo && (
+                {esOrganizador && correo && correo.correo.endsWith("@rondia.invalid") && (
+                  <p className="text-xs text-suave">Sin correo · tú apuntas sus resultados</p>
+                )}
+                {esOrganizador && p.jugadores && correo && !correo.correo.endsWith("@rondia.invalid") && (
                   <p className="text-suave">
                     {correo.correo}
                     {editable && torneo.estado !== "borrador" && (

@@ -47,7 +47,7 @@ export default async function Imagen() {
               <path d="M 46 62 C 86 84 86 116 46 138" fill="none" stroke="#D9F24B" strokeWidth="8" strokeLinecap="round" />
               <path d="M 154 62 C 114 84 114 116 154 138" fill="none" stroke="#D9F24B" strokeWidth="8" strokeLinecap="round" />
             </svg>
-            <div style={{ display: "flex", marginLeft: 18, fontSize: 64, fontWeight: 700, letterSpacing: 3, color: "#FFF6EC" }}>RONDIA</div>
+            <div style={{ display: "flex", marginLeft: 18, fontSize: 64, fontWeight: 700, letterSpacing: 3, color: "#FFF6EC" }}>RONDIA · ROUND IT</div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", marginTop: "auto", maxWidth: 700 }}>
             <div style={{ display: "flex", fontSize: 112, lineHeight: 0.95, fontWeight: 700, color: "#FFF6EC" }}>TU LIGA, SIN PERSEGUIR A NADIE</div>

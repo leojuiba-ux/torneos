@@ -43,7 +43,7 @@ function envoltorio(opts: Base & { cuerpo: string; boton: string; urlBoton: stri
 <img src="${esc(opts.urlLogo)}" width="48" height="48" alt="Rondia" style="border-radius:10px;display:block;margin-bottom:20px">
 ${opts.cuerpo}
 <p style="margin:6px 0 24px"><a href="${esc(opts.urlBoton)}" style="background:#14532D;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:bold;display:inline-block">${esc(opts.boton)}</a></p>
-<p style="font-size:12px;line-height:1.5;color:#666;margin:0">${esc(opts.pie)} <a href="${esc(opts.urlBaja)}" style="color:#666">Dejar de recibir avisos</a> · Rondia · gorondia.com</p>
+<p style="font-size:12px;line-height:1.5;color:#666;margin:0">${esc(opts.pie)} <a href="${esc(opts.urlBaja)}" style="color:#666">Dejar de recibir avisos</a> · Rondia · Round It · gorondia.com</p>
 </td></tr></table>
 </td></tr></table></body></html>`;
 }

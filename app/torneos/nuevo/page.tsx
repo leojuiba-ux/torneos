@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/use-user";
 import Cargando from "@/app/components/cargando";
+import { prepararLogo } from "@/lib/logo";
 
 export default function NuevoTorneoPage() {
   const router = useRouter();
@@ -15,7 +16,7 @@ export default function NuevoTorneoPage() {
   const [sets, setSets] = useState("3");
   const [juegos, setJuegos] = useState("6");
   const [fechaInicio, setFechaInicio] = useState("");
-  const [tipo, setTipo] = useState<"liga" | "eliminatoria">("liga");
+  const [tipo, setTipo] = useState<"liga" | "eliminatoria" | "grupos">("liga");
   const [modalidad, setModalidad] = useState<"individual" | "dobles">("individual");
   const [sorteo, setSorteo] = useState(true);
   const [tercerPuesto, setTercerPuesto] = useState(false);
@@ -23,13 +24,29 @@ export default function NuevoTorneoPage() {
   const [guardando, setGuardando] = useState(false);
   // null = comprobando; false = sin permiso para crear torneos todavía.
   const [puedeCrear, setPuedeCrear] = useState<boolean | null>(null);
+  const [cupo, setCupo] = useState<{ ilimitado: boolean; restantes: number; anual: number; renueva: string | null } | null>(null);
+  const [logo, setLogo] = useState<{ blob: Blob; ext: string; vista: string } | null>(null);
 
   useEffect(() => {
     if (!user) return;
     supabase.rpc("mis_permisos").then(({ data }) => {
-      setPuedeCrear(Boolean((data as { puede_crear?: boolean } | null)?.puede_crear));
+      const d = data as { puede_crear?: boolean; cupo?: { organizador: boolean; ilimitado: boolean; restantes: number; anual: number; renueva: string | null } } | null;
+      setPuedeCrear(Boolean(d?.puede_crear));
+      if (d?.cupo?.organizador && !d.cupo.ilimitado) setCupo(d.cupo);
     });
   }, [user]);
+
+  async function elegirLogo(f: File | undefined) {
+    setError("");
+    if (!f) return setLogo(null);
+    try {
+      const l = await prepararLogo(f);
+      setLogo({ ...l, vista: URL.createObjectURL(l.blob) });
+    } catch (err) {
+      setLogo(null);
+      setError(err instanceof Error ? err.message : "No se ha podido usar esa imagen.");
+    }
+  }
 
   async function crear(e: React.FormEvent) {
     e.preventDefault();
@@ -40,6 +57,18 @@ export default function NuevoTorneoPage() {
     }
     setGuardando(true);
     setError("");
+
+    let logoUrl: string | null = null;
+    if (logo) {
+      const ruta = `${user.id}/${crypto.randomUUID()}.${logo.ext}`;
+      const { error: errLogo } = await supabase.storage.from("logos").upload(ruta, logo.blob, { contentType: logo.blob.type });
+      if (errLogo) {
+        setError("No se ha podido subir el logo: " + errLogo.message);
+        setGuardando(false);
+        return;
+      }
+      logoUrl = supabase.storage.from("logos").getPublicUrl(ruta).data.publicUrl;
+    }
 
     const { data, error } = await supabase
       .from("torneos")
@@ -52,10 +81,11 @@ export default function NuevoTorneoPage() {
         sets_por_partido: Number(sets),
         juegos_por_set: Number(juegos),
         tipo,
+        logo_url: logoUrl,
         modalidad,
         estado: puedeCrear ? "activo" : "borrador", // quien no es organizador crea un borrador que se paga al final
-        eliminatoria_sorteo: tipo === "eliminatoria" ? sorteo : true,
-        tercer_puesto: tipo === "eliminatoria" ? tercerPuesto : false,
+        eliminatoria_sorteo: tipo !== "liga" ? sorteo : true,
+        tercer_puesto: tipo !== "liga" ? tercerPuesto : false,
       })
       .select("id")
       .single();
@@ -87,6 +117,13 @@ export default function NuevoTorneoPage() {
     <main className="mx-auto max-w-md p-6">
       <Link href="/" className="enlace-volver">Mis torneos</Link>
       <h1 className="titulo-1 mb-4 mt-2">Nuevo torneo</h1>
+      {cupo && (
+        <p className={`mb-4 text-sm leading-relaxed ${cupo.restantes > 0 ? "tarjeta" : "caja-aviso"}`}>
+          {cupo.restantes > 0
+            ? `Te quedan ${cupo.restantes} de ${cupo.anual} torneos este año${cupo.renueva ? ` (se renueva el ${new Date(cupo.renueva).toLocaleDateString("es-ES")})` : ""}.`
+            : `Has usado los ${cupo.anual} torneos de tu plan. Escribe a info@gorondia.com para ampliarlo.`}
+        </p>
+      )}
       {!puedeCrear && (
         <p className="tarjeta mb-4 text-sm leading-relaxed">
           Configura el torneo y añade a tus jugadores sin pagar nada. Cuando lo tengas listo, podrás pagarlo para activarlo:
@@ -122,6 +159,13 @@ export default function NuevoTorneoPage() {
           <span className="text-xs font-normal text-suave">
             Se mostrará en la cabecera del torneo, en tu lista y en el correo de invitación.
           </span>
+        </label>
+
+        <label className="etiqueta">
+          Logo (opcional)
+          <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => elegirLogo(e.target.files?.[0])} className="campo" />
+          <span className="text-xs font-normal text-suave">PNG, JPG o WebP. Se mostrará en la cabecera del torneo y en tu lista.</span>
+          {logo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={logo.vista} alt="Vista previa del logo" className="mt-1 h-16 w-16 rounded-lg border object-contain" />}
         </label>
 
         <fieldset className="flex flex-col gap-2">
@@ -168,6 +212,7 @@ export default function NuevoTorneoPage() {
               [
                 ["liga", "Liga", "Todos juegan contra todos. Gana quien suma más puntos."],
                 ["eliminatoria", "Eliminatoria", "Quien pierde, queda fuera. Se juega por rondas hasta la final."],
+                ["grupos", "Grupos + eliminatoria", "Primero se juega por grupos; los mejores de cada uno pasan a la eliminatoria."],
               ] as const
             ).map(([valor, titulo, texto]) => (
               <label
@@ -193,13 +238,13 @@ export default function NuevoTorneoPage() {
           </div>
         </fieldset>
 
-        {tipo === "eliminatoria" && (
+        {tipo !== "liga" && (
           <div className="flex flex-col gap-3 rounded-[14px] bg-[#FBF1E3] p-4">
             <fieldset className="flex flex-col gap-2">
               <legend className="etiqueta mb-1">Orden de los emparejamientos</legend>
               <label className="flex items-center gap-2 text-sm">
                 <input type="radio" name="orden" checked={sorteo} onChange={() => setSorteo(true)} className="h-4 w-4 accent-[#14532D]" />
-                Sorteo al azar
+                Sorteo equilibrado (usa el nivel interno de cada jugador, sin mostrarlo)
               </label>
               <label className="flex items-center gap-2 text-sm">
                 <input type="radio" name="orden" checked={!sorteo} onChange={() => setSorteo(false)} className="h-4 w-4 accent-[#14532D]" />
@@ -219,7 +264,9 @@ export default function NuevoTorneoPage() {
               </span>
             </label>
             <p className="text-[13px] leading-relaxed text-suave">
-              Si no sois 4, 8, 16… jugadores, algunos pasan directamente a la siguiente ronda (los primeros del orden).
+              {tipo === "grupos"
+                ? "El número de grupos y de clasificados por grupo lo eliges al generar el calendario."
+                : "Si no sois 4, 8, 16… jugadores, algunos pasan directamente a la siguiente ronda (los primeros del orden)."}
             </p>
           </div>
         )}
@@ -256,7 +303,7 @@ export default function NuevoTorneoPage() {
           />
         </label>
 
-        <button disabled={guardando} className="btn-primario">
+        <button disabled={guardando || (cupo !== null && cupo.restantes <= 0)} className="btn-primario">
           {guardando ? "Creando…" : puedeCrear ? "Crear torneo" : "Crear borrador"}
         </button>
         <p className="text-xs text-suave">El tipo no se puede cambiar una vez creado el torneo.</p>

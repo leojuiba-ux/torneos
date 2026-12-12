@@ -73,7 +73,7 @@ export default function InvitarForm({
         ? elegido
           ? `Añadido. Hemos avisado a ${elegido.nombre} por correo.`
           : `Añadido. Hemos enviado un correo a ${correo}.`
-        : r.aviso ?? "Añadido."
+        : r.aviso ?? (!elegido && !correo.trim() ? "Añadido. No se ha enviado nada." : "Añadido.")
     );
     setNombre("");
     setCorreo("");
@@ -161,14 +161,13 @@ export default function InvitarForm({
 
       {!elegido && (
         <input
-          required
           type="email"
           maxLength={254}
           autoComplete="off"
           aria-label="Correo del jugador"
           value={correo}
           onChange={(e) => setCorreo(e.target.value)}
-          placeholder="correo@ejemplo.com"
+          placeholder="Correo (opcional)"
           className="campo"
         />
       )}
@@ -180,7 +179,7 @@ export default function InvitarForm({
       <p className="text-xs text-suave">
         {elegido
           ? "Tiene cuenta en Rondia: no hace falta su correo. Le llegará un aviso."
-          : "Le llegará un correo avisándole. Para entrar, debe usar este mismo correo en la pantalla de entrar."}
+          : "El correo es opcional. Si lo pones, le llegará un aviso y podrá entrar con él. Si lo dejas vacío, no se enviará nada a esta persona: tú apuntarás sus resultados."}
       </p>
     </form>
   );

@@ -11,7 +11,7 @@ export default function Pie() {
           <Link href="/cookies">Cookies</Link>
           <Link href="/terminos">Términos y condiciones</Link>
         </nav>
-        <span>© 2026 Rondia · gorondia.com</span>
+        <span>© 2026 Rondia · Round It · gorondia.com</span>
       </div>
     </footer>
   );

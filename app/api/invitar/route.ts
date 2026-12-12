@@ -65,9 +65,13 @@ export async function POST(request: Request) {
     if (typeof jugadorId !== "string" || !UUID.test(jugadorId)) return json({ error: "Jugador no válido." }, 400);
     if (reenviar) return json({ error: "Petición no válida." }, 400);
   } else {
-    if (!nombre?.trim() || !correoEntrada) return json({ error: "Faltan datos (nombre y correo)." }, 400);
-    if (typeof nombre !== "string" || nombre.trim().length > 60) return json({ error: "El nombre es demasiado largo (máximo 60)." }, 400);
-    if (typeof correoEntrada !== "string" || correoEntrada.length > 254) return json({ error: "Correo no válido." }, 400);
+    if (typeof nombre !== "string" || !nombre.trim()) return json({ error: "Falta el nombre del jugador." }, 400);
+    if (nombre.trim().length > 60) return json({ error: "El nombre es demasiado largo (máximo 60)." }, 400);
+    // El correo es opcional: sin correo no se envía nada a esa persona.
+    if (correoEntrada !== undefined && correoEntrada !== null && (typeof correoEntrada !== "string" || correoEntrada.length > 254)) {
+      return json({ error: "Correo no válido." }, 400);
+    }
+    if (reenviar && !correoEntrada?.trim()) return json({ error: "Este jugador no tiene correo." }, 400);
   }
 
   // 1. ¿Quién es?
@@ -101,7 +105,10 @@ export async function POST(request: Request) {
 
   // 3. Validar el correo ANTES de añadir nada (un favorito ya tiene cuenta, así que no hace falta).
   let v: { ok: true; correo: string };
-  if (jugadorId === undefined) {
+  const sinCorreo = jugadorId === undefined && !correoEntrada?.trim();
+  if (sinCorreo) {
+    v = { ok: true, correo: "" };
+  } else if (jugadorId === undefined) {
     const vc = await validarCorreo(correoEntrada as string);
     if (!vc.ok) return json({ error: vc.error }, 422);
     v = { ok: true, correo: vc.correo };
@@ -130,12 +137,13 @@ export async function POST(request: Request) {
       : null;
     const fila = rj?.ok ? ((await rj.json()) as { nombre: string; correo: string }[])[0] : undefined;
     if (!fila) return json({ anadido: true, enviado: false, aviso: "Jugador añadido, pero no se ha podido avisarle por correo." });
+    if (fila.correo.endsWith("@rondia.invalid")) return json({ anadido: true, enviado: false });
     nombre = fila.nombre;
     v = { ok: true, correo: fila.correo };
   } else if (!reenviar) {
     const rr = await sb("/rest/v1/rpc/invitar_jugador", token, {
       method: "POST",
-      body: JSON.stringify({ p_torneo: torneoId, p_nombre: (nombre as string).trim(), p_correo: v.correo }),
+      body: JSON.stringify({ p_torneo: torneoId, p_nombre: (nombre as string).trim(), p_correo: v.correo || null }),
     });
     if (!rr.ok) {
       const e = (await rr.json().catch(() => ({}))) as { message?: string };
@@ -145,6 +153,8 @@ export async function POST(request: Request) {
 
   // En un borrador sin pagar no se envía nada: las invitaciones salen cuando el torneo se activa.
   if (torneo.estado === "borrador") return json({ anadido: !reenviar, enviado: false, borrador: true });
+  // Sin correo no se envía nada.
+  if (!v.correo) return json({ anadido: true, enviado: false });
 
   // 5. Enviar el correo.
   const clave = process.env.RESEND_API_KEY;

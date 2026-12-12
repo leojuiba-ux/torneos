@@ -51,6 +51,7 @@ export default function Cabecera() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.svg" alt="" width={32} height={32} className="rounded-lg" />
           Rondia
+          <span className="hidden border-l border-borde pl-2 text-xs font-semibold normal-case tracking-widest text-suave sm:inline">Round It</span>
         </Link>
 
         {!loading && (

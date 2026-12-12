@@ -22,7 +22,7 @@ const barlow = Barlow_Condensed({
 });
 
 const sitio = process.env.NEXT_PUBLIC_SITE_URL ?? "https://gorondia.com";
-const titulo = "Rondia · Organiza tus ligas y torneos amateur";
+const titulo = "Rondia · Round It · Organiza tus ligas y torneos amateur";
 const descripcion =
   "Calendario, resultados y clasificación en un solo sitio. Crea tu liga o torneo amateur, invita a los jugadores y deja que la tabla se actualice sola.";
 

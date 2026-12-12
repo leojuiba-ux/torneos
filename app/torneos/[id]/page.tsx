@@ -19,6 +19,7 @@ import PartidoCard from "./partido-card";
 import PartidosEliminatoria from "./partidos-eliminatoria";
 import Jugadores from "./jugadores";
 import { AmpliarTorneo, PagarTorneo } from "./pagos";
+import FaseGrupos from "./fase-grupos";
 import SalirDelTorneo from "./salir-del-torneo";
 import ZonaPeligro from "./zona-peligro";
 import Compartir from "./compartir";
@@ -59,7 +60,7 @@ function TorneoContenido() {
       supabase
         .from("partidos")
         .select(
-          "id, jugador_a_id, jugador_b_id, fecha_limite, estado, ganador_id, ronda, posicion, es_tercer_puesto, sets_partido(numero_set, juegos_a, juegos_b)"
+          "id, jugador_a_id, jugador_b_id, fecha_limite, estado, ganador_id, ronda, posicion, es_tercer_puesto, grupo, sets_partido(numero_set, juegos_a, juegos_b)"
         )
         .eq("torneo_id", id)
         .order("fecha_limite", { ascending: true }),
@@ -184,7 +185,10 @@ function TorneoContenido() {
     return letras.every(Boolean) ? letras.join(" y ") : null;
   };
   const calendarioGenerado = partidos.length > 0;
-  const esEliminatoria = torneo.tipo === "eliminatoria";
+  const esGrupos = torneo.tipo === "grupos";
+  const partidosFinal = esGrupos ? partidos.filter((p) => p.grupo === null) : partidos;
+  const hayFinal = esGrupos && partidosFinal.length > 0;
+  const esEliminatoria = torneo.tipo === "eliminatoria" || hayFinal;
   const estoyDentro = miJugadorId !== null && participantes.some((p) => p.jugador_id === miJugadorId);
   const yaHaJugado = partidos.some(
     (p) => p.estado === "jugado" && (p.jugador_a_id === miTitular || p.jugador_b_id === miTitular)
@@ -194,9 +198,13 @@ function TorneoContenido() {
     <main className="mx-auto max-w-2xl p-6">
       <Link href="/" className="enlace-volver">Mis torneos</Link>
       <div className="hero mb-6 mt-3">
-        {(torneo.organizacion || esEliminatoria || esDobles) && (
+        {torneo.logo_url && (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img src={torneo.logo_url} alt={`Logo de ${torneo.nombre}`} className="mb-3 h-16 w-16 rounded-xl bg-white object-contain p-1" />
+        )}
+        {(torneo.organizacion || torneo.tipo !== "liga" || esDobles) && (
           <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-lima">
-            {[torneo.organizacion, esEliminatoria ? "Eliminatoria" : null, esDobles ? "Dobles" : null]
+            {[torneo.organizacion, torneo.tipo === "eliminatoria" ? "Eliminatoria" : esGrupos ? "Grupos + eliminatoria" : null, esDobles ? "Dobles" : null]
               .filter(Boolean)
               .join(" · ")}
           </p>
@@ -238,26 +246,37 @@ function TorneoContenido() {
       {!calendarioGenerado && torneo.estado !== "borrador" && (
         <p className="mb-6 text-sm text-suave">
           {esOrganizador
-            ? esEliminatoria
+            ? torneo.tipo !== "liga"
               ? "Invita a los jugadores y genera el cuadro cuando estén todos."
               : "Invita a los jugadores y genera el calendario cuando estén todos."
             : "El organizador aún no ha generado el calendario."}
         </p>
       )}
 
-      {calendarioGenerado &&
+      {calendarioGenerado && esGrupos && (
+        <FaseGrupos
+          torneo={torneo}
+          partidos={partidos}
+          nombres={nombres}
+          esOrganizador={esOrganizador}
+          miJugadorId={miTitular}
+          hayFinal={hayFinal}
+          alGuardar={cargar}
+        />
+      )}
+      {calendarioGenerado && (!esGrupos || hayFinal) &&
         (esEliminatoria ? (
           <>
             <section className="mb-8">
               <h2 className="titulo-2 mb-2">Cuadro</h2>
-              <Cuadro partidos={partidos as PartidoEl[]} nombres={nombres} />
+              <Cuadro partidos={partidosFinal as PartidoEl[]} nombres={nombres} />
             </section>
             <section className="mb-8">
               <h2 className="titulo-2 mb-2">Posiciones</h2>
-              <Posiciones tabla={tabla} partidos={partidos as PartidoEl[]} esYo={(jid) => jid === miTitular} etiqueta={etiquetaPareja} />
+              <Posiciones tabla={tabla} partidos={partidosFinal as PartidoEl[]} esYo={(jid) => jid === miTitular} etiqueta={etiquetaPareja} />
             </section>
             <PartidosEliminatoria
-              partidos={partidos}
+              partidos={partidosFinal}
               nombres={nombres}
               torneo={torneo}
               esOrganizador={esOrganizador}
@@ -304,7 +323,7 @@ function TorneoContenido() {
       />
 
       {estoyDentro && !torneo.cancelado_en && (
-        <SalirDelTorneo torneoId={torneo.id} yaHaJugado={yaHaJugado} cuadroHecho={esEliminatoria && calendarioGenerado} />
+        <SalirDelTorneo torneoId={torneo.id} yaHaJugado={yaHaJugado} cuadroHecho={(esEliminatoria || esGrupos) && calendarioGenerado} />
       )}
 
       {esOrganizador && torneo.estado === "activo" && <ZonaPeligro torneo={torneo} alCambiar={cargar} />}
