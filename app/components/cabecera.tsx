@@ -6,20 +6,20 @@ import { usePathname } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/use-user";
 import type { Perfil } from "@/lib/perfil";
-import { useInstalacion } from "@/lib/instalar";
 
 export default function Cabecera() {
   const { user, loading } = useUser();
   const pathname = usePathname();
   const [inicial, setInicial] = useState("");
+  const [foto, setFoto] = useState<string | null>(null);
   const [abierto, setAbierto] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
-  const instalacion = useInstalacion();
 
   // La inicial sale del nombre de la ficha de jugador (se vuelve a pedir al cambiar de pantalla, por si lo has editado).
   useEffect(() => {
     if (!user) return;
     supabase.rpc("ver_mi_perfil").then(({ data }) => {
+      setFoto((data as Perfil | null)?.foto_url ?? null);
       const nombre = (data as Perfil | null)?.nombre ?? user.email ?? "";
       setInicial(nombre.trim().charAt(0).toUpperCase());
     });
@@ -81,16 +81,19 @@ export default function Cabecera() {
                     aria-label="Mi cuenta"
                     aria-expanded={abierto}
                     onClick={() => setAbierto((a) => !a)}
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-bosque font-display text-xl font-bold text-lima"
+                    className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-bosque font-display text-xl font-bold text-lima"
                   >
-                    {inicial || "·"}
+                    {foto ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={foto} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      inicial || "·"
+                    )}
                   </button>
                   {abierto && (
-                    <div className="absolute right-0 top-11 z-10 w-52 overflow-hidden rounded-xl border bg-white py-1.5 shadow-md">
+                    <div className="absolute right-0 top-11 z-10 w-60 overflow-hidden rounded-xl border bg-white py-1.5 shadow-md">
                       <Link href="/perfil" className={opcion}>Mi perfil</Link>
-                      {instalacion && instalacion !== "app" && (
-                        <Link href="/ajustes/instalar" className={opcion}>Instalar la app</Link>
-                      )}
+                      <Link href="/perfil/estadisticas" className={opcion}>Estadísticas</Link>
                       <button type="button" onClick={cerrarSesion} className={`${opcion} w-full border-t text-left text-suave`}>
                         Cerrar sesión
                       </button>

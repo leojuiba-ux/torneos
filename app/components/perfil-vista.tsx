@@ -1,5 +1,6 @@
 import type { Perfil } from "@/lib/perfil";
 import { BotonFavorito } from "./favoritos";
+import Avatar from "./avatar";
 
 const NOMBRES_BLOQUE: Record<string, string> = {
   resumen: "sus números",
@@ -23,7 +24,7 @@ function fechaCorta(iso: string | null) {
 }
 
 // Pinta un perfil (el tuyo o el de otra persona) mostrando solo los bloques que la base de datos ha dejado pasar.
-export default function PerfilVista({ perfil }: { perfil: Perfil }) {
+export default function PerfilVista({ perfil, sinCabecera = false }: { perfil: Perfil; sinCabecera?: boolean }) {
   const desde = perfil.miembro_desde
     ? new Date(perfil.miembro_desde).toLocaleDateString("es-ES", { month: "long", year: "numeric" })
     : "";
@@ -32,13 +33,18 @@ export default function PerfilVista({ perfil }: { perfil: Perfil }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="hero">
-        {perfil.alias && (
-          <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.1em] text-lima">@{perfil.alias}</p>
-        )}
-        <h1 className="titulo-hero">{perfil.nombre}</h1>
-        {perfil.es_yo && desde && <p className="mt-2 text-[13px] text-[#E8EFD8]">Jugando desde {desde}</p>}
-      </div>
+      {!sinCabecera && (
+        <div className="hero flex items-center gap-4">
+          <Avatar url={perfil.foto_url} nombre={perfil.nombre} tam={72} />
+          <div className="min-w-0">
+            {perfil.alias && (
+              <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.1em] text-lima">@{perfil.alias}</p>
+            )}
+            <h1 className="titulo-hero">{perfil.nombre}</h1>
+            {perfil.es_yo && desde && <p className="mt-2 text-[13px] text-[#E8EFD8]">Jugando desde {desde}</p>}
+          </div>
+        </div>
+      )}
 
       {!perfil.es_yo && perfil.id && <BotonFavorito jugadorId={perfil.id} nombre={perfil.nombre ?? "este jugador"} />}
 

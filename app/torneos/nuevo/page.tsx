@@ -25,6 +25,7 @@ export default function NuevoTorneoPage() {
   // null = comprobando; false = sin permiso para crear torneos todavía.
   const [puedeCrear, setPuedeCrear] = useState<boolean | null>(null);
   const [cupo, setCupo] = useState<{ ilimitado: boolean; restantes: number; anual: number; renueva: string | null } | null>(null);
+  const sinCupo = cupo !== null && cupo.restantes <= 0;
   const [logo, setLogo] = useState<{ blob: Blob; ext: string; vista: string } | null>(null);
 
   useEffect(() => {
@@ -83,7 +84,7 @@ export default function NuevoTorneoPage() {
         tipo,
         logo_url: logoUrl,
         modalidad,
-        estado: puedeCrear ? "activo" : "borrador", // quien no es organizador crea un borrador que se paga al final
+        estado: puedeCrear && !sinCupo ? "activo" : "borrador", // quien no es organizador crea un borrador que se paga al final
         eliminatoria_sorteo: tipo !== "liga" ? sorteo : true,
         tercer_puesto: tipo !== "liga" ? tercerPuesto : false,
       })
@@ -121,10 +122,10 @@ export default function NuevoTorneoPage() {
         <p className={`mb-4 text-sm leading-relaxed ${cupo.restantes > 0 ? "tarjeta" : "caja-aviso"}`}>
           {cupo.restantes > 0
             ? `Te quedan ${cupo.restantes} de ${cupo.anual} torneos este año${cupo.renueva ? ` (se renueva el ${new Date(cupo.renueva).toLocaleDateString("es-ES")})` : ""}.`
-            : `Has usado los ${cupo.anual} torneos de tu plan. Escribe a info@gorondia.com para ampliarlo.`}
+            : `Has usado los ${cupo.anual} torneos de tu plan. Puedes seguir creando torneos: este se queda como borrador y lo pagas aparte (10 € hasta 16 jugadores). Para ampliar tu plan escribe a info@gorondia.com.`}
         </p>
       )}
-      {!puedeCrear && (
+      {!puedeCrear && !sinCupo && (
         <p className="tarjeta mb-4 text-sm leading-relaxed">
           Configura el torneo y añade a tus jugadores sin pagar nada. Cuando lo tengas listo, podrás pagarlo para activarlo:
           10 € hasta 16 jugadores, 15 € hasta 26, 20 € hasta 36 y +5 € por cada 10 jugadores más. Si no lo pagas, se queda
@@ -303,8 +304,8 @@ export default function NuevoTorneoPage() {
           />
         </label>
 
-        <button disabled={guardando || (cupo !== null && cupo.restantes <= 0)} className="btn-primario">
-          {guardando ? "Creando…" : puedeCrear ? "Crear torneo" : "Crear borrador"}
+        <button disabled={guardando} className="btn-primario">
+          {guardando ? "Creando…" : puedeCrear && !sinCupo ? "Crear torneo" : "Crear borrador"}
         </button>
         <p className="text-xs text-suave">El tipo no se puede cambiar una vez creado el torneo.</p>
         {error && <p className="text-sm text-arcilla-oscura">{error}</p>}

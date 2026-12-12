@@ -1,30 +1,29 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/use-user";
-import PerfilVista from "@/app/components/perfil-vista";
-import { MisFavoritos } from "@/app/components/favoritos";
 import { RolCuenta } from "@/app/components/rol-cuenta";
-import { VERSION_POLITICA, type Nivel, type Perfil } from "@/lib/perfil";
+import Avatar from "@/app/components/avatar";
+import EditorFoto from "@/app/components/editor-foto";
+import { VERSION_POLITICA, type Perfil } from "@/lib/perfil";
 import Cargando from "@/app/components/cargando";
+
+const botonFoto =
+  "rounded-[10px] border-[1.5px] border-white/70 bg-white/10 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-white/30 active:bg-white/40";
 
 export default function MiPerfilPage() {
   const { user, loading } = useUser();
   const [perfil, setPerfil] = useState<Perfil | null>(null);
-  const [nivelPerfil, setNivelPerfil] = useState<Nivel>("yo");
   const [acepto, setAcepto] = useState(false);
-  const [copiado, setCopiado] = useState(false);
   const [error, setError] = useState("");
+  const [archivo, setArchivo] = useState<File | null>(null);
+  const entrada = useRef<HTMLInputElement>(null);
 
   async function cargar() {
-    const [p, pr] = await Promise.all([
-      supabase.rpc("ver_mi_perfil"),
-      supabase.from("privacidad_jugador").select("perfil").maybeSingle(),
-    ]);
+    const p = await supabase.rpc("ver_mi_perfil");
     setPerfil(p.data as Perfil);
-    setNivelPerfil(((pr.data as { perfil: Nivel } | null)?.perfil ?? "yo") as Nivel);
   }
 
   useEffect(() => {
@@ -38,6 +37,38 @@ export default function MiPerfilPage() {
     else cargar();
   }
 
+  function elegir(f: File | undefined) {
+    setError("");
+    if (!f) return;
+    if (!["image/png", "image/jpeg", "image/webp"].includes(f.type)) return setError("La foto debe ser PNG, JPG o WebP.");
+    if (f.size > 10 * 1024 * 1024) return setError("La imagen pesa demasiado (máximo 10 MB).");
+    setArchivo(f);
+  }
+
+  async function subir(blob: Blob, ext: string) {
+    if (!user) return;
+    const ruta = `${user.id}/${crypto.randomUUID()}.${ext}`;
+    const { error: e1 } = await supabase.storage.from("avatares").upload(ruta, blob, { contentType: blob.type });
+    if (e1) throw new Error("No se ha podido subir la foto: " + e1.message);
+    const url = supabase.storage.from("avatares").getPublicUrl(ruta).data.publicUrl;
+    const { error: e2 } = await supabase.rpc("cambiar_foto", { p_url: url });
+    if (e2) throw new Error(e2.message);
+    // Borra la foto anterior (si era nuestra) para no acumular archivos.
+    const antes = perfil?.foto_url?.split("/avatares/")[1];
+    if (antes) await supabase.storage.from("avatares").remove([antes]);
+    setArchivo(null);
+    cargar();
+  }
+
+  async function quitarFoto() {
+    setError("");
+    const { error } = await supabase.rpc("cambiar_foto", { p_url: null });
+    if (error) return setError(error.message);
+    const antes = perfil?.foto_url?.split("/avatares/")[1];
+    if (antes) await supabase.storage.from("avatares").remove([antes]);
+    cargar();
+  }
+
   if (loading) return <Cargando />;
   if (!user)
     return (
@@ -48,19 +79,13 @@ export default function MiPerfilPage() {
     );
   if (!perfil) return <Cargando />;
 
-  const enlace = perfil.alias ? `${window.location.origin}/u/${perfil.alias}` : "";
-  const puedeCompartir = !!perfil.alias && nivelPerfil === "publico";
-
-  async function copiar() {
-    await navigator.clipboard.writeText(enlace);
-    setCopiado(true);
-    setTimeout(() => setCopiado(false), 2000);
-  }
+  const desde = perfil.miembro_desde
+    ? new Date(perfil.miembro_desde).toLocaleDateString("es-ES", { month: "long", year: "numeric" })
+    : "";
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
       <Link href="/" className="enlace-volver">Mis torneos</Link>
-      <RolCuenta />
 
       {perfil.politica_aceptada === false && (
         <div className="tarjeta flex flex-col gap-2.5 bg-[#FBF1E3]">
@@ -72,45 +97,35 @@ export default function MiPerfilPage() {
               <Link href="/politica" className="font-semibold text-bosque underline">política de privacidad</Link>.
             </span>
           </label>
-          <button type="button" disabled={!acepto} onClick={aceptarPolitica} className="btn-verde self-start">
-            Aceptar
-          </button>
-          {error && <p className="caja-aviso text-sm">{error}</p>}
+          <button type="button" disabled={!acepto} onClick={aceptarPolitica} className="btn-verde self-start">Aceptar</button>
         </div>
       )}
 
-      <PerfilVista perfil={perfil} />
+      <section className="hero flex flex-col items-center gap-3 text-center">
+        <Avatar url={perfil.foto_url} nombre={perfil.nombre} tam={112} />
+        <div className="flex flex-wrap justify-center gap-2">
+          <button type="button" onClick={() => entrada.current?.click()} className={botonFoto}>
+            {perfil.foto_url ? "Cambiar foto" : "Añadir foto"}
+          </button>
+          {perfil.foto_url && (
+            <button type="button" onClick={quitarFoto} className={botonFoto}>Quitar</button>
+          )}
+          <input ref={entrada} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { elegir(e.target.files?.[0]); e.target.value = ""; }} />
+        </div>
+        <div>
+          <h1 className="titulo-hero">{perfil.nombre}</h1>
+          {perfil.alias && <p className="mt-1 text-sm font-semibold text-lima">@{perfil.alias}</p>}
+          <p className="mt-1 break-all text-sm text-[#E8EFD8]">{user.email}</p>
+          {desde && <p className="mt-1 text-[13px] text-[#E8EFD8]">Jugando desde {desde}</p>}
+        </div>
+        {error && <p className="caja-aviso text-sm text-tinta">{error}</p>}
+      </section>
 
-      <MisFavoritos />
+      <RolCuenta />
 
-      <div className="tarjeta flex flex-col gap-2.5">
-        <h2 className="titulo-3">Compartir mi perfil</h2>
-        {puedeCompartir ? (
-          <>
-            <div className="rounded-[10px] border border-campo bg-arena p-3 text-[15px] font-semibold text-bosque">
-              {enlace.replace(/^https?:\/\//, "")}
-            </div>
-            <button type="button" onClick={copiar} className="btn-secundario self-start">
-              {copiado ? "Copiado ✓" : "Copiar enlace"}
-            </button>
-            <p className="text-[13px] leading-relaxed text-suave">
-              Cualquiera con este enlace verá lo que hayas puesto en «Cualquiera» en Privacidad.
-            </p>
-          </>
-        ) : (
-          <>
-            <p className="text-[13px] leading-relaxed text-suave">
-              Pon tu perfil en público y elige un alias para poder compartirlo.
-            </p>
-            <Link href="/perfil/privacidad" className="btn-secundario self-start">Ir a Privacidad</Link>
-          </>
-        )}
-      </div>
+      <Link href="/perfil/estadisticas" className="btn-primario text-center">Estadísticas</Link>
 
-      <Link href="/perfil/privacidad" className="btn-verde">Privacidad</Link>
-      <Link href="/perfil/avisos" className="btn-verde">Avisos y notificaciones</Link>
-      <Link href="/perfil/cuenta" className="btn-verde">Mi cuenta</Link>
-      <p className="text-xs text-suave">Solo tú ves esta pantalla completa. Tu correo no aparece en ningún sitio.</p>
+      {archivo && <EditorFoto archivo={archivo} alCancelar={() => setArchivo(null)} alGuardar={subir} />}
     </main>
   );
 }

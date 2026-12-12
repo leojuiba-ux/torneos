@@ -36,6 +36,7 @@ export type Perfil = {
   id?: string;
   nombre?: string;
   alias?: string | null;
+  foto_url?: string | null;
   miembro_desde?: string;
   politica_aceptada?: boolean;
   resumen?: Resumen;
