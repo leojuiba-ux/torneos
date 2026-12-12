@@ -9,6 +9,7 @@ const TRAZOS: Record<string, React.ReactNode> = {
   copa: <path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8" />,
   club: <path d="M3 21V9l9-6 9 6v12M9 21v-6h6v6" />,
   x: <path d="M6 6l12 12M18 6L6 18" />,
+  pregunta: <path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z" />,
   candado: <path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3" />,
   persona: <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" />,
   movil: <path d="M8 2h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2" />,

@@ -11,7 +11,7 @@ export default function TerminosPage() {
   return (
     <PaginaLegal titulo="Términos y condiciones" aviso={`Última actualización: ${ACTUALIZADO}.`}>
       <Seccion titulo="1. Qué es Rondia">
-        <p>Rondia es un servicio gratuito para organizar ligas y torneos amateur. Al crear una cuenta o usar la web aceptas estos términos. Si no estás de acuerdo, no uses el servicio.</p>
+        <p>Rondia es un servicio para organizar ligas y torneos amateur. Jugar en los torneos a los que te invitan es gratis; crear un torneo propio tiene un precio (ver el apartado «Precios, pago y reembolsos»). Al crear una cuenta o usar la web aceptas estos términos. Si no estás de acuerdo, no uses el servicio.</p>
       </Seccion>
 
       <Seccion titulo="2. Tu cuenta">
@@ -21,11 +21,17 @@ export default function TerminosPage() {
 
       <Seccion titulo="3. Organizadores y jugadores">
         <p>Quien crea un torneo es su organizador: decide quién participa, genera el calendario y puede corregir resultados, cancelar o borrar el torneo. Los jugadores apuntan los resultados de sus partidos.</p>
-        <p>Rondia es solo una herramienta: no organiza los torneos, no arbitra los partidos ni gestiona pagos, premios o inscripciones. Cualquier acuerdo entre organizadores y jugadores es ajeno a Rondia.</p>
+        <p>Rondia es solo una herramienta: no organiza los torneos, no arbitra los partidos ni gestiona premios ni cuotas de inscripción entre organizadores y jugadores. Cualquier acuerdo entre organizadores y jugadores es ajeno a Rondia.</p>
         <p>Si un organizador añade a alguien como jugador, Rondia le envía un correo de invitación. El organizador debe tener permiso de esa persona para usar su correo.</p>
       </Seccion>
 
-      <Seccion titulo="4. Uso aceptable">
+      <Seccion titulo="4. Precios, pago y reembolsos">
+        <p>Crear un torneo se paga una sola vez, según el número de jugadores (la tabla de precios está en Ajustes → «Torneos y precios»). El precio final se muestra antes de pagar. Los organizadores con un plan personalizado acuerdan sus condiciones directamente con nosotros.</p>
+        <p>El pago se hace con tarjeta a través de Stripe, que es quien procesa los datos de pago: Rondia no ve ni guarda el número de tu tarjeta. El torneo se activa cuando Stripe confirma el pago. Puedes ampliar el número de jugadores pagando la diferencia.</p>
+        <p>Si pagas y todavía no has generado el calendario ni el cuadro del torneo, puedes pedirnos el reembolso completo escribiendo a info@gorondia.com en los 14 días siguientes al pago. Una vez generado el calendario o el cuadro, el servicio ya se ha prestado y no hay reembolso, salvo que haya un error nuestro o un cobro duplicado, que devolvemos siempre. Estas condiciones no limitan los derechos que la ley reconoce a los consumidores.</p>
+      </Seccion>
+
+      <Seccion titulo="5. Uso aceptable">
         <ul className="list-disc pl-5">
           <li>No introducir datos falsos, ofensivos o que vulneren derechos de terceros.</li>
           <li>No suplantar a otras personas ni usar correos que no sean tuyos o que no tengas permiso para usar.</li>
@@ -35,20 +41,20 @@ export default function TerminosPage() {
         <p>Podemos suspender o eliminar cuentas y torneos que incumplan estas normas.</p>
       </Seccion>
 
-      <Seccion titulo="5. Contenido y datos">
+      <Seccion titulo="6. Contenido y datos">
         <p>Los resultados, nombres y demás datos que introduces son tuyos y tú respondes de ellos. Nos autorizas a mostrarlos a los participantes del torneo y según la privacidad que elijas en tu perfil. Tu perfil es privado por defecto.</p>
         <p>Cómo tratamos tus datos personales está en la <a href="/politica" className="font-semibold text-bosque underline">política de privacidad</a>.</p>
       </Seccion>
 
-      <Seccion titulo="6. Disponibilidad y cambios">
+      <Seccion titulo="7. Disponibilidad y cambios">
         <p>Hacemos lo posible para que el servicio funcione siempre, pero se ofrece «tal cual» y puede haber interrupciones, errores o cambios. Podemos modificar, limitar o retirar funciones. Si cambian estos términos de forma importante, te lo avisaremos en la web.</p>
       </Seccion>
 
-      <Seccion titulo="7. Responsabilidad">
+      <Seccion titulo="8. Responsabilidad">
         <p>En la medida que permita la ley, Rondia no responde de los daños derivados del uso del servicio, de errores en los datos introducidos por los usuarios, de disputas entre participantes ni de la pérdida de datos. Nada de esto limita los derechos que la ley reconoce a los consumidores.</p>
       </Seccion>
 
-      <Seccion titulo="8. Ley aplicable">
+      <Seccion titulo="9. Ley aplicable">
         <p>Estos términos se rigen por la legislación española. Más datos del titular en el <a href="/aviso-legal" className="font-semibold text-bosque underline">aviso legal</a>.</p>
       </Seccion>
     </PaginaLegal>

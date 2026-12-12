@@ -108,6 +108,37 @@ export function Planes() {
   );
 }
 
+const PREGUNTAS: [string, string][] = [
+  ["¿Tienen que pagar los jugadores?", "No. Los jugadores usan Rondia gratis. Solo paga quien crea el torneo (o su club con un plan personalizado)."],
+  ["¿Mis jugadores necesitan cuenta?", "Entran con su correo y un código, sin contraseña. Si no pones su correo al añadirlos, no reciben nada y tú apuntas sus resultados."],
+  ["¿Puedo añadir jugadores después de pagar?", "Sí, hasta el límite de jugadores que pagaste y mientras no generes el calendario. Puedes ampliar el límite pagando la diferencia."],
+  ["¿Qué pasa si un jugador no juega su partido?", "El organizador puede apuntar o corregir cualquier resultado del torneo."],
+  ["¿Cómo se forman los grupos y los emparejamientos?", "Con el sorteo equilibrado, Rondia reparte a los jugadores usando un nivel interno que nadie ve, para que los grupos y cruces salgan parejos."],
+  ["¿Cuánto cuesta crear un torneo?", "Depende de los jugadores: desde 10 €. Mira la tabla en «Torneos y precios»."],
+  ["Soy un club o planeo organizar muchos torneos", "Hay un plan personalizado para clubes y organizadores frecuentes. Escríbenos a info@gorondia.com."],
+  ["¿Cómo pido un reembolso o ayuda?", "Escríbenos a info@gorondia.com. Los reembolsos se explican en «Cancelar un torneo»."],
+];
+
+export function Ayuda() {
+  return (
+    <>
+      <Titulo>Preguntas frecuentes</Titulo>
+      <div className="flex flex-col gap-2.5">
+        {PREGUNTAS.map(([q, r]) => (
+          <details key={q} className="tarjeta group">
+            <summary className="cursor-pointer list-none font-semibold text-bosque">{q}</summary>
+            <p className={`${parrafo} mt-2 text-suave`}>{r}</p>
+          </details>
+        ))}
+      </div>
+      <p className={parrafo}>
+        ¿No encuentras tu duda? Escríbenos a{" "}
+        <a href="mailto:info@gorondia.com" className="font-semibold text-bosque underline">info@gorondia.com</a>.
+      </p>
+    </>
+  );
+}
+
 export function Cancelaciones() {
   return (
     <>
@@ -120,6 +151,10 @@ export function Cancelaciones() {
         <li className={parrafo}>Cancelar congela el torneo: se conservan jugadores, partidos y resultados, pero no se pueden apuntar más resultados.</li>
         <li className={parrafo}>Puedes reactivarlo después sin código.</li>
         <li className={parrafo}>Los torneos pagados no se pueden borrar, solo cancelar. Un borrador sin pagar sí se puede descartar.</li>
+        <li className={parrafo}>
+          Reembolso: si todavía no has generado el calendario o el cuadro, te devolvemos el pago completo si lo pides en los 14 días
+          siguientes. Un cobro duplicado o un error nuestro se devuelve siempre.
+        </li>
       </ul>
       <p className={`${parrafo} text-suave`}>
         Si crees que ha habido un error con un pago, escríbenos a{" "}

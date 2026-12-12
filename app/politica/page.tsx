@@ -60,7 +60,7 @@ export default function PoliticaPage() {
 
       <h2 className={h}>Dónde se guardan</h2>
       <p className={p}>
-        Los datos se almacenan en servidores de Supabase (Unión Europea) y los correos se envían a través de Resend.
+        Los datos se almacenan en servidores de Supabase (Unión Europea) los correos se envían a través de Resend y los pagos los procesa Stripe (nosotros no vemos ni guardamos los datos de tu tarjeta).
         La web se aloja en Vercel.
       </p>
     </main>

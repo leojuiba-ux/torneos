@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Cancelaciones, ComoFunciona, Cuenta, Instalar, Planes, Privacidad, Torneos } from "../contenido";
+import { Ayuda, Cancelaciones, ComoFunciona, Cuenta, Instalar, Planes, Privacidad, Torneos } from "../contenido";
 import { TEMAS } from "../temas";
 
 const VISTAS = {
@@ -7,6 +7,7 @@ const VISTAS = {
   torneos: Torneos,
   planes: Planes,
   cancelaciones: Cancelaciones,
+  ayuda: Ayuda,
   privacidad: Privacidad,
   cuenta: Cuenta,
   instalar: Instalar,

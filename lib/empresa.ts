@@ -14,4 +14,4 @@ export const EMPRESA: {
   web: "gorondia.com",
 };
 
-export const ACTUALIZADO = "4 de diciembre de 2026";
+export const ACTUALIZADO = "12 de diciembre de 2026";
