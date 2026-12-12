@@ -23,7 +23,7 @@ export default function PoliticaPage() {
       <p className={p}>
         Tu correo electrónico (para entrar con código, sin contraseña), tu nombre, un alias opcional, los torneos en los
         que participas, los resultados de tus partidos y, si la usas, tu lista de jugadores favoritos (solo la ves tú).
-        De ellos calculamos tus estadísticas y, si no los desactivas, te enviamos avisos por correo (recordatorios de plazo, resultados de tus partidos y un resumen semanal si organizas). Cada correo lleva un enlace para darte de baja de los avisos. Si activas las notificaciones en tu móvil, guardamos la dirección técnica que tu navegador nos da para enviarlas; la borramos al apagarlas o si deja de funcionar.
+        De ellos calculamos tus estadísticas y, si no los desactivas, te enviamos avisos por correo (recordatorios de plazo, resultados de tus partidos y un resumen semanal si organizas). Con los resultados de tus partidos individuales calculamos además un nivel interno, que no se muestra a nadie y que usamos solo para formar parejas y cuadros más equilibrados. Cada correo lleva un enlace para darte de baja de los avisos. Si activas las notificaciones en tu móvil, guardamos la dirección técnica que tu navegador nos da para enviarlas; la borramos al apagarlas o si deja de funcionar.
       </p>
 
       <h2 className={h}>Quién ve qué</h2>

@@ -17,6 +17,10 @@ export default function GenerarCalendario({
 }) {
   const torneoId = torneo.id;
   const eliminatoria = torneo.tipo === "eliminatoria";
+  const grupos = torneo.tipo === "grupos";
+  const defG = Math.max(2, Math.ceil(numJugadores / 4));
+  const [numGrupos, setNumGrupos] = useState("");
+  const [clasifican, setClasifican] = useState("2");
   const [primerPlazo, setPrimerPlazo] = useState("");
   const [dias, setDias] = useState("7");
   const [error, setError] = useState("");
@@ -26,8 +30,10 @@ export default function GenerarCalendario({
   async function generar(e: React.FormEvent) {
     e.preventDefault();
     const si = await confirmar({
-      titulo: eliminatoria ? "¿Generar el cuadro?" : "¿Generar el calendario?",
-      texto: eliminatoria
+      titulo: grupos ? "¿Generar los grupos?" : eliminatoria ? "¿Generar el cuadro?" : "¿Generar el calendario?",
+      texto: grupos
+        ? "Se repartirán los jugadores en grupos equilibrados. Después ya no podrás añadir más jugadores."
+        : eliminatoria
         ? "Después ya no podrás añadir más jugadores ni cambiar los emparejamientos."
         : "Después ya no podrás añadir más jugadores.",
       aceptar: "Generar",
@@ -39,6 +45,7 @@ export default function GenerarCalendario({
       p_torneo: torneoId,
       p_primer_plazo: primerPlazo || null,
       p_dias_por_ronda: Number(dias),
+      ...(grupos ? { p_grupos: Number(numGrupos || defG), p_clasifican: Number(clasifican) } : {}),
     });
     setGenerando(false);
     if (error) {
@@ -50,7 +57,23 @@ export default function GenerarCalendario({
 
   return (
     <form onSubmit={generar} className="tarjeta flex flex-col gap-3">
-      <h3 className="titulo-3">{eliminatoria ? "Generar cuadro" : "Generar calendario"}</h3>
+      <h3 className="titulo-3">{grupos ? "Generar grupos" : eliminatoria ? "Generar cuadro" : "Generar calendario"}</h3>
+      {grupos && (
+        <>
+          <p className="text-sm leading-relaxed text-suave">
+            Los jugadores se reparten en grupos equilibrados (sin mostrar ningún nivel) y todos juegan contra todos dentro de su
+            grupo. Después, los mejores de cada grupo pasan a la eliminatoria. Mínimo 3 jugadores por grupo.
+          </p>
+          <label className="etiqueta">
+            Número de grupos
+            <input type="number" min={2} max={16} value={numGrupos} placeholder={String(defG)} onChange={(e) => setNumGrupos(e.target.value)} className="campo" />
+          </label>
+          <label className="etiqueta">
+            Clasifican por grupo
+            <input type="number" min={1} max={4} required value={clasifican} onChange={(e) => setClasifican(e.target.value)} className="campo" />
+          </label>
+        </>
+      )}
       {eliminatoria && (
         <p className="text-sm leading-relaxed text-suave">
           {torneo.eliminatoria_sorteo
@@ -94,7 +117,7 @@ export default function GenerarCalendario({
         disabled={generando || (torneo.modalidad === "dobles" && (numJugadores < 4 || numJugadores % 2 === 1))}
         className="btn-verde"
       >
-        {generando ? "Generando…" : eliminatoria ? "Generar cuadro" : "Generar partidos"}
+        {generando ? "Generando…" : grupos ? "Generar grupos" : eliminatoria ? "Generar cuadro" : "Generar partidos"}
       </button>
       {error && <p className="text-sm text-arcilla-oscura">{error}</p>}
     </form>

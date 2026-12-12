@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "Rondia",
     short_name: "Rondia",
-    description: "Organiza tus ligas y torneos amateur",
+    description: "Round It · Organiza tus ligas y torneos amateur",
     lang: "es",
     dir: "ltr",
     start_url: "/",

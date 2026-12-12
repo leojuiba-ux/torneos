@@ -13,7 +13,10 @@ export type Torneo = {
   pagado_en: string | null;
   max_jugadores: number | null;
   organizacion: string | null;
-  tipo: "liga" | "eliminatoria";
+  tipo: "liga" | "eliminatoria" | "grupos";
+  logo_url: string | null;
+  num_grupos: number | null;
+  clasifican_por_grupo: number | null;
   modalidad: "individual" | "dobles";
   eliminatoria_sorteo: boolean;
   tercer_puesto: boolean;
@@ -41,6 +44,7 @@ export type Partido = {
   ronda: number | null;
   posicion: number | null;
   es_tercer_puesto: boolean;
+  grupo: number | null;
   sets_partido: SetPartido[];
 };
 export type FilaClasificacion = {

@@ -17,6 +17,8 @@ export async function enviarInvitacionesTorneo(torneoId: string, sitio: string) 
 
   const clave = process.env.RESEND_API_KEY;
   if (!clave) return { enviados: 0, fallidos: filas.length };
+  // Los jugadores sin correo (marcados con @rondia.invalid) no reciben nada.
+  filas.splice(0, filas.length, ...filas.filter((j) => !j.correo.endsWith("@rondia.invalid")));
   let enviados = 0;
   let fallidos = 0;
   for (const j of filas) {

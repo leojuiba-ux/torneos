@@ -11,6 +11,7 @@ function Landing() {
   return (
     <main className="mx-auto max-w-2xl p-6">
       <div className="hero mb-6 flex flex-col gap-3 p-6">
+        <p className="text-xs font-semibold uppercase tracking-widest text-lima">Round It</p>
         <h1 className="titulo-hero">Tu liga, sin perseguir a nadie</h1>
         <p className="text-base leading-relaxed">
           Calendario, resultados y clasificación en un solo sitio. Se acabaron los mensajes de WhatsApp.
