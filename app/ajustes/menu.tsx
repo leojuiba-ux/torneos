@@ -21,9 +21,13 @@ export default function MenuAjustes({ children }: { children: React.ReactNode })
               key={t.slug}
               href={`/ajustes/${t.slug}`}
               aria-current={actual === t.slug ? "page" : undefined}
-              className={`rounded-[10px] px-3 py-2.5 text-[15px] font-semibold ${
-                actual === t.slug ? "bg-bosque text-white sm:bg-bosque" : "text-bosque hover:bg-white"
-              } ${esIndice ? "border bg-white sm:border-0" : ""}`}
+              className={`rounded-[10px] px-3 py-2.5 text-[15px] font-semibold active:bg-bosque active:text-white ${
+                actual === t.slug
+                  ? esIndice
+                    ? "text-bosque hover:bg-white sm:bg-bosque sm:text-white sm:hover:bg-bosque"
+                    : "bg-bosque text-white"
+                  : "text-bosque hover:bg-white"
+              }`}
             >
               {t.titulo}
             </Link>

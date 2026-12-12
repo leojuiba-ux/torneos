@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/use-user";
 import type { Perfil } from "@/lib/perfil";
-import { useInstalacion } from "@/lib/instalar";
 
 export default function Cabecera() {
   const { user, loading } = useUser();
@@ -15,7 +14,6 @@ export default function Cabecera() {
   const [foto, setFoto] = useState<string | null>(null);
   const [abierto, setAbierto] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
-  const instalacion = useInstalacion();
 
   // La inicial sale del nombre de la ficha de jugador (se vuelve a pedir al cambiar de pantalla, por si lo has editado).
   useEffect(() => {
@@ -96,12 +94,6 @@ export default function Cabecera() {
                     <div className="absolute right-0 top-11 z-10 w-60 overflow-hidden rounded-xl border bg-white py-1.5 shadow-md">
                       <Link href="/perfil" className={opcion}>Mi perfil</Link>
                       <Link href="/perfil/estadisticas" className={opcion}>Estadísticas</Link>
-                      <Link href="/perfil/privacidad" className={opcion}>Privacidad</Link>
-                      <Link href="/perfil/avisos" className={opcion}>Avisos y notificaciones</Link>
-                      <Link href="/perfil/cuenta" className={opcion}>Mi cuenta</Link>
-                      {instalacion && instalacion !== "app" && (
-                        <Link href="/ajustes/instalar" className={opcion}>Instalar la app</Link>
-                      )}
                       <button type="button" onClick={cerrarSesion} className={`${opcion} w-full border-t text-left text-suave`}>
                         Cerrar sesión
                       </button>

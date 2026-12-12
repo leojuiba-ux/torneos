@@ -10,6 +10,9 @@ import EditorFoto from "@/app/components/editor-foto";
 import { VERSION_POLITICA, type Perfil } from "@/lib/perfil";
 import Cargando from "@/app/components/cargando";
 
+const botonFoto =
+  "rounded-[10px] border-[1.5px] border-white/70 bg-white/10 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-white/30 active:bg-white/40";
+
 export default function MiPerfilPage() {
   const { user, loading } = useUser();
   const [perfil, setPerfil] = useState<Perfil | null>(null);
@@ -101,11 +104,11 @@ export default function MiPerfilPage() {
       <section className="hero flex flex-col items-center gap-3 text-center">
         <Avatar url={perfil.foto_url} nombre={perfil.nombre} tam={112} />
         <div className="flex flex-wrap justify-center gap-2">
-          <button type="button" onClick={() => entrada.current?.click()} className="btn-nav">
+          <button type="button" onClick={() => entrada.current?.click()} className={botonFoto}>
             {perfil.foto_url ? "Cambiar foto" : "Añadir foto"}
           </button>
           {perfil.foto_url && (
-            <button type="button" onClick={quitarFoto} className="btn-nav">Quitar</button>
+            <button type="button" onClick={quitarFoto} className={botonFoto}>Quitar</button>
           )}
           <input ref={entrada} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { elegir(e.target.files?.[0]); e.target.value = ""; }} />
         </div>
