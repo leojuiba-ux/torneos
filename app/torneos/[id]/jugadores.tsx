@@ -93,7 +93,7 @@ export default function Jugadores({
       {editable && (
         <div className="flex flex-col gap-4">
           <InvitarForm torneoId={torneo.id} yaDentro={new Set(participantes.map((p) => p.jugador_id))} alTerminar={alCambiar} />
-          {participantes.length >= 2 && torneo.estado !== "borrador" && (
+          {participantes.length >= 2 && torneo.estado !== "borrador" && !(torneo.publico && !torneo.inscripciones_cerradas_en) && (
             <GenerarCalendario torneo={torneo} numJugadores={participantes.length} alTerminar={alCambiar} />
           )}
         </div>

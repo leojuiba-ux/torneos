@@ -8,7 +8,7 @@ import Cargando from "@/app/components/cargando";
 
 type Torneo = {
   id: string; nombre: string; creado_por: string; cancelado_en: string | null; estado: "borrador" | "activo"; borrador_expira: string | null;
-  organizacion: string | null; tipo: "liga" | "eliminatoria" | "grupos"; logo_url: string | null;
+  organizacion: string | null; tipo: "liga" | "eliminatoria" | "grupos"; logo_url: string | null; publico?: boolean;
 };
 type Partido = {
   id: string; torneo_id: string; jugador_a_id: string | null; jugador_b_id: string | null;
@@ -48,6 +48,13 @@ export default function MisTorneos({ userId }: { userId: string }) {
   const [verCancelados, setVerCancelados] = useState(false);
   const [permisos, setPermisos] = useState<{ administrador: boolean; puede_crear: boolean } | null>(null);
   const [error, setError] = useState("");
+  const [pendientesDe, setPendientesDe] = useState<Map<string, number>>(new Map());
+
+  useEffect(() => {
+    supabase.rpc("solicitudes_pendientes").then(({ data }) =>
+      setPendientesDe(new Map(((data ?? []) as { torneo_id: string; n: number }[]).map((s) => [s.torneo_id, s.n])))
+    );
+  }, []);
 
   useEffect(() => {
     supabase.rpc("mis_permisos").then(({ data }) => setPermisos((data ?? null) as { administrador: boolean; puede_crear: boolean } | null));
@@ -56,7 +63,7 @@ export default function MisTorneos({ userId }: { userId: string }) {
   useEffect(() => {
     // Gracias a las reglas de seguridad, solo llegan los torneos que organizas o en los que juegas.
     Promise.all([
-      supabase.from("torneos").select("id, nombre, creado_por, cancelado_en, estado, borrador_expira, organizacion, tipo, logo_url").order("creado_en", { ascending: false }),
+      supabase.from("torneos").select("*").order("creado_en", { ascending: false }),
       supabase.from("participantes").select("torneo_id, jugador_id, jugadores(nombre)"),
       supabase.from("partidos").select("id, torneo_id, jugador_a_id, jugador_b_id, estado, fecha_limite, ronda, es_tercer_puesto"),
       supabase.from("clasificacion").select("torneo_id, jugador_id, posicion"),
@@ -83,7 +90,8 @@ export default function MisTorneos({ userId }: { userId: string }) {
 
   const { torneos: todos, participantes, partidos, filas, yo, miembros } = datos;
   // Los borradores (torneos sin pagar) no se mezclan con los demás: van en su bloque, al final.
-  const torneos = todos.filter((t) => t.estado !== "borrador");
+  // Excepción: un torneo público de otra persona en el que ya te han aceptado se ve aunque aún no esté pagado.
+  const torneos = todos.filter((t) => t.estado !== "borrador" || (t.publico && t.creado_por !== userId));
   const borradores = todos.filter((t) => t.estado === "borrador" && t.creado_por === userId);
   const hoy = new Date().toISOString().slice(0, 10);
   const nombres = new Map(participantes.map((p) => [p.jugador_id, p.jugadores?.nombre ?? "—"]));
@@ -175,6 +183,12 @@ export default function MisTorneos({ userId }: { userId: string }) {
           )}
         </span>
 
+        {pendientesDe.get(t.id) && (
+          <span className="self-start rounded-full bg-arcilla px-2.5 py-1 text-xs font-semibold text-white">
+            {pendientesDe.get(t.id)} {pendientesDe.get(t.id) === 1 ? "solicitud nueva" : "solicitudes nuevas"}
+          </span>
+        )}
+
         {!t.cancelado_en && (
           <>
             {enPreparacion && (
@@ -227,7 +241,9 @@ export default function MisTorneos({ userId }: { userId: string }) {
             <Link key={t.id} href={`/torneos/${t.id}`} className="flex flex-col gap-1 rounded-[14px] border border-dashed border-campo bg-white p-4 hover:bg-white/60">
               <span className="flex items-start justify-between gap-2.5">
                 <span className="text-[17px] font-semibold">{t.nombre}</span>
-                <span className={`${chip} whitespace-nowrap bg-aviso text-arcilla-oscura`}>Sin pagar</span>
+                <span className={`${chip} whitespace-nowrap bg-aviso text-arcilla-oscura`}>
+                  {pendientesDe.get(t.id) ? `${pendientesDe.get(t.id)} solicitudes` : t.publico ? "Público · sin pagar" : "Sin pagar"}
+                </span>
               </span>
               <span className="text-[13px] text-suave">
                 {n} {n === 1 ? "jugador apuntado" : "jugadores apuntados"}

@@ -10,7 +10,7 @@ export default function PoliticaPage() {
     <main className="mx-auto flex max-w-2xl flex-col gap-3 p-6">
       <Link href="/" className="enlace-volver">Rondia</Link>
       <h1 className="titulo-1">Política de privacidad</h1>
-      <p className="text-xs text-suave">Versión 2026-11.</p>
+      <p className="text-xs text-suave">Versión 2026-12.</p>
 
       <h2 className={h}>Quién trata tus datos</h2>
       <p className={p}>
@@ -24,6 +24,18 @@ export default function PoliticaPage() {
         Tu correo electrónico (para entrar con código, sin contraseña), tu nombre, un alias opcional, los torneos en los
         que participas, los resultados de tus partidos y, si la usas, tu lista de jugadores favoritos (solo la ves tú).
         De ellos calculamos tus estadísticas y, si no los desactivas, te enviamos avisos por correo (recordatorios de plazo, resultados de tus partidos y un resumen semanal si organizas). Con los resultados de tus partidos individuales calculamos además un nivel interno, que no se muestra a nadie y que usamos solo para formar parejas y cuadros más equilibrados. Cada correo lleva un enlace para darte de baja de los avisos. Si activas las notificaciones en tu móvil, guardamos la dirección técnica que tu navegador nos da para enviarlas; la borramos al apagarlas o si deja de funcionar.
+      </p>
+
+      <p className={p}>
+        Si quieres, tu provincia y municipio (nunca tu dirección ni tu GPS), para enseñarte torneos públicos cercanos. Puedes
+        cambiarlos o quitarlos en Ajustes → Ubicación.
+      </p>
+
+      <h2 className={h}>Torneos públicos</h2>
+      <p className={p}>
+        Un torneo público (nombre, lugar, nombre del organizador y número de inscritos) lo ve cualquier persona con cuenta. Si
+        pides unirte, su organizador ve tu nombre, foto, alias, provincia y municipio y cuántos partidos has jugado y ganado;
+        nunca tu correo.
       </p>
 
       <h2 className={h}>Quién ve qué</h2>

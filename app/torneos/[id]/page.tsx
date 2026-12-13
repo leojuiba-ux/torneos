@@ -17,6 +17,7 @@ import { Cuadro, Posiciones, type PartidoEl } from "./eliminatoria";
 import Clasificacion from "./clasificacion";
 import PartidoCard from "./partido-card";
 import PartidosEliminatoria from "./partidos-eliminatoria";
+import Inscripciones from "./inscripciones";
 import Jugadores from "./jugadores";
 import { AmpliarTorneo, PagarTorneo } from "./pagos";
 import FaseGrupos from "./fase-grupos";
@@ -234,6 +235,9 @@ function TorneoContenido() {
 
       {torneo.estado === "borrador" && esOrganizador && (
         <PagarTorneo torneo={torneo} numJugadores={participantes.length} esperandoPago={esperandoPago} />
+      )}
+      {torneo.publico && esOrganizador && !calendarioGenerado && !torneo.cancelado_en && (
+        <Inscripciones torneo={torneo} numJugadores={participantes.length} alCambiar={cargar} />
       )}
       {torneo.estado === "borrador" && !esOrganizador && (
         <p className="mb-6 caja-aviso text-sm">Este torneo todavía no está activo: el organizador aún no lo ha pagado.</p>

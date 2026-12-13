@@ -1,3 +1,4 @@
+import FormularioUbicacion, { VentajasUbicacion } from "@/app/components/formulario-ubicacion";
 import Link from "next/link";
 import { RolCuenta } from "@/app/components/rol-cuenta";
 import InstalarApp from "@/app/components/instalar-app";
@@ -162,6 +163,21 @@ export function Cancelaciones() {
       <p className={`${parrafo} text-suave`}>
         Si crees que ha habido un error con un pago, escríbenos a{" "}
         <a href="mailto:info@gorondia.com" className="font-semibold text-bosque underline">info@gorondia.com</a>.
+      </p>
+    </>
+  );
+}
+
+export function Ubicacion() {
+  return (
+    <>
+      <Titulo>Ubicación</Titulo>
+      <p className={parrafo}>Qué ganas al ponerla:</p>
+      <div className="tarjeta"><VentajasUbicacion /></div>
+      <FormularioUbicacion />
+      <p className={`${parrafo} text-suave`}>
+        Para dejar de usarla, elige «Elige tu provincia» y guarda. Si quieres que se vea en tu perfil, actívalo en{" "}
+        <Link href="/perfil/privacidad" className="font-semibold text-bosque underline">Privacidad</Link>.
       </p>
     </>
   );

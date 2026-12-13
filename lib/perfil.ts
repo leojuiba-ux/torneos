@@ -46,7 +46,7 @@ export type Perfil = {
   bloques_ocultos?: string[];
 };
 
-export const VERSION_POLITICA = "2026-11";
+export const VERSION_POLITICA = "2026-12";
 
 export type Nivel = "yo" | "companeros" | "publico";
 export const NIVELES: { valor: Nivel; texto: string }[] = [
@@ -60,4 +60,5 @@ export type Privacidad = {
   torneos: Nivel;
   historial: Nivel;
   cara_a_cara: Nivel;
+  ubicacion: Nivel;
 };

@@ -1,3 +1,7 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 import type { Perfil } from "@/lib/perfil";
 import { BotonFavorito } from "./favoritos";
 import Avatar from "./avatar";
@@ -16,6 +20,15 @@ function Cifra({ valor, texto }: { valor: string | number; texto: string }) {
       <div className="text-xs text-suave">{texto}</div>
     </div>
   );
+}
+
+// La base de datos solo la devuelve si la privacidad de esa persona lo permite.
+function Ubicacion({ jugadorId }: { jugadorId: string }) {
+  const [texto, setTexto] = useState<string | null>(null);
+  useEffect(() => {
+    supabase.rpc("ubicacion_visible", { p_jugador: jugadorId }).then(({ data }) => setTexto((data as string | null) ?? null));
+  }, [jugadorId]);
+  return texto ? <p className="tarjeta text-sm"><span className="text-suave">Juega en</span> <strong>{texto}</strong></p> : null;
 }
 
 function fechaCorta(iso: string | null) {
@@ -45,6 +58,8 @@ export default function PerfilVista({ perfil, sinCabecera = false }: { perfil: P
           </div>
         </div>
       )}
+
+      {perfil.id && <Ubicacion jugadorId={perfil.id} />}
 
       {!perfil.es_yo && perfil.id && <BotonFavorito jugadorId={perfil.id} nombre={perfil.nombre ?? "este jugador"} />}
 

@@ -77,6 +77,9 @@ export function PagarTorneo({ torneo, numJugadores, esperandoPago }: { torneo: T
   const [descartando, setDescartando] = useState(false);
   const confirmar = useConfirmar();
 
+  // En un torneo público se paga cuando ya se han cerrado las inscripciones.
+  const sinCerrar = torneo.publico && !torneo.inscripciones_cerradas_en;
+
   async function pagar() {
     setOcupado(true);
     setError("");
@@ -130,13 +133,14 @@ export function PagarTorneo({ torneo, numJugadores, esperandoPago }: { torneo: T
         )}
       </p>
       <div className="flex flex-wrap gap-2">
-        <button onClick={pagar} disabled={ocupado || numJugadores < 2} className="btn-primario">
+        <button onClick={pagar} disabled={ocupado || numJugadores < 2 || sinCerrar} className="btn-primario">
           {ocupado ? "Abriendo el pago…" : "Pagar y activar el torneo"}
         </button>
         <button onClick={descartar} disabled={descartando} className="btn-secundario">
           Descartar borrador
         </button>
       </div>
+      {sinCerrar && <p className="mt-2 text-xs font-semibold text-suave">Torneo público: podrás pagar cuando cierres las inscripciones.</p>}
       {numJugadores < 2 && <p className="mt-2 text-xs text-suave">Añade al menos 2 jugadores para poder pagar.</p>}
       <p className="mt-3 text-xs text-suave">
         10 € hasta 16 jugadores · 15 € hasta 26 · 20 € hasta 36 · +5 € por cada 10 más. ¿Organizas muchos torneos? Pide ser

@@ -7,6 +7,8 @@ import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/use-user";
 import Cargando from "@/app/components/cargando";
 import { prepararLogo } from "@/lib/logo";
+import { PROVINCIAS } from "@/lib/provincias";
+import { precioEuros } from "@/app/torneos/[id]/pagos";
 import { AvisoLanzamiento } from "@/app/components/lanzamiento";
 
 export default function NuevoTorneoPage() {
@@ -28,6 +30,12 @@ export default function NuevoTorneoPage() {
   const [gratis, setGratis] = useState(false);
   const [cupo, setCupo] = useState<{ ilimitado: boolean; restantes: number; anual: number; renueva: string | null } | null>(null);
   const sinCupo = cupo !== null && cupo.restantes <= 0 && !gratis;
+  const [publico, setPublico] = useState(false);
+  const [provincia, setProvincia] = useState("");
+  const [municipio, setMunicipio] = useState("");
+  const [lugar, setLugar] = useState("");
+  const [plazas, setPlazas] = useState("16");
+  const [sinLimite, setSinLimite] = useState(false);
   const [logo, setLogo] = useState<{ blob: Blob; ext: string; vista: string } | null>(null);
 
   useEffect(() => {
@@ -59,6 +67,9 @@ export default function NuevoTorneoPage() {
       setError("El nombre del torneo debe tener al menos 2 letras.");
       return;
     }
+    const max = publico && !sinLimite ? Number(plazas) : null;
+    if (publico && !provincia) return setError("Un torneo público necesita la provincia.");
+    if (max !== null && (!Number.isInteger(max) || max < 2 || max > 100)) return setError("El máximo de jugadores debe estar entre 2 y 100.");
     setGuardando(true);
     setError("");
 
@@ -90,6 +101,9 @@ export default function NuevoTorneoPage() {
         estado: (puedeCrear && !sinCupo) || gratis ? "activo" : "borrador", // quien no es organizador crea un borrador que se paga al final
         eliminatoria_sorteo: tipo !== "liga" ? sorteo : true,
         tercer_puesto: tipo !== "liga" ? tercerPuesto : false,
+        ...(publico
+          ? { publico: true, provincia, municipio: municipio.trim() || null, lugar: lugar.trim() || null, plazas_max: max }
+          : {}),
       })
       .select("id")
       .single();
@@ -106,7 +120,7 @@ export default function NuevoTorneoPage() {
 
   if (!user) {
     return (
-      <main className="mx-auto max-w-md p-6">
+      <main className="mx-auto w-full max-w-md p-6">
         <p className="mb-4">Para crear un torneo tienes que entrar primero.</p>
         <Link href="/login" className="btn-primario">
           Entrar
@@ -118,7 +132,7 @@ export default function NuevoTorneoPage() {
   if (puedeCrear === null) return <Cargando />;
 
   return (
-    <main className="mx-auto max-w-md p-6">
+    <main className="mx-auto w-full max-w-md p-6">
       <Link href="/" className="enlace-volver">Mis torneos</Link>
       <h1 className="titulo-1 mb-4 mt-2">Nuevo torneo</h1>
       {gratis && <div className="mb-4"><AvisoLanzamiento /></div>}
@@ -131,7 +145,7 @@ export default function NuevoTorneoPage() {
       )}
       {!puedeCrear && !sinCupo && !gratis && (
         <p className="tarjeta mb-4 text-sm leading-relaxed">
-          Configura el torneo y añade a tus jugadores sin pagar nada. Cuando lo tengas listo, podrás pagarlo para activarlo:
+          Configura el torneo y reúne a tus jugadores sin pagar nada. Cuando lo tengas listo, podrás pagarlo para activarlo:
           10 € hasta 16 jugadores, 15 € hasta 26, 20 € hasta 36 y +5 € por cada 10 jugadores más. Si no lo pagas, se queda
           en Borradores 30 días y después se borra. ¿Organizas muchos torneos? Pide ser organizador escribiendo a
           info@gorondia.com.
@@ -172,6 +186,71 @@ export default function NuevoTorneoPage() {
           <span className="text-xs font-normal text-suave">PNG, JPG o WebP. Se mostrará en la cabecera del torneo y en tu lista.</span>
           {logo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={logo.vista} alt="Vista previa del logo" className="mt-1 h-16 w-16 rounded-lg border object-contain" />}
         </label>
+
+        <fieldset className="flex flex-col gap-2">
+          <legend className="etiqueta mb-1">Quién puede entrar</legend>
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {(
+              [
+                [false, "Privado", "Solo quien tú añadas. Nadie más lo ve."],
+                [true, "Público", "Aparece en Públicos. La gente pide plaza y tú aceptas o rechazas."],
+              ] as const
+            ).map(([valor, titulo, texto]) => (
+              <label key={titulo} className={`flex cursor-pointer flex-col gap-1 rounded-[12px] border-2 p-3.5 ${publico === valor ? "border-bosque bg-[#F4FBD3]" : "border-borde bg-white/50"}`}>
+                <span className="flex items-center gap-2 font-semibold">
+                  <input type="radio" name="visibilidad" checked={publico === valor} onChange={() => setPublico(valor)} className="h-4 w-4 accent-[#14532D]" />
+                  {titulo}
+                </span>
+                <span className="text-[13px] leading-snug text-suave">{texto}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        {publico && (
+          <div className="flex flex-col gap-3 rounded-[14px] bg-[#FBF1E3] p-4">
+            <label className="etiqueta">
+              Provincia del torneo
+              <select required value={provincia} onChange={(e) => setProvincia(e.target.value)} className="campo">
+                <option value="">Elige la provincia</option>
+                {PROVINCIAS.map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+              </select>
+            </label>
+            <label className="etiqueta">
+              Municipio (opcional)
+              <input maxLength={60} value={municipio} onChange={(e) => setMunicipio(e.target.value)} className="campo" />
+            </label>
+            <label className="etiqueta">
+              Club o pistas (opcional)
+              <input maxLength={80} value={lugar} onChange={(e) => setLugar(e.target.value)} className="campo" />
+              <span className="text-xs font-normal text-suave">Lo verá cualquiera: no pongas una dirección particular.</span>
+            </label>
+            <label className="etiqueta">
+              Máximo de jugadores
+              <input type="number" min={2} max={100} required={!sinLimite} disabled={sinLimite} value={plazas} onChange={(e) => setPlazas(e.target.value)} className="campo disabled:opacity-50" />
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={sinLimite} onChange={(e) => setSinLimite(e.target.checked)} className="h-5 w-5 accent-[#14532D]" />
+              Sin límite (hasta 100, el tope de Rondia)
+            </label>
+            <div className="rounded-[12px] border-2 border-bosque bg-white p-3.5 text-sm leading-relaxed">
+              <p className="font-semibold text-bosque">
+                {gratis || (puedeCrear && !sinCupo)
+                  ? gratis ? "Ahora es gratis (lanzamiento)" : "Incluido en tu plan"
+                  : `Pagarás como máximo ${precioEuros(sinLimite ? 100 : Number(plazas) || 2)} €`}
+              </p>
+              {!gratis && !(puedeCrear && !sinCupo) && (
+                <p className="text-[13px] text-suave">Pagas al cerrar las inscripciones, según los que sean: hasta 16, 10 € · hasta 26, 15 € · hasta 36, 20 € · +5 € cada 10 más.</p>
+              )}
+              <p className="mt-2 text-[13px] font-semibold">Antes de crearlo, ten en cuenta:</p>
+              <ul className="list-disc pl-5 text-[13px] text-suave">
+                {!gratis && !(puedeCrear && !sinCupo) && <li>Si no pagas en 7 días desde el cierre (o no cierras en 30), se borra y los inscritos pierden su plaza.</li>}
+                <li>Puede apuntarse gente que no conoces. Tú decides a quién aceptas.</li>
+                <li>Puede que no se llenen las plazas.</li>
+              </ul>
+            </div>
+          </div>
+        )}
 
         <fieldset className="flex flex-col gap-2">
           <legend className="etiqueta mb-1">Modalidad</legend>

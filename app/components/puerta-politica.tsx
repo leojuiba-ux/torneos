@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/use-user";
+import PuertaUbicacion from "./puerta-ubicacion";
 import { registrarAceptacion } from "@/lib/politica";
 import { VERSION_POLITICA, type Perfil } from "@/lib/perfil";
 
@@ -48,7 +49,7 @@ export default function PuertaPolitica({ children }: { children: React.ReactNode
     window.location.href = "/";
   }
 
-  if (!user || aceptada !== false || pathname === "/politica") return <>{children}</>;
+  if (!user || aceptada !== false || pathname === "/politica") return <PuertaUbicacion>{children}</PuertaUbicacion>;
 
   return (
     <main className="mx-auto flex max-w-md flex-col gap-4 p-6">
