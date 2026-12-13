@@ -13,6 +13,18 @@ import Cargando from "@/app/components/cargando";
 const botonFoto =
   "rounded-[10px] border-[1.5px] border-white/70 bg-white/10 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-white/30 active:bg-white/40";
 
+const OPCIONES = [
+  { href: "/perfil/estadisticas", texto: "Estadísticas" },
+  { href: "/perfil/cuenta", texto: "Datos de la cuenta" },
+  { href: "/perfil/privacidad", texto: "Privacidad" },
+  { href: "/perfil/avisos", texto: "Avisos y notificaciones" },
+];
+
+async function cerrarSesion() {
+  await supabase.auth.signOut({ scope: "local" });
+  window.location.href = "/";
+}
+
 export default function MiPerfilPage() {
   const { user, loading } = useUser();
   const [perfil, setPerfil] = useState<Perfil | null>(null);
@@ -85,8 +97,6 @@ export default function MiPerfilPage() {
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
-      <Link href="/" className="enlace-volver">Mis torneos</Link>
-
       {perfil.politica_aceptada === false && (
         <div className="tarjeta flex flex-col gap-2.5 bg-[#FBF1E3]">
           <h2 className="titulo-3">Falta un paso</h2>
@@ -123,7 +133,18 @@ export default function MiPerfilPage() {
 
       <RolCuenta />
 
-      <Link href="/perfil/estadisticas" className="btn-primario text-center">Estadísticas</Link>
+      <nav aria-label="Tu cuenta" className="tarjeta flex flex-col divide-y !py-1">
+        {OPCIONES.map((o) => (
+          <Link key={o.href} href={o.href} className="flex items-center justify-between gap-3 py-3.5 font-semibold text-bosque">
+            {o.texto}
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-suave" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+          </Link>
+        ))}
+      </nav>
+
+      <button type="button" onClick={cerrarSesion} className="btn-peligro self-center">Cerrar sesión</button>
 
       {archivo && <EditorFoto archivo={archivo} alCancelar={() => setArchivo(null)} alGuardar={subir} />}
     </main>

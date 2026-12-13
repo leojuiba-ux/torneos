@@ -4,6 +4,7 @@ import { Inter, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import Cabecera, { CabeceraBase } from "./components/cabecera";
 import PuertaPolitica from "./components/puerta-politica";
+import Pestanas from "./components/pestanas";
 import Pie from "./components/pie";
 import AvisoCookies from "./components/aviso-cookies";
 import Analitica from "./components/analitica";
@@ -45,7 +46,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: titulo, description: descripcion },
 };
 
-export const viewport: Viewport = { themeColor: "#14532D" };
+export const viewport: Viewport = { themeColor: "#14532D", viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -74,6 +75,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </Suspense>
         </ProveedorConfirmar>
         <Pie />
+        <Suspense fallback={null}>
+          <Pestanas />
+        </Suspense>
         <Suspense fallback={null}>
           <AvisoCookies />
         </Suspense>

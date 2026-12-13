@@ -198,7 +198,7 @@ export function Cuenta() {
         Entras con tu correo y un código, sin contraseña. Desde aquí puedes ver tu perfil, cambiar el correo, cerrar sesión o borrar tu cuenta.
       </p>
       <div className="flex flex-wrap gap-2">
-        <Link href="/perfil" className="btn-ajuste">Mi perfil</Link>
+        <Link href="/perfil" className="btn-ajuste">Cuenta</Link>
         <Link href="/perfil/cuenta" className="btn-ajuste">Mi cuenta</Link>
       </div>
     </>

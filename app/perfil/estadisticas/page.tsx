@@ -28,7 +28,7 @@ export default function EstadisticasPage() {
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
-      <Link href="/perfil" className="enlace-volver">Mi perfil</Link>
+      <Link href="/perfil" className="enlace-volver">Cuenta</Link>
       <h1 className="titulo-1">Estadísticas</h1>
       <PerfilVista perfil={perfil} sinCabecera />
     </main>
