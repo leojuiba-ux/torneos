@@ -116,12 +116,12 @@ export default function LoginPage() {
               <Link href="/politica" target="_blank" className="font-semibold text-bosque underline">
                 política de privacidad
               </Link>
-              . Mi perfil es privado por defecto y puedo cambiarlo cuando quiera.
+               y tengo 14 años o más (o mi madre, padre o tutor ha autorizado mi cuenta).
             </span>
           </label>
           {CLAVE_TURNSTILE && <Turnstile claveSitio={CLAVE_TURNSTILE} alResolver={setCaptcha} />}
           <button className="btn-primario">Enviar código</button>
-          <p className="text-xs text-suave">Si eres menor de edad, pide permiso a tu madre, padre o tutor.</p>
+          <p className="text-xs text-suave">Para tener cuenta hay que tener 14 años. Con menos, hace falta autorización previa de tu madre, padre o tutor (info@gorondia.com).</p>
           {message && <p className="text-sm text-arcilla-oscura">{message}</p>}
         </form>
       )}

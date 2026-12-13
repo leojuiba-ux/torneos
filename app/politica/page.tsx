@@ -57,8 +57,10 @@ export default function PoliticaPage() {
 
       <h2 className={h}>Menores de edad</h2>
       <p className={p}>
-        Si eres menor de edad, necesitas el permiso de tu madre, padre o tutor para usar Rondia. Recomendamos mantener
-        el perfil en privado.
+        A partir de los 14 años puedes consentir tú el tratamiento de tus datos (artículo 7 de la Ley Orgánica 3/2018). Si
+        tienes menos de 14, ese consentimiento debe darlo tu madre, padre o tutor legal antes de que uses Rondia, escribiendo
+        a info@gorondia.com; si sabemos que falta, borraremos la cuenta. Si un organizador anota a un menor de 14 años como
+        jugador, debe tener antes ese permiso. A cualquier menor le recomendamos mantener el perfil en privado.
       </p>
 
       <h2 className={h}>Tus derechos</h2>

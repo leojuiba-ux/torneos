@@ -5,6 +5,7 @@ import { useUser } from "@/lib/use-user";
 import MisTorneos from "./components/mis-torneos";
 import AvisoInstalar from "./components/aviso-instalar";
 import AvisoNotificaciones from "./components/aviso-notificaciones";
+import PortadaPestanas from "./components/portada-pestanas";
 import Cargando from "@/app/components/cargando";
 
 function Landing() {
@@ -20,11 +21,7 @@ function Landing() {
       <Link href="/login" className="btn-primario mb-6 block">
         Entrar
       </Link>
-      <ol className="flex flex-col gap-2 text-sm text-suave">
-        <li><strong className="text-bosque">1.</strong> El organizador crea el torneo y añade a los jugadores.</li>
-        <li><strong className="text-bosque">2.</strong> A cada jugador le llega un correo con su código.</li>
-        <li><strong className="text-bosque">3.</strong> Cada uno apunta sus resultados y la tabla se actualiza sola.</li>
-      </ol>
+      <PortadaPestanas />
     </main>
   );
 }

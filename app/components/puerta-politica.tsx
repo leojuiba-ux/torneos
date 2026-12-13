@@ -70,15 +70,15 @@ export default function PuertaPolitica({ children }: { children: React.ReactNode
             He leído y acepto la{" "}
             <Link href="/politica" className="font-semibold text-bosque underline">
               política de privacidad
-            </Link>
-            .
+            </Link>{" "}
+            y tengo 14 años o más (o mi madre, padre o tutor ha autorizado mi cuenta).
           </span>
         </label>
         <button type="button" disabled={!marcada || guardando} onClick={aceptar} className="btn-primario">
           {guardando ? "Guardando…" : "Aceptar y continuar"}
         </button>
         {error && <p className="caja-aviso text-sm">{error}</p>}
-        <p className="text-xs text-suave">Si eres menor de edad, pide permiso a tu madre, padre o tutor.</p>
+        <p className="text-xs text-suave">Para tener cuenta hay que tener 14 años. Con menos, hace falta autorización previa de tu madre, padre o tutor (info@gorondia.com).</p>
       </div>
       <button type="button" onClick={cerrarSesion} className="self-start text-sm font-semibold text-suave underline">
         No acepto, cerrar sesión

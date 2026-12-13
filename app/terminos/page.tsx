@@ -16,7 +16,8 @@ export default function TerminosPage() {
 
       <Seccion titulo="2. Tu cuenta">
         <p>Entras con tu correo electrónico y un código de un solo uso. Debes usar un correo propio y mantener el acceso a él en secreto. Eres responsable de lo que se haga con tu cuenta.</p>
-        <p>Debes tener al menos 14 años. Si eres menor de esa edad, necesitas el consentimiento de tu madre, padre o tutor legal. Puedes cambiar tus datos o borrar tu cuenta cuando quieras desde «Mi cuenta».</p>
+        <p>Puedes tener cuenta propia a partir de los 14 años. Si tienes menos de 14, solo puedes usar Rondia con la autorización previa de tu madre, padre o tutor legal, que debe enviarla a info@gorondia.com.</p>
+        <p>Para pagar un torneo hay que ser mayor de 18 años o contar con el permiso de tu madre, padre o tutor. Puedes cambiar tus datos o borrar tu cuenta cuando quieras desde «Mi cuenta».</p>
       </Seccion>
 
       <Seccion titulo="3. Organizadores y jugadores">
