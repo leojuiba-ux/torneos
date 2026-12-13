@@ -68,7 +68,7 @@ export default function AvisosPage() {
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
-      <Link href="/perfil" className="enlace-volver">Mi perfil</Link>
+      <Link href="/perfil" className="enlace-volver">Cuenta</Link>
       <h1 className="titulo-1">Avisos</h1>
       <p className="text-sm leading-relaxed text-suave">
         Te avisamos solo cuando hace falta para que el torneo no se pare. Puedes apagar lo que no quieras: lo que elijas aquí vale

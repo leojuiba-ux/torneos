@@ -31,7 +31,6 @@ export default function BuscarPage() {
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
-      <Link href="/" className="enlace-volver">Volver</Link>
       <h1 className="titulo-1">Buscar jugador</h1>
       <form onSubmit={buscar} className="flex flex-col gap-4">
         <label className="etiqueta">
