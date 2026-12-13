@@ -25,6 +25,11 @@ export default function TerminosPage() {
         <p>Si un organizador añade a alguien como jugador, Rondia le envía un correo de invitación. El organizador debe tener permiso de esa persona para usar su correo.</p>
       </Seccion>
 
+      <Seccion titulo="Torneos públicos">
+        <p>En un torneo público, cualquier persona con cuenta puede pedir plaza y el organizador decide a quién acepta. Se paga al cerrar las inscripciones, según los jugadores que haya; si no se paga en 7 días desde el cierre, el torneo se borra.</p>
+        <p>Rondia no comprueba la identidad de los usuarios ni responde de lo que ocurra en los encuentros entre ellos. Queda en lugares públicos o clubes; los menores deben ir con permiso y acompañados.</p>
+      </Seccion>
+
       <Seccion titulo="4. Precios, pago y reembolsos">
         <p>Crear un torneo se paga una sola vez, según el número de jugadores (la tabla de precios está en Ajustes → «Torneos y precios»). El precio final se muestra antes de pagar. Los organizadores con un plan personalizado acuerdan sus condiciones directamente con nosotros.</p>
         <p>El pago se hace con tarjeta a través de Stripe, que es quien procesa los datos de pago: Rondia no ve ni guarda el número de tu tarjeta. El torneo se activa cuando Stripe confirma el pago. Puedes ampliar el número de jugadores pagando la diferencia.</p>

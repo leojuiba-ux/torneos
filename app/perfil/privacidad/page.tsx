@@ -9,6 +9,7 @@ import Cargando from "@/app/components/cargando";
 
 const BLOQUES: { clave: keyof Privacidad; titulo: string; ayuda: string }[] = [
   { clave: "perfil", titulo: "Que existe mi perfil", ayuda: "Si es privado, ni siquiera se encuentra tu alias." },
+  { clave: "ubicacion", titulo: "Mi ubicación", ayuda: "Provincia y municipio. Si pides unirte a un torneo, su organizador la ve igualmente." },
   { clave: "resumen", titulo: "Mis números", ayuda: "Partidos, victorias, sets y juegos." },
   { clave: "torneos", titulo: "Mis torneos", ayuda: "Dónde has jugado y cómo quedaste." },
   { clave: "historial", titulo: "Historial de partidos", ayuda: "Cada partido con su marcador." },
@@ -19,7 +20,7 @@ const BLOQUES: { clave: keyof Privacidad; titulo: string; ayuda: string }[] = [
 function vista(p: Privacidad, quien: "companero" | "desconocido") {
   const ok = (n: Nivel) => n === "publico" || (quien === "companero" && n === "companeros");
   if (!ok(p.perfil)) return null;
-  return BLOQUES.filter((b) => b.clave !== "perfil" && ok(p[b.clave])).map((b) => b.titulo);
+  return BLOQUES.filter((b) => b.clave !== "perfil" && ok(p[b.clave] ?? "yo")).map((b) => b.titulo);
 }
 
 export default function PrivacidadPage() {

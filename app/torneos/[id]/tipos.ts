@@ -20,6 +20,10 @@ export type Torneo = {
   modalidad: "individual" | "dobles";
   eliminatoria_sorteo: boolean;
   tercer_puesto: boolean;
+  publico: boolean;
+  provincia: string | null;
+  plazas_max: number | null;
+  inscripciones_cerradas_en: string | null;
 };
 export type Participante = {
   jugador_id: string;

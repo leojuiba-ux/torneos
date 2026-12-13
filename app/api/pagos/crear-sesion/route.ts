@@ -33,10 +33,12 @@ export async function POST(request: Request) {
   if (!ru.ok) return json({ error: "Sesión caducada. Vuelve a entrar." }, 401);
   const usuario = (await ru.json()) as { id: string; email?: string };
 
-  const rt = await sbAdmin(`/rest/v1/torneos?id=eq.${torneoId}&select=nombre,creado_por,estado`);
-  const torneo = ((await rt.json().catch(() => [])) as { nombre: string; creado_por: string; estado: string }[])[0];
+  const rt = await sbAdmin(`/rest/v1/torneos?id=eq.${torneoId}&select=*`);
+  const torneo = ((await rt.json().catch(() => [])) as { nombre: string; creado_por: string; estado: string; publico?: boolean; inscripciones_cerradas_en?: string | null }[])[0];
   if (!torneo || torneo.creado_por !== usuario.id) return json({ error: "Solo quien creó el torneo puede pagarlo." }, 403);
   if (torneo.estado !== "borrador") return json({ error: "Este torneo ya está activo." }, 409);
+
+  if (torneo.publico && !torneo.inscripciones_cerradas_en) return json({ error: "Cierra las inscripciones antes de pagar." }, 409);
 
   const rp = await sbAdmin(`/rest/v1/participantes?torneo_id=eq.${torneoId}&select=jugador_id`);
   const n = rp.ok ? ((await rp.json()) as unknown[]).length : 0;

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { TEMAS } from "./temas";
 
 const TRAZOS: Record<string, React.ReactNode> = {
+  lugar: <path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12zM12 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z" />,
   libro: <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M9 7h6" />,
   copa: <path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8" />,
   club: <path d="M3 21V9l9-6 9 6v12M9 21v-6h6v6" />,
