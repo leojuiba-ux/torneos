@@ -58,9 +58,9 @@ const PESTANAS: { id: string; titulo: string; contenido: React.ReactNode }[] = [
     contenido: (
       <Lista
         puntos={[
-          ["Tenis", "Individual y dobles, al mejor de 1, 3 o 5 sets."],
-          ["Pádel", "Con el mismo marcador por sets y juegos, en modalidad dobles."],
-          ["Más deportes, próximamente", "Estamos preparando marcadores propios para otros deportes."],
+          ["Por sets y juegos", "Tenis, pádel y tenis playa."],
+          ["Por sets y puntos", "Tenis de mesa, pickleball, squash, frontenis y bádminton."],
+          ["Individual y dobles", "En todos los deportes, con su marcador propio."],
         ]}
       />
     ),

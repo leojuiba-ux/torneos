@@ -6,7 +6,7 @@ export type Torneo = {
   creado_por: string;
   fecha_inicio: string | null;
   sets_por_partido: number;
-  juegos_por_set: number;
+  juegos_por_set: number; // en los deportes a puntos, puntos por set
   cancelado_en: string | null;
   estado: "borrador" | "activo";
   borrador_expira: string | null;

@@ -16,7 +16,7 @@ export function ComoFunciona() {
       <Titulo>Cómo funciona</Titulo>
       <ol className="flex flex-col gap-3">
         {[
-          ["Crea el torneo", "Elige liga (todos contra todos) o eliminatoria, individual o dobles, y cuántos sets y juegos se juegan."],
+          ["Crea el torneo", "Elige el deporte, liga (todos contra todos) o eliminatoria, individual o dobles, y cuántos sets y juegos o puntos se juegan."],
           ["Añade a los jugadores", "Pon el nombre y el correo de cada uno, o elige a tus favoritos. Los jugadores no necesitan contraseña: entran con un código que les llega al correo."],
           ["Genera el calendario o el cuadro", "Cuando estén todos, Rondia crea los partidos con su fecha límite."],
           ["Cada uno apunta sus resultados", "La clasificación se actualiza sola y los jugadores reciben avisos por correo antes de que venza un plazo."],

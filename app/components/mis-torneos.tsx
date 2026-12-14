@@ -5,10 +5,11 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { lugarRonda } from "@/app/torneos/[id]/eliminatoria";
 import Cargando from "@/app/components/cargando";
+import { reglas } from "@/lib/deportes";
 
 type Torneo = {
   id: string; nombre: string; creado_por: string; cancelado_en: string | null; estado: "borrador" | "activo"; borrador_expira: string | null;
-  organizacion: string | null; tipo: "liga" | "eliminatoria" | "grupos"; logo_url: string | null; publico?: boolean;
+  deporte: string; organizacion: string | null; tipo: "liga" | "eliminatoria" | "grupos"; logo_url: string | null; publico?: boolean;
 };
 type Partido = {
   id: string; torneo_id: string; jugador_a_id: string | null; jugador_b_id: string | null;
@@ -173,6 +174,7 @@ export default function MisTorneos({ userId }: { userId: string }) {
         </span>
 
         <span className="flex flex-wrap gap-1.5">
+          <span className={`${chip} bg-[#EFE5D6] text-suave`}>{reglas(t.deporte).nombre}</span>
           <span className={`${chip} bg-[#EFE5D6] text-suave`}>{eliminatoria ? "Eliminatoria" : t.tipo === "grupos" ? "Grupos" : "Liga"}</span>
           {t.cancelado_en ? (
             <span className={`${chip} bg-aviso text-arcilla-oscura`}>Cancelado</span>
@@ -246,7 +248,7 @@ export default function MisTorneos({ userId }: { userId: string }) {
                 </span>
               </span>
               <span className="text-[13px] text-suave">
-                {n} {n === 1 ? "jugador apuntado" : "jugadores apuntados"}
+                {reglas(t.deporte).nombre} · {n} {n === 1 ? "jugador apuntado" : "jugadores apuntados"}
                 {t.borrador_expira && ` · se borra el ${new Date(t.borrador_expira).toLocaleDateString("es-ES", { day: "numeric", month: "long" })}`}
               </span>
             </Link>

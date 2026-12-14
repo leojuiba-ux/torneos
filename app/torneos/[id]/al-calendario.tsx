@@ -8,7 +8,7 @@ import { useState } from "react";
 export default function AlCalendario({ torneoId, torneo, partido, fecha }: { torneoId: string; torneo: string; partido: string; fecha: string }) {
   const [abierto, setAbierto] = useState(false);
 
-  const titulo = `🎾 Último día: ${partido}`;
+  const titulo = `Último día: ${partido}`;
   const detalle = `Fecha límite para jugar este partido de «${torneo}». Apunta el resultado en Rondia: `;
   const parametros = new URLSearchParams({ t: titulo.slice(0, 150), d: torneo.slice(0, 150), f: fecha, id: torneoId });
   const urlIcs = `/api/calendario?${parametros}`;

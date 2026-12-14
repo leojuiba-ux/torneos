@@ -10,12 +10,14 @@ import { prepararLogo } from "@/lib/logo";
 import { PROVINCIAS } from "@/lib/provincias";
 import { precioEuros } from "@/app/torneos/[id]/pagos";
 import { AvisoLanzamiento } from "@/app/components/lanzamiento";
+import { DEPORTES, LISTA_DEPORTES, reglas, type Deporte } from "@/lib/deportes";
 
 export default function NuevoTorneoPage() {
   const router = useRouter();
   const { user, loading } = useUser();
   const [nombre, setNombre] = useState("");
   const [organizacion, setOrganizacion] = useState("");
+  const [deporte, setDeporte] = useState<Deporte>("tenis");
   const [sets, setSets] = useState("3");
   const [juegos, setJuegos] = useState("6");
   const [fechaInicio, setFechaInicio] = useState("");
@@ -47,6 +49,13 @@ export default function NuevoTorneoPage() {
       if (d?.cupo?.organizador && !d.cupo.ilimitado) setCupo(d.cupo);
     });
   }, [user]);
+
+  // Cada deporte trae su marcador habitual; después se puede cambiar.
+  function elegirDeporte(d: Deporte) {
+    setDeporte(d);
+    setSets(String(DEPORTES[d].setsDefecto));
+    setJuegos(String(DEPORTES[d].meta));
+  }
 
   async function elegirLogo(f: File | undefined) {
     setError("");
@@ -90,7 +99,7 @@ export default function NuevoTorneoPage() {
       .insert({
         nombre: nombre.trim(),
         organizacion: organizacion.trim() || null,
-        deporte: "tenis",
+        deporte,
         creado_por: user.id, // la regla de seguridad exige que sea tu propio usuario
         fecha_inicio: fechaInicio || null,
         sets_por_partido: Number(sets),
@@ -185,6 +194,13 @@ export default function NuevoTorneoPage() {
           <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => elegirLogo(e.target.files?.[0])} className="campo" />
           <span className="text-xs font-normal text-suave">PNG, JPG o WebP. Se mostrará en la cabecera del torneo y en tu lista.</span>
           {logo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={logo.vista} alt="Vista previa del logo" className="mt-1 h-16 w-16 rounded-lg border object-contain" />}
+        </label>
+
+        <label className="etiqueta">
+          Deporte
+          <select value={deporte} onChange={(e) => elegirDeporte(e.target.value as Deporte)} className="campo">
+            {LISTA_DEPORTES.map(([v, d]) => <option key={v} value={v}>{d.nombre}</option>)}
+          </select>
         </label>
 
         <fieldset className="flex flex-col gap-2">
@@ -358,18 +374,16 @@ export default function NuevoTorneoPage() {
         <label className="etiqueta">
           Partidos al mejor de
           <select value={sets} onChange={(e) => setSets(e.target.value)} className="campo">
-            <option value="1">1 set</option>
-            <option value="3">3 sets</option>
-            <option value="5">5 sets</option>
+            {reglas(deporte).sets.map((n) => <option key={n} value={n}>{n} {n === 1 ? "set" : "sets"}</option>)}
           </select>
         </label>
 
         <label className="etiqueta">
-          Juegos por set
+          {reglas(deporte).unidad === "juegos" ? "Juegos por set" : "Puntos por set"}
           <input
             type="number"
-            min={1}
-            max={10}
+            min={reglas(deporte).min}
+            max={reglas(deporte).max}
             required
             value={juegos}
             onChange={(e) => setJuegos(e.target.value)}

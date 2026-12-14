@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { avisarResultado } from "./api";
+import { ayudaResultado, maximoMarcador, reglas, setValido } from "@/lib/deportes";
 import AlCalendario from "./al-calendario";
 import type { Partido, Torneo } from "./tipos";
 
@@ -40,8 +41,8 @@ export default function PartidoCard({
   const [error, setError] = useState("");
   const [guardando, setGuardando] = useState(false);
 
-  // Máximo de juegos en un set: a 6 juegos se puede llegar a 7 (7-5 o 7-6).
-  const maxJuegos = torneo.juegos_por_set + 1;
+  const maximo = maximoMarcador(torneo.deporte, torneo.juegos_por_set);
+  const unidad = reglas(torneo.deporte).unidad === "juegos" ? "Juegos" : "Puntos";
 
   // ¿En qué set se decide el partido? (null = todavía no está decidido)
   // Ejemplo al mejor de 3: quien gana 2 sets gana el partido y el set 3 ya no se juega.
@@ -69,13 +70,8 @@ export default function PartidoCard({
     const n = torneo.juegos_por_set;
     for (let i = 0; i < filas.length; i++) {
       if ((decididoEn !== null && i > decididoEn) || filas[i].a === "" || filas[i].b === "") continue;
-      const g = Math.max(Number(filas[i].a), Number(filas[i].b));
-      const p = Math.min(Number(filas[i].a), Number(filas[i].b));
-      const ok = (g === n && p <= Math.max(n - 2, 0)) || (g === n + 1 && (p === n - 1 || p === n));
-      if (!ok) {
-        setError(
-          `Set ${i + 1}: resultado imposible. Con sets a ${n} juegos, gana quien llega a ${n} con 2 de ventaja (${n}-${Math.max(n - 2, 0)} o menos), o ${n + 1}-${n - 1} / ${n + 1}-${n}.`
-        );
+      if (!setValido(torneo.deporte, n, Number(filas[i].a), Number(filas[i].b))) {
+        setError(`Set ${i + 1}: resultado imposible. ${ayudaResultado(torneo.deporte, n)}`);
         return;
       }
     }
@@ -156,8 +152,8 @@ export default function PartidoCard({
               <input
                 type="number"
                 min={0}
-                max={maxJuegos}
-                aria-label={`Juegos de ${nombreA} en el set ${i + 1}`}
+                max={maximo}
+                aria-label={`${unidad} de ${nombreA} en el set ${i + 1}`}
                 value={f.a}
                 disabled={bloqueado}
                 onChange={(e) => setFilas(filas.map((x, j) => (j === i ? { ...x, a: e.target.value } : x)))}
@@ -168,8 +164,8 @@ export default function PartidoCard({
               <input
                 type="number"
                 min={0}
-                max={maxJuegos}
-                aria-label={`Juegos de ${nombreB} en el set ${i + 1}`}
+                max={maximo}
+                aria-label={`${unidad} de ${nombreB} en el set ${i + 1}`}
                 value={f.b}
                 disabled={bloqueado}
                 onChange={(e) => setFilas(filas.map((x, j) => (j === i ? { ...x, b: e.target.value } : x)))}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { useConfirmar } from "@/app/components/confirmar";
 import PartidoCard from "./partido-card";
+import { reglas } from "@/lib/deportes";
 import type { FilaClasificacion, Partido, Torneo } from "./tipos";
 
 type FilaGrupo = FilaClasificacion & { grupo: number };
@@ -90,7 +91,7 @@ export default function FaseGrupos({
                     <th className="py-2 pr-3 text-xs font-normal text-suave" title="Ganados">G</th>
                     <th className="py-2 pr-3 text-xs font-normal text-suave">Pts</th>
                     <th className="py-2 pr-3 text-xs font-normal text-suave" title="Diferencia de sets">Sets</th>
-                    <th className="py-2 text-xs font-normal text-suave" title="Diferencia de juegos">Juegos</th>
+                    <th className="py-2 text-xs font-normal text-suave" title={`Diferencia de ${reglas(torneo.deporte).unidad}`}>{reglas(torneo.deporte).unidad === "juegos" ? "Juegos" : "Tantos"}</th>
                   </tr>
                 </thead>
                 <tbody>
