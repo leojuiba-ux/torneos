@@ -24,6 +24,7 @@ import FaseGrupos from "./fase-grupos";
 import SalirDelTorneo from "./salir-del-torneo";
 import ZonaPeligro from "./zona-peligro";
 import Compartir from "./compartir";
+import { reglas, textoFormato } from "@/lib/deportes";
 import { useEnDirecto } from "./use-en-directo";
 import type { CorreoJugador, FilaClasificacion, MiembroPareja, Participante, Partido, Torneo } from "./tipos";
 
@@ -203,21 +204,18 @@ function TorneoContenido() {
           /* eslint-disable-next-line @next/next/no-img-element */
           <img src={torneo.logo_url} alt={`Logo de ${torneo.nombre}`} className="mb-3 h-16 w-16 rounded-xl bg-white object-contain p-1" />
         )}
-        {(torneo.organizacion || torneo.tipo !== "liga" || esDobles) && (
-          <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-lima">
-            {[torneo.organizacion, torneo.tipo === "eliminatoria" ? "Eliminatoria" : esGrupos ? "Grupos + eliminatoria" : null, esDobles ? "Dobles" : null]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-        )}
+        <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-lima">
+          {[reglas(torneo.deporte).nombre, torneo.organizacion, torneo.tipo === "eliminatoria" ? "Eliminatoria" : esGrupos ? "Grupos + eliminatoria" : null, esDobles ? "Dobles" : null]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
         <p className="mb-1 text-sm text-lima">
-          Al mejor de {torneo.sets_por_partido} {torneo.sets_por_partido === 1 ? "set" : "sets"} · sets a{" "}
-          {torneo.juegos_por_set} juegos {esOrganizador && "· Eres el organizador"}
+          {textoFormato(torneo.deporte, torneo.sets_por_partido, torneo.juegos_por_set)} {esOrganizador && "· Eres el organizador"}
         </p>
         <h1 className="titulo-hero">{torneo.nombre}</h1>
         {torneo.estado === "activo" && (
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <Compartir torneoId={torneo.id} nombre={torneo.nombre} />
+            <Compartir deporte={torneo.deporte} torneoId={torneo.id} nombre={torneo.nombre} />
             {enDirecto && calendarioGenerado && (
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-lima">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-lima motion-reduce:animate-none" aria-hidden="true" />
@@ -292,7 +290,7 @@ function TorneoContenido() {
           <>
             <section className="mb-8">
               <h2 className="titulo-2 mb-2">Clasificación</h2>
-              <Clasificacion tabla={tabla} recienCambiados={recienCambiados} />
+              <Clasificacion unidad={reglas(torneo.deporte).unidad} tabla={tabla} recienCambiados={recienCambiados} />
             </section>
             <section className="mb-8">
               <h2 className="titulo-2 mb-2">Partidos</h2>

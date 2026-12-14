@@ -15,7 +15,7 @@ export function nombreProvincia(codigo: string | null | undefined) {
 }
 
 export type TorneoPublico = {
-  id: string; nombre: string; organizacion: string | null; organizador: string | null; tipo: "liga" | "eliminatoria" | "grupos";
+  id: string; nombre: string; deporte: string; organizacion: string | null; organizador: string | null; tipo: "liga" | "eliminatoria" | "grupos";
   modalidad: "individual" | "dobles"; logo_url: string | null; provincia: string; municipio: string | null; lugar: string | null;
   fecha_inicio: string | null; sets_por_partido: number; juegos_por_set: number; plazas_max: number | null; inscritos: number;
   km: number | null; abierto: boolean; mi_estado: "dentro" | "pendiente" | "aceptada" | "rechazada" | null; soy_organizador: boolean;

@@ -1,3 +1,4 @@
+import { reglas } from "./deportes";
 function esc(t: string) {
   return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
@@ -6,6 +7,7 @@ export function correoInvitacion(opts: {
   nombreJugador: string;
   nombreTorneo: string;
   organizacion?: string | null;
+  deporte: string;
   organizador: string;
   correo: string;
   urlTorneo: string;
@@ -20,13 +22,13 @@ export function correoInvitacion(opts: {
 <tr><td>
 <img src="${esc(opts.urlLogo)}" width="48" height="48" alt="Rondia" style="border-radius:10px;display:block;margin-bottom:20px">
 <h1 style="font-size:22px;margin:0 0 12px">Hola ${esc(opts.nombreJugador)} 👋</h1>
-<p style="font-size:16px;line-height:1.5;margin:0 0 12px"><strong>${esc(opts.organizador)}</strong> te ha añadido como participante al torneo <strong>${esc(opts.nombreTorneo)}</strong> en Rondia.${opts.organizacion ? ` Organizado por <strong>${esc(opts.organizacion)}</strong>.` : ""}</p>
+<p style="font-size:16px;line-height:1.5;margin:0 0 12px"><strong>${esc(opts.organizador)}</strong> te ha añadido como participante al torneo de ${esc(reglas(opts.deporte).nombre.toLowerCase())} <strong>${esc(opts.nombreTorneo)}</strong> en Rondia.${opts.organizacion ? ` Organizado por <strong>${esc(opts.organizacion)}</strong>.` : ""}</p>
 <p style="font-size:16px;line-height:1.5;margin:0 0 20px">Entra con este mismo correo (<strong>${esc(opts.correo)}</strong>) para ver el calendario, apuntar tus resultados y seguir la clasificación. No necesitas contraseña: te enviaremos un código.</p>
 <p style="margin:0 0 24px"><a href="${esc(opts.urlLogin)}" style="background:#14532D;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:bold;display:inline-block">Entrar y ver el torneo</a></p>
 <p style="font-size:13px;color:#666;margin:0">Si no esperabas este correo, puedes ignorarlo.</p>
 </td></tr></table>
 </td></tr></table></body></html>`;
-  const texto = `Hola ${opts.nombreJugador},\n\n${opts.organizador} te ha añadido al torneo «${opts.nombreTorneo}» en Rondia.${opts.organizacion ? ` Organizado por ${opts.organizacion}.` : ""}\nEntra con este correo (${opts.correo}) en ${opts.urlLogin}\n\nSi no esperabas este correo, ignóralo.`;
+  const texto = `Hola ${opts.nombreJugador},\n\n${opts.organizador} te ha añadido al torneo de ${reglas(opts.deporte).nombre.toLowerCase()} «${opts.nombreTorneo}» en Rondia.${opts.organizacion ? ` Organizado por ${opts.organizacion}.` : ""}\nEntra con este correo (${opts.correo}) en ${opts.urlLogin}\n\nSi no esperabas este correo, ignóralo.`;
   return { asunto, html, texto };
 }
 
@@ -125,7 +127,7 @@ export function correoResumen(o: Base & {
       ? `<p style="font-size:14px;font-weight:bold;margin:0 0 6px;color:#9A2A04">Retrasados (${o.retrasados.length})</p><p style="font-size:14px;line-height:1.7;margin:0 0 12px">${lista
           .map((r) => `${esc(r.a)} vs ${esc(r.b)} · venció el ${esc(fechaCorta(r.fecha))}`)
           .join("<br>")}${o.retrasados.length > lista.length ? `<br>y ${o.retrasados.length - lista.length} más…` : ""}</p>`
-      : p("Ningún partido va retrasado. 🎾"));
+      : p("Ningún partido va retrasado."));
   const pie = `Recibes este resumen porque organizas ${o.torneo}.`;
   return {
     asunto,

@@ -1,15 +1,16 @@
 "use client";
 
+import { reglas } from "@/lib/deportes";
 import { useState } from "react";
 
 // Botón «Compartir»: abre el menú de compartir del móvil (WhatsApp, Telegram…) con el enlace al torneo.
 // En ordenadores sin ese menú, abre WhatsApp Web con el mensaje ya escrito.
-export default function Compartir({ torneoId, nombre }: { torneoId: string; nombre: string }) {
+export default function Compartir({ torneoId, nombre, deporte }: { torneoId: string; nombre: string; deporte: string }) {
   const [copiado, setCopiado] = useState(false);
 
   async function compartir() {
     const url = `${window.location.origin}/torneos/${torneoId}`;
-    const texto = `🎾 Así va «${nombre}» en Rondia: clasificación y partidos`;
+    const texto = `Así va «${nombre}» (${reglas(deporte).nombre}) en Rondia: clasificación y partidos`;
     if (navigator.share) {
       try {
         await navigator.share({ title: nombre, text: texto, url });

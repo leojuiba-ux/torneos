@@ -3,8 +3,8 @@ import { correoInvitacion } from "@/lib/plantillas";
 import { sbAdmin } from "@/lib/avisos-servidor";
 
 export async function enviarInvitacionesTorneo(torneoId: string, sitio: string) {
-  const rt = await sbAdmin(`/rest/v1/torneos?id=eq.${torneoId}&select=nombre,organizacion,creado_por`);
-  const torneo = ((await rt.json().catch(() => [])) as { nombre: string; organizacion: string | null; creado_por: string }[])[0];
+  const rt = await sbAdmin(`/rest/v1/torneos?id=eq.${torneoId}&select=nombre,organizacion,creado_por,deporte`);
+  const torneo = ((await rt.json().catch(() => [])) as { nombre: string; organizacion: string | null; creado_por: string; deporte: string }[])[0];
   if (!torneo) return { enviados: 0, fallidos: 0 };
 
   const ru = await sbAdmin(`/auth/v1/admin/users/${torneo.creado_por}`);
@@ -26,6 +26,7 @@ export async function enviarInvitacionesTorneo(torneoId: string, sitio: string) 
       nombreJugador: j.nombre,
       nombreTorneo: torneo.nombre,
       organizacion: torneo.organizacion,
+      deporte: torneo.deporte,
       organizador,
       correo: j.correo,
       urlTorneo: `${sitio}/torneos/${torneoId}`,

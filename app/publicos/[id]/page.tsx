@@ -9,6 +9,7 @@ import Cargando from "@/app/components/cargando";
 import { useConfirmar } from "@/app/components/confirmar";
 import { llamarApi } from "@/app/torneos/[id]/api";
 import { NOMBRE_TIPO, nombreProvincia, type TorneoPublico } from "@/lib/provincias";
+import { reglas, textoFormato } from "@/lib/deportes";
 
 export default function Page() {
   return (
@@ -78,8 +79,9 @@ function Contenido() {
   const datos: [string, string][] = [
     ["Dónde", [t.lugar, t.municipio, nombreProvincia(t.provincia)].filter(Boolean).join(", ") + (t.km ? ` (≈ ${t.km} km)` : "")],
     ["Organiza", [t.organizador, t.organizacion].filter(Boolean).join(" · ") || "—"],
+    ["Deporte", reglas(t.deporte).nombre],
     ["Formato", `${NOMBRE_TIPO[t.tipo]}${t.modalidad === "dobles" ? " · Dobles" : ""}`],
-    ["Partidos", `Al mejor de ${t.sets_por_partido} ${t.sets_por_partido === 1 ? "set" : "sets"}, a ${t.juegos_por_set} juegos`],
+    ["Partidos", textoFormato(t.deporte, t.sets_por_partido, t.juegos_por_set)],
     ["Empieza", t.fecha_inicio ? new Date(`${t.fecha_inicio}T00:00:00`).toLocaleDateString("es-ES", { day: "numeric", month: "long" }) : "Sin fecha"],
     ["Plazas", t.plazas_max ? `${t.inscritos} de ${t.plazas_max}` : `${t.inscritos} apuntados (sin límite)`],
   ];

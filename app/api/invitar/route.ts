@@ -83,8 +83,8 @@ export async function POST(request: Request) {
   }
 
   // 2. ¿Es el organizador de este torneo?
-  const rt = await sb(`/rest/v1/torneos?id=eq.${encodeURIComponent(torneoId)}&select=nombre,creado_por,organizacion,estado`, token);
-  const torneos = (await rt.json()) as { nombre: string; creado_por: string; organizacion: string | null; estado: string }[];
+  const rt = await sb(`/rest/v1/torneos?id=eq.${encodeURIComponent(torneoId)}&select=nombre,creado_por,organizacion,estado,deporte`, token);
+  const torneos = (await rt.json()) as { nombre: string; creado_por: string; organizacion: string | null; estado: string; deporte: string }[];
   const torneo = torneos?.[0];
   if (!torneo || torneo.creado_por !== usuario.id) {
     return json({ error: "Solo el organizador puede invitar jugadores." }, 403);
@@ -166,6 +166,7 @@ export async function POST(request: Request) {
     nombreJugador: (nombre as string).trim(),
     nombreTorneo: torneo.nombre,
     organizacion: torneo.organizacion,
+    deporte: torneo.deporte,
     organizador: usuario.email ?? "El organizador",
     correo: v.correo,
     urlTorneo: `${sitio}/torneos/${torneoId}`,

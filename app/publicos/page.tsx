@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/use-user";
 import Cargando from "@/app/components/cargando";
 import { NOMBRE_TIPO, PROVINCIAS, nombreProvincia, type TorneoPublico } from "@/lib/provincias";
+import { reglas } from "@/lib/deportes";
 
 const RADIOS = [
   { km: 0, texto: "Mi provincia" },
@@ -144,6 +145,7 @@ export default function TorneosPublicos() {
               {t.km !== null && <span className="pildora whitespace-nowrap bg-[#EFE5D6] font-semibold text-suave">{t.km === 0 ? "Tu provincia" : `≈ ${t.km} km`}</span>}
             </span>
             <span className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+              <span className="rounded-full bg-[#EFE5D6] px-2.5 py-1 text-suave">{reglas(t.deporte).nombre}</span>
               <span className="rounded-full bg-[#EFE5D6] px-2.5 py-1 text-suave">{NOMBRE_TIPO[t.tipo]}</span>
               {t.modalidad === "dobles" && <span className="rounded-full bg-[#EFE5D6] px-2.5 py-1 text-suave">Dobles</span>}
               <span className="rounded-full bg-lima px-2.5 py-1 text-bosque">{t.inscritos}{t.plazas_max ? ` / ${t.plazas_max}` : ""} jugadores</span>

@@ -4,7 +4,7 @@ import type { FilaClasificacion } from "./tipos";
 const signo = (n: number) => (n > 0 ? `+${n}` : n);
 
 // Tabla de la liga. «recienCambiados» resalta un momento las filas que acaban de moverse en directo.
-export default function Clasificacion({ tabla, recienCambiados }: { tabla: FilaClasificacion[]; recienCambiados: Set<string> }) {
+export default function Clasificacion({ tabla, recienCambiados, unidad }: { unidad: "juegos" | "puntos"; tabla: FilaClasificacion[]; recienCambiados: Set<string> }) {
   return (
     <div className="tarjeta overflow-x-auto py-2">
       <table className="w-full text-left text-sm">
@@ -17,7 +17,7 @@ export default function Clasificacion({ tabla, recienCambiados }: { tabla: FilaC
             <th className="py-2 pr-3 text-xs font-normal text-suave" title="Perdidos">P</th>
             <th className="py-2 pr-3 text-xs font-normal text-suave">Pts</th>
             <th className="py-2 pr-3 text-xs font-normal text-suave" title="Diferencia de sets">Sets</th>
-            <th className="py-2 text-xs font-normal text-suave" title="Diferencia de juegos">Juegos</th>
+            <th className="py-2 text-xs font-normal text-suave" title={`Diferencia de ${unidad}`}>{unidad === "juegos" ? "Juegos" : "Tantos"}</th>
           </tr>
         </thead>
         <tbody>
