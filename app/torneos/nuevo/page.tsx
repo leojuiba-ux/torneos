@@ -141,7 +141,7 @@ export default function NuevoTorneoPage() {
   if (puedeCrear === null) return <Cargando />;
 
   return (
-    <main className="mx-auto w-full max-w-md p-6">
+    <main className="mx-auto w-full max-w-md p-6 lg:max-w-4xl">
       <Link href="/" className="enlace-volver">Mis torneos</Link>
       <h1 className="titulo-1 mb-4 mt-2">Nuevo torneo</h1>
       {gratis && <div className="mb-4"><AvisoLanzamiento /></div>}
@@ -161,7 +161,7 @@ export default function NuevoTorneoPage() {
         </p>
       )}
 
-      <form onSubmit={crear} className="flex flex-col gap-4">
+      <form onSubmit={crear} className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-6">
         <label className="etiqueta">
           Nombre
           <input
@@ -203,7 +203,7 @@ export default function NuevoTorneoPage() {
           </select>
         </label>
 
-        <fieldset className="flex flex-col gap-2">
+        <fieldset className="flex flex-col gap-2 lg:col-span-2">
           <legend className="etiqueta mb-1">Quién puede entrar</legend>
           <div className="grid gap-2.5 sm:grid-cols-2">
             {(
@@ -224,7 +224,7 @@ export default function NuevoTorneoPage() {
         </fieldset>
 
         {publico && (
-          <div className="flex flex-col gap-3 rounded-[14px] bg-[#FBF1E3] p-4">
+          <div className="flex flex-col gap-3 rounded-[14px] bg-[#FBF1E3] p-4 lg:col-span-2">
             <label className="etiqueta">
               Provincia del torneo
               <select required value={provincia} onChange={(e) => setProvincia(e.target.value)} className="campo">
@@ -268,7 +268,7 @@ export default function NuevoTorneoPage() {
           </div>
         )}
 
-        <fieldset className="flex flex-col gap-2">
+        <fieldset className="flex flex-col gap-2 lg:col-span-2">
           <legend className="etiqueta mb-1">Modalidad</legend>
           <div className="grid gap-2.5 sm:grid-cols-2">
             {(
@@ -305,9 +305,9 @@ export default function NuevoTorneoPage() {
           )}
         </fieldset>
 
-        <fieldset className="flex flex-col gap-2">
+        <fieldset className="flex flex-col gap-2 lg:col-span-2">
           <legend className="etiqueta mb-1">Tipo de torneo</legend>
-          <div className="grid gap-2.5 sm:grid-cols-2">
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {(
               [
                 ["liga", "Liga", "Todos juegan contra todos. Gana quien suma más puntos."],
@@ -339,7 +339,7 @@ export default function NuevoTorneoPage() {
         </fieldset>
 
         {tipo !== "liga" && (
-          <div className="flex flex-col gap-3 rounded-[14px] bg-[#FBF1E3] p-4">
+          <div className="flex flex-col gap-3 rounded-[14px] bg-[#FBF1E3] p-4 lg:col-span-2">
             <fieldset className="flex flex-col gap-2">
               <legend className="etiqueta mb-1">Orden de los emparejamientos</legend>
               <label className="flex items-center gap-2 text-sm">
@@ -401,11 +401,11 @@ export default function NuevoTorneoPage() {
           />
         </label>
 
-        <button disabled={guardando} className="btn-primario">
+        <button disabled={guardando} className="btn-primario lg:col-span-2">
           {guardando ? "Creando…" : (puedeCrear && !sinCupo) || gratis ? "Crear torneo" : "Crear borrador"}
         </button>
-        <p className="text-xs text-suave">El tipo no se puede cambiar una vez creado el torneo.</p>
-        {error && <p className="text-sm text-arcilla-oscura">{error}</p>}
+        <p className="text-xs text-suave lg:col-span-2">El tipo no se puede cambiar una vez creado el torneo.</p>
+        {error && <p className="text-sm text-arcilla-oscura lg:col-span-2">{error}</p>}
       </form>
     </main>
   );

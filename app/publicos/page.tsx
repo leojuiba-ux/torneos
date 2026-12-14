@@ -57,7 +57,7 @@ export default function TorneosPublicos() {
   if (loading) return <Cargando />;
   if (!user)
     return (
-      <main className="mx-auto max-w-2xl p-6">
+      <main className="mx-auto max-w-2xl lg:max-w-6xl p-6">
         <p className="mb-4">Entra para ver los torneos públicos.</p>
         <Link href="/login" className="btn-primario">Entrar</Link>
       </main>
@@ -70,7 +70,7 @@ export default function TorneosPublicos() {
   });
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-3.5 p-6">
+    <main className="mx-auto flex w-full max-w-2xl lg:max-w-6xl flex-col gap-3.5 p-6">
       <h1 className="titulo-1">Torneos públicos</h1>
 
       <section className="tarjeta flex flex-col gap-3">
@@ -128,6 +128,8 @@ export default function TorneosPublicos() {
           <Link href="/torneos/nuevo" className="btn-primario mt-3">Crear torneo</Link>
         </div>
       )}
+      {visibles.length > 0 && (
+      <div className="flex flex-col gap-3.5 lg:grid lg:grid-cols-3 lg:items-start">
       {visibles.map((t) => {
         const lleno = t.plazas_max !== null && t.inscritos >= t.plazas_max;
         const etiqueta = t.soy_organizador ? "Lo organizas" : t.mi_estado === "dentro" ? "Estás dentro" : t.mi_estado === "pendiente" ? "Solicitud enviada" : lleno ? "Completo" : null;
@@ -154,6 +156,8 @@ export default function TorneosPublicos() {
           </Link>
         );
       })}
+      </div>
+      )}
     </main>
   );
 }

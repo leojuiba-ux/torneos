@@ -7,7 +7,7 @@ export default function PoliticaPage() {
   const h = "titulo-3 mt-2";
   const p = "text-sm leading-relaxed";
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-3 p-6">
+    <main className="mx-auto flex max-w-2xl lg:max-w-3xl flex-col gap-3 p-6">
       <Link href="/" className="enlace-volver">Rondia</Link>
       <h1 className="titulo-1">Política de privacidad</h1>
       <p className="text-xs text-suave">Versión 2026-12.</p>

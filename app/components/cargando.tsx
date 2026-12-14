@@ -22,5 +22,5 @@ export default function Cargando({ texto = "Cargando…", enLinea = false }: { t
     </div>
   );
   if (enLinea) return contenido;
-  return <main className="mx-auto w-full max-w-2xl p-6">{contenido}</main>;
+  return <main className="mx-auto w-full max-w-2xl lg:max-w-6xl p-6">{contenido}</main>;
 }

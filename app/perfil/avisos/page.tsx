@@ -54,7 +54,7 @@ export default function AvisosPage() {
   if (loading) return <Cargando />;
   if (!user)
     return (
-      <main className="mx-auto max-w-2xl p-6">
+      <main className="mx-auto max-w-2xl lg:max-w-5xl p-6">
         <p className="mb-4">Entra para cambiar tus avisos.</p>
         <Link href="/login" className="btn-primario">Entrar</Link>
       </main>
@@ -67,7 +67,7 @@ export default function AvisosPage() {
   ];
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
+    <main className="mx-auto flex max-w-2xl lg:max-w-5xl flex-col gap-4 p-6">
       <Link href="/perfil" className="enlace-volver">Cuenta</Link>
       <h1 className="titulo-1">Avisos</h1>
       <p className="text-sm leading-relaxed text-suave">
@@ -75,6 +75,8 @@ export default function AvisosPage() {
         para los correos y para las notificaciones del móvil.
       </p>
 
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+      <div className="flex flex-col gap-4">
       <NotificacionesMovil />
 
       <div className="tarjeta flex flex-col gap-3.5">
@@ -92,6 +94,8 @@ export default function AvisosPage() {
       </div>
       {error && <p className="caja-aviso text-sm">{error}</p>}
 
+      </div>
+      <div className="flex flex-col gap-4">
       <div className="tarjeta flex flex-col gap-1.5 bg-[#FBF1E3]">
         <span className="text-[13px] font-semibold">Todo viene activado</span>
         <span className="text-[13px] leading-relaxed text-suave">
@@ -102,6 +106,8 @@ export default function AvisosPage() {
       <p className="text-xs leading-relaxed text-suave">
         Los correos de entrada (el código para acceder) y la invitación a un torneo no se pueden apagar: son necesarios para usar Rondia.
       </p>
+      </div>
+      </div>
     </main>
   );
 }

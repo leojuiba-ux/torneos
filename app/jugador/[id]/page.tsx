@@ -33,14 +33,14 @@ function Contenido() {
   if (loading) return <Cargando />;
   if (!user)
     return (
-      <main className="mx-auto max-w-2xl p-6">
+      <main className="mx-auto max-w-2xl lg:max-w-5xl p-6">
         <p className="mb-4">Entra para ver este perfil.</p>
         <Link href="/login" className="btn-primario">Entrar</Link>
       </main>
     );
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
+    <main className="mx-auto flex max-w-2xl lg:max-w-5xl flex-col gap-4 p-6">
       <button type="button" onClick={() => router.back()} className="enlace-volver">Volver</button>
       {perfil === null ? <Cargando enLinea /> : perfil.disponible ? <PerfilVista perfil={perfil} /> : <PerfilPrivado />}
       {id && perfil?.disponible && !perfil.es_yo && <PermisoOrganizador jugadorId={id} nombre={perfil.nombre ?? ""} />}

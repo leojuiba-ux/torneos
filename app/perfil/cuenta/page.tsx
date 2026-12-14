@@ -100,7 +100,7 @@ export default function CuentaPage() {
   if (loading) return <Cargando />;
   if (!user)
     return (
-      <main className="mx-auto max-w-2xl p-6">
+      <main className="mx-auto max-w-2xl lg:max-w-5xl p-6">
         <Link href="/login" className="btn-primario">Entrar</Link>
       </main>
     );
@@ -108,10 +108,12 @@ export default function CuentaPage() {
   const ayuda = "text-xs font-normal text-suave";
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
+    <main className="mx-auto flex max-w-2xl lg:max-w-5xl flex-col gap-4 p-6">
       <Link href="/perfil" className="enlace-volver">Cuenta</Link>
       <h1 className="titulo-1">Mi cuenta</h1>
 
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+      <div className="flex flex-col gap-4">
       <form onSubmit={guardar} className="flex flex-col gap-4">
         <label className="etiqueta">
           Nombre
@@ -170,6 +172,8 @@ export default function CuentaPage() {
         )}
       </form>
 
+      </div>
+      <div className="flex flex-col gap-4">
       <MisFavoritos />
       <CompartirPerfil />
 
@@ -202,6 +206,8 @@ export default function CuentaPage() {
           {borrando ? "Borrando…" : "Borrar mi cuenta"}
         </button>
         {errorBorrar && <p className="caja-aviso text-sm">{errorBorrar}</p>}
+      </div>
+      </div>
       </div>
     </main>
   );

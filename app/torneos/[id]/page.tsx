@@ -137,7 +137,7 @@ function TorneoContenido() {
 
   if (!user) {
     return (
-      <main className="mx-auto max-w-2xl p-6">
+      <main className="mx-auto max-w-2xl lg:max-w-6xl p-6">
         <p className="mb-4">Entra para ver este torneo.</p>
         <Link href="/login" className="btn-primario">
           Entrar
@@ -150,7 +150,7 @@ function TorneoContenido() {
 
   if (estado === "error") {
     return (
-      <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
+      <main className="mx-auto flex max-w-2xl lg:max-w-6xl flex-col gap-4 p-6">
         <Link href="/" className="enlace-volver">Mis torneos</Link>
         <p className="caja-aviso text-sm">No hemos podido cargar el torneo. Comprueba tu conexión.</p>
         <button type="button" onClick={() => { setEstado("cargando"); cargar(); }} className="btn-primario self-start">
@@ -162,7 +162,7 @@ function TorneoContenido() {
 
   if (estado === "no-encontrado" || !torneo) {
     return (
-      <main className="mx-auto max-w-2xl p-6">
+      <main className="mx-auto max-w-2xl lg:max-w-6xl p-6">
         <Link href="/" className="enlace-volver">Mis torneos</Link>
         <p className="mt-4">No encontramos este torneo, o no tienes acceso a él.</p>
       </main>
@@ -197,7 +197,7 @@ function TorneoContenido() {
   );
 
   return (
-    <main className="mx-auto max-w-2xl p-6">
+    <main className="mx-auto max-w-2xl lg:max-w-6xl p-6">
       <Link href="/" className="enlace-volver">Mis torneos</Link>
       <div className="hero mb-6 mt-3">
         {torneo.logo_url && (
@@ -255,6 +255,8 @@ function TorneoContenido() {
         </p>
       )}
 
+      <div className={calendarioGenerado ? "lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-8" : ""}>
+      <div>
       {calendarioGenerado && esGrupos && (
         <FaseGrupos
           torneo={torneo}
@@ -294,7 +296,7 @@ function TorneoContenido() {
             </section>
             <section className="mb-8">
               <h2 className="titulo-2 mb-2">Partidos</h2>
-              <ul className="flex flex-col gap-3">
+              <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start">
                 {partidos.map((p) => {
                   const esMio = miTitular !== null && (p.jugador_a_id === miTitular || p.jugador_b_id === miTitular);
                   return (
@@ -313,7 +315,8 @@ function TorneoContenido() {
             </section>
           </>
         ))}
-
+      </div>
+      <div>
       <Jugadores
         torneo={torneo}
         participantes={participantes}
@@ -329,6 +332,8 @@ function TorneoContenido() {
       )}
 
       {esOrganizador && torneo.estado === "activo" && <ZonaPeligro torneo={torneo} alCambiar={cargar} />}
+      </div>
+      </div>
     </main>
   );
 }

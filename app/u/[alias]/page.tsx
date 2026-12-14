@@ -26,7 +26,7 @@ function Contenido() {
   }, [alias]);
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
+    <main className="mx-auto flex max-w-2xl lg:max-w-5xl flex-col gap-4 p-6">
       <Link href="/" className="enlace-volver">Rondia</Link>
       {perfil === null ? <Cargando enLinea /> : perfil.disponible ? <PerfilVista perfil={perfil} /> : <PerfilPrivado />}
     </main>

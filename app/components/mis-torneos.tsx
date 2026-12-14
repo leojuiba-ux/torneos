@@ -86,7 +86,7 @@ export default function MisTorneos({ userId }: { userId: string }) {
     });
   }, [userId]);
 
-  if (error) return <main className="mx-auto max-w-2xl p-6"><p className="caja-aviso text-sm">{error}</p></main>;
+  if (error) return <main className="mx-auto max-w-2xl lg:max-w-6xl p-6"><p className="caja-aviso text-sm">{error}</p></main>;
   if (!datos) return <Cargando />;
 
   const { torneos: todos, participantes, partidos, filas, yo, miembros } = datos;
@@ -237,6 +237,7 @@ export default function MisTorneos({ userId }: { userId: string }) {
         <p className="text-[13px] leading-snug text-suave">
           Torneos que aún no has pagado. Cuando los actives podrás generar el calendario e invitar a los jugadores.
         </p>
+        <div className="flex flex-col gap-2.5 lg:grid lg:grid-cols-3">
         {borradores.map((t) => {
           const n = participantes.filter((p) => p.torneo_id === t.id).length;
           return (
@@ -254,13 +255,14 @@ export default function MisTorneos({ userId }: { userId: string }) {
             </Link>
           );
         })}
+        </div>
       </section>
     ) : null;
   const etiqueta = "mb-[-4px] mt-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-suave";
 
   if (torneos.length === 0) {
     return (
-      <main className="mx-auto flex max-w-2xl flex-col gap-3.5 p-6">
+      <main className="mx-auto flex max-w-2xl lg:max-w-6xl flex-col gap-3.5 p-6">
         <div className="flex flex-col gap-1">
           <h1 className="titulo-1 !text-[40px]">Mis torneos</h1>
           <p className="text-sm text-suave">Todavía no tienes ninguno</p>
@@ -283,7 +285,7 @@ export default function MisTorneos({ userId }: { userId: string }) {
 
   const nT = activosLista.length;
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-3.5 p-6">
+    <main className="mx-auto flex max-w-2xl lg:max-w-6xl flex-col gap-3.5 p-6">
       <div className="flex flex-col gap-1">
         <h1 className="titulo-1 !text-[40px]">Mis torneos</h1>
         <p className="text-sm text-suave">
@@ -293,7 +295,7 @@ export default function MisTorneos({ userId }: { userId: string }) {
       </div>
 
       {permisos && (
-        <Link href="/torneos/nuevo" className="btn-primario flex items-center justify-center gap-2 !py-3.5">
+        <Link href="/torneos/nuevo" className="btn-primario flex items-center justify-center gap-2 !py-3.5 lg:self-start lg:!px-10">
           <span className="text-2xl leading-none" aria-hidden>+</span> Crear torneo
         </Link>
       )}
@@ -304,7 +306,7 @@ export default function MisTorneos({ userId }: { userId: string }) {
       )}
 
       {proximoGlobal && (
-        <div className="flex flex-col gap-2 rounded-[14px] bg-bosque p-4 text-arena">
+        <div className="flex flex-col gap-2 rounded-[14px] bg-bosque p-4 text-arena lg:p-6">
           <span className="text-xs font-semibold uppercase tracking-[0.12em] text-lima">Te toca jugar</span>
           <span className="font-display text-[26px] font-bold uppercase leading-[1.05]">vs {proximoGlobal.rival}</span>
           <span className="text-sm text-[#E8EFD8]">
@@ -319,16 +321,16 @@ export default function MisTorneos({ userId }: { userId: string }) {
       )}
 
       {organizo.length > 0 && <h2 className={etiqueta}>Organizo</h2>}
-      {organizo.map((t) => renderTarjeta(t))}
+      {organizo.length > 0 && <div className="flex flex-col gap-3.5 lg:grid lg:grid-cols-3 lg:items-start">{organizo.map((t) => renderTarjeta(t))}</div>}
       {juego.length > 0 && <h2 className={etiqueta}>Juego</h2>}
-      {juego.map((t) => renderTarjeta(t))}
+      {juego.length > 0 && <div className="flex flex-col gap-3.5 lg:grid lg:grid-cols-3 lg:items-start">{juego.map((t) => renderTarjeta(t))}</div>}
 
       {cancelados.length > 0 && (
         <>
           <button type="button" onClick={() => setVerCancelados(!verCancelados)} className="self-start text-sm font-semibold text-suave underline">
             {verCancelados ? "Ocultar cancelados" : `Ver cancelados (${cancelados.length})`}
           </button>
-          {verCancelados && cancelados.map((t) => renderTarjeta(t))}
+          {verCancelados && <div className="flex flex-col gap-3.5 lg:grid lg:grid-cols-3 lg:items-start">{cancelados.map((t) => renderTarjeta(t))}</div>}
         </>
       )}
       {bloqueBorradores}

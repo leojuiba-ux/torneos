@@ -46,19 +46,19 @@ export default function Pestanas() {
   return (
     <>
       {/* Hueco para que la barra no tape el final de la página. */}
-      <div aria-hidden="true" className="h-[calc(4.75rem+env(safe-area-inset-bottom))] shrink-0" />
+      <div aria-hidden="true" className="h-[calc(4.75rem+env(safe-area-inset-bottom))] shrink-0 lg:hidden" />
       <nav
         aria-label="Secciones principales"
-        className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-2xl rounded-t-[20px] border border-b-0 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgba(20,48,31,0.10)]"
+        className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-2xl rounded-t-[20px] border border-b-0 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgba(20,48,31,0.10)] lg:absolute lg:bottom-auto lg:left-auto lg:right-[max(1.5rem,calc(50%-34.5rem))] lg:top-0 lg:m-0 lg:w-[34rem] lg:border-0 lg:bg-transparent lg:shadow-none"
       >
-        <ul className="grid grid-cols-5 px-2 pb-1.5 pt-2">
+        <ul className="grid grid-cols-5 px-2 pb-1.5 pt-2 lg:flex lg:justify-end lg:gap-1 lg:px-0 lg:py-2.5">
           {PESTANAS.map((p) => {
             const activa = p.activa(pathname);
             return (
               <li key={p.href}>
-                <Link href={p.href} aria-current={activa ? "page" : undefined} className="group flex flex-col items-center gap-1">
+                <Link href={p.href} aria-current={activa ? "page" : undefined} className="group flex flex-col items-center gap-1 lg:flex-row lg:gap-0.5">
                   <span
-                    className={`flex h-8 w-12 items-center justify-center rounded-full transition-colors ${
+                    className={`flex h-8 w-12 lg:w-9 items-center justify-center rounded-full transition-colors ${
                       activa ? "bg-bosque text-lima" : "text-suave group-hover:bg-arena group-hover:text-bosque"
                     }`}
                   >
