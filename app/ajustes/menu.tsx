@@ -34,7 +34,7 @@ export default function MenuAjustes({ children }: { children: React.ReactNode })
   const actual = esIndice ? "como-funciona" : pathname.split("/")[2];
 
   return (
-    <main className="mx-auto w-full max-w-2xl p-6">
+    <main className="mx-auto w-full max-w-2xl lg:max-w-6xl p-6">
       <h1 className="titulo-1 mb-5">Ajustes</h1>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-8">
         <nav aria-label="Temas de ajustes" className={`${esIndice ? "flex" : "hidden"} w-full flex-col gap-5 sm:sticky sm:top-4 sm:flex sm:w-52 sm:shrink-0 sm:gap-4`}>
@@ -53,7 +53,7 @@ export default function MenuAjustes({ children }: { children: React.ReactNode })
                         activo
                           ? "text-bosque hover:bg-white sm:bg-bosque sm:text-white sm:hover:bg-bosque"
                           : "text-bosque hover:bg-white"
-                      } ${esIndice ? "border border-borde bg-white/60 sm:border-0 sm:bg-transparent" : ""}`}
+                      } ${esIndice ? "border border-borde bg-white/60 sm:border-0 sm:bg-transparent" : ""} ${activo ? "lg:!bg-bosque" : ""}`}
                     >
                       <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-lima/60 text-bosque sm:h-5 sm:w-5 sm:bg-transparent ${activo ? "sm:text-lima" : ""}`}>
                         <Icono nombre={t.icono} />

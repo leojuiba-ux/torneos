@@ -84,7 +84,7 @@ export default function MiPerfilPage() {
   if (loading) return <Cargando />;
   if (!user)
     return (
-      <main className="mx-auto max-w-2xl p-6">
+      <main className="mx-auto max-w-2xl lg:max-w-5xl p-6">
         <p className="mb-4">Entra para ver tu perfil.</p>
         <Link href="/login" className="btn-primario">Entrar</Link>
       </main>
@@ -96,7 +96,7 @@ export default function MiPerfilPage() {
     : "";
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
+    <main className="mx-auto flex max-w-2xl lg:max-w-5xl flex-col gap-4 p-6">
       {perfil.politica_aceptada === false && (
         <div className="tarjeta flex flex-col gap-2.5 bg-[#FBF1E3]">
           <h2 className="titulo-3">Falta un paso</h2>
@@ -111,6 +111,7 @@ export default function MiPerfilPage() {
         </div>
       )}
 
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
       <section className="hero flex flex-col items-center gap-3 text-center">
         <Avatar url={perfil.foto_url} nombre={perfil.nombre} tam={112} />
         <div className="flex flex-wrap justify-center gap-2">
@@ -131,6 +132,7 @@ export default function MiPerfilPage() {
         {error && <p className="caja-aviso text-sm text-tinta">{error}</p>}
       </section>
 
+      <div className="flex flex-col gap-4">
       <RolCuenta />
 
       <nav aria-label="Tu cuenta" className="tarjeta flex flex-col divide-y !py-1">
@@ -145,6 +147,8 @@ export default function MiPerfilPage() {
       </nav>
 
       <button type="button" onClick={cerrarSesion} className="btn-peligro self-center">Cerrar sesión</button>
+      </div>
+      </div>
 
       {archivo && <EditorFoto archivo={archivo} alCancelar={() => setArchivo(null)} alGuardar={subir} />}
     </main>

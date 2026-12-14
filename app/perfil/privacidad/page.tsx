@@ -56,7 +56,7 @@ export default function PrivacidadPage() {
   if (loading) return <Cargando />;
   if (!user)
     return (
-      <main className="mx-auto max-w-2xl p-6">
+      <main className="mx-auto max-w-2xl lg:max-w-5xl p-6">
         <Link href="/login" className="btn-primario">Entrar</Link>
       </main>
     );
@@ -65,7 +65,7 @@ export default function PrivacidadPage() {
   const visto = vista(p, quien);
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
+    <main className="mx-auto flex max-w-2xl lg:max-w-5xl flex-col gap-4 p-6">
       <Link href="/perfil" className="enlace-volver">Cuenta</Link>
       <h1 className="titulo-1">Privacidad</h1>
       <p className="text-sm leading-relaxed text-suave">
@@ -73,6 +73,7 @@ export default function PrivacidadPage() {
         al organizador que te invita a su torneo.
       </p>
 
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
       <div className="tarjeta flex flex-col gap-3.5">
         {BLOQUES.map((b) => (
           <div key={b.clave} className="flex flex-col gap-1">
@@ -95,6 +96,7 @@ export default function PrivacidadPage() {
         {error && <p className="caja-aviso text-sm">{error}</p>}
       </div>
 
+      <div className="flex flex-col gap-4">
       <div className="tarjeta flex flex-col gap-2">
         <span className="text-sm font-semibold">Las tres opciones</span>
         <span className="text-[13px] leading-relaxed text-suave">
@@ -131,6 +133,8 @@ export default function PrivacidadPage() {
         Aunque tu perfil sea privado, en la clasificación de un torneo tus compañeros siempre verán tu nombre y los
         resultados de ese torneo. Es parte de jugar una liga.
       </p>
+      </div>
+      </div>
     </main>
   );
 }

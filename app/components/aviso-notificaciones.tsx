@@ -30,7 +30,7 @@ export default function AvisoNotificaciones() {
   if (cerrado || instalacion !== "app" || estado !== "apagadas") return null;
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-6 pt-6">
+    <div className="mx-auto w-full max-w-2xl lg:max-w-6xl px-6 pt-6">
       <div className="hero flex items-center gap-3 p-3.5">
         <IconoApp tam={44} />
         <div className="flex min-w-0 flex-1 flex-col">

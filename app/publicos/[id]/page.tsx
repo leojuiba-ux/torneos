@@ -60,7 +60,7 @@ function Contenido() {
   if (loading) return <Cargando />;
   if (!user)
     return (
-      <main className="mx-auto max-w-2xl p-6">
+      <main className="mx-auto max-w-2xl lg:max-w-5xl p-6">
         <p className="mb-4">Entra para ver este torneo.</p>
         <Link href="/login" className="btn-primario">Entrar</Link>
       </main>
@@ -69,7 +69,7 @@ function Contenido() {
 
   if (t === null)
     return (
-      <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
+      <main className="mx-auto flex max-w-2xl lg:max-w-5xl flex-col gap-4 p-6">
         <Link href="/publicos" className="enlace-volver">Públicos</Link>
         <p>Este torneo no existe o ya no es público.</p>
       </main>
@@ -87,12 +87,13 @@ function Contenido() {
   ];
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
+    <main className="mx-auto flex max-w-2xl lg:max-w-5xl flex-col gap-4 p-6">
       <Link href="/publicos" className="enlace-volver">Públicos</Link>
       <div className="hero">
         <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-lima">Torneo público</p>
         <h1 className="titulo-hero">{t.nombre}</h1>
       </div>
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
       <dl className="tarjeta flex flex-col divide-y !py-1">
         {datos.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4 py-2.5 text-sm">
@@ -101,7 +102,7 @@ function Contenido() {
           </div>
         ))}
       </dl>
-
+      <div className="flex flex-col gap-4">
       {t.soy_organizador || t.mi_estado === "dentro" ? (
         <Link href={`/torneos/${t.id}`} className="btn-verde">{t.soy_organizador ? "Gestionar torneo" : "Ver el torneo"}</Link>
       ) : t.mi_estado === "pendiente" ? (
@@ -126,6 +127,8 @@ function Contenido() {
         Rondia no comprueba la identidad de nadie.{" "}
         <a href={`mailto:info@gorondia.com?subject=Denunciar torneo ${t.id}`} className="font-semibold underline">Denunciar este torneo</a>
       </p>
+      </div>
+      </div>
     </main>
   );
 }

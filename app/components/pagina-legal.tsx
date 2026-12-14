@@ -3,7 +3,7 @@ import Link from "next/link";
 // Marco común de las páginas legales: título, fecha y secciones con el mismo estilo.
 export function PaginaLegal({ titulo, aviso, children }: { titulo: string; aviso?: string; children: React.ReactNode }) {
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-3 p-6">
+    <main className="mx-auto flex max-w-2xl lg:max-w-3xl flex-col gap-3 p-6">
       <Link href="/" className="enlace-volver">Rondia</Link>
       <h1 className="titulo-1">{titulo}</h1>
       {aviso && <p className="text-xs text-suave">{aviso}</p>}

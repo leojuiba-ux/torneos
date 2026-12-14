@@ -19,7 +19,7 @@ export default function EstadisticasPage() {
   if (loading) return <Cargando />;
   if (!user)
     return (
-      <main className="mx-auto max-w-2xl p-6">
+      <main className="mx-auto max-w-2xl lg:max-w-5xl p-6">
         <p className="mb-4">Entra para ver tus estadísticas.</p>
         <Link href="/login" className="btn-primario">Entrar</Link>
       </main>
@@ -27,7 +27,7 @@ export default function EstadisticasPage() {
   if (!perfil) return <Cargando />;
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-4 p-6">
+    <main className="mx-auto flex max-w-2xl lg:max-w-5xl flex-col gap-4 p-6">
       <Link href="/perfil" className="enlace-volver">Cuenta</Link>
       <h1 className="titulo-1">Estadísticas</h1>
       <PerfilVista perfil={perfil} sinCabecera />

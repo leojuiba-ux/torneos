@@ -10,8 +10,9 @@ import Cargando from "@/app/components/cargando";
 
 function Landing() {
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <div className="hero mb-6 flex flex-col gap-3 p-6">
+    <main className="mx-auto max-w-2xl p-6 lg:grid lg:max-w-6xl lg:grid-cols-2 lg:items-start lg:gap-10 lg:py-12">
+      <div>
+      <div className="hero mb-6 flex flex-col gap-3 p-6 lg:p-10">
         <p className="text-xs font-semibold uppercase tracking-widest text-lima">Round It</p>
         <h1 className="titulo-hero">Tu liga, sin perseguir a nadie</h1>
         <p className="text-base leading-relaxed">
@@ -21,6 +22,7 @@ function Landing() {
       <Link href="/login" className="btn-primario mb-6 block">
         Entrar
       </Link>
+      </div>
       <PortadaPestanas />
     </main>
   );

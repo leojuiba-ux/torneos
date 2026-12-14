@@ -28,7 +28,7 @@ function Ubicacion({ jugadorId }: { jugadorId: string }) {
   useEffect(() => {
     supabase.rpc("ubicacion_visible", { p_jugador: jugadorId }).then(({ data }) => setTexto((data as string | null) ?? null));
   }, [jugadorId]);
-  return texto ? <p className="tarjeta text-sm"><span className="text-suave">Juega en</span> <strong>{texto}</strong></p> : null;
+  return texto ? <p className="tarjeta text-sm lg:col-span-2"><span className="text-suave">Juega en</span> <strong>{texto}</strong></p> : null;
 }
 
 function fechaCorta(iso: string | null) {
@@ -45,9 +45,9 @@ export default function PerfilVista({ perfil, sinCabecera = false }: { perfil: P
   const r = perfil.resumen;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start">
       {!sinCabecera && (
-        <div className="hero flex items-center gap-4">
+        <div className="hero flex items-center gap-4 lg:col-span-2">
           <Avatar url={perfil.foto_url} nombre={perfil.nombre} tam={72} />
           <div className="min-w-0">
             {perfil.alias && (
