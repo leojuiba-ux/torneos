@@ -1,3 +1,5 @@
+import type { Premio } from "@/lib/premios";
+
 // Tipos de datos de la página del torneo (lo que llega de Supabase).
 export type Torneo = {
   id: string;
@@ -24,6 +26,7 @@ export type Torneo = {
   provincia: string | null;
   plazas_max: number | null;
   inscripciones_cerradas_en: string | null;
+  premios: Premio[] | null;
 };
 export type Participante = {
   jugador_id: string;
