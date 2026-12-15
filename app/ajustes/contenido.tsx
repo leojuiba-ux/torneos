@@ -3,6 +3,7 @@ import Link from "next/link";
 import { RolCuenta } from "@/app/components/rol-cuenta";
 import InstalarApp from "@/app/components/instalar-app";
 import { AvisoLanzamiento, InterruptorLanzamiento } from "@/app/components/lanzamiento";
+import { TarjetasPlanes } from "@/app/components/planes";
 
 const parrafo = "text-sm leading-relaxed";
 
@@ -83,6 +84,10 @@ export function Torneos() {
       <p className={`${parrafo} text-suave`}>
         El pago cubre el tramo de jugadores que elegiste. Quien crea el torneo es su organizador: lo gestiona después como cualquier otro.
       </p>
+      <p className={parrafo}>
+        ¿Creas torneos a menudo? Con un plan anual (Suplente, Titular o Crack) sale más barato:{" "}
+        <Link href="/ajustes/planes" className="font-semibold text-bosque underline">ver los planes</Link>.
+      </p>
     </>
   );
 }
@@ -92,34 +97,29 @@ export function Planes() {
     <>
       <Titulo>Planes</Titulo>
       <RolCuenta />
-      {[
-        ["Jugador", "Gratis para jugar", "Te apuntas a los torneos a los que te invitan, apuntas tus resultados y sigues la clasificación. Si quieres crear un torneo, lo pagas una vez (ver Torneos y precios)."],
-        ["Organizador", "Plan personalizado", "Un plan a medida para hacer muchos torneos sin tener que pagar uno a uno. Pensado para clubes y organizadores frecuentes. Se acuerda con Rondia según lo que necesites."],
-      ].map(([t, sub, d]) => (
-        <section key={t} className="tarjeta flex flex-col gap-1">
-          <span className="flex items-baseline justify-between gap-2">
-            <span className="font-display text-xl font-bold uppercase text-bosque">{t}</span>
-            <span className="text-xs font-semibold text-suave">{sub}</span>
-          </span>
-          <p className={`${parrafo} text-suave`}>{d}</p>
-        </section>
-      ))}
-      <p className={parrafo}>
-        <strong>Para ser organizador, contacta con nosotros:</strong>{" "}
-        <a href="mailto:info@gorondia.com" className="font-semibold text-bosque underline">info@gorondia.com</a>.
-      </p>
+      <section className="tarjeta flex flex-col gap-1">
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="font-display text-xl font-bold uppercase text-bosque">Jugador</span>
+          <span className="text-xs font-semibold text-suave">Gratis para jugar</span>
+        </span>
+        <p className={`${parrafo} text-suave`}>
+          Te apuntas a los torneos a los que te invitan, apuntas tus resultados y sigues la clasificación. Si quieres crear un torneo, lo pagas
+          una vez (ver Torneos y precios) o contratas un plan.
+        </p>
+      </section>
+      <TarjetasPlanes />
     </>
   );
 }
 
 const PREGUNTAS: [string, string][] = [
-  ["¿Tienen que pagar los jugadores?", "No. Los jugadores usan Rondia gratis. Solo paga quien crea el torneo (o su club con un plan personalizado)."],
+  ["¿Tienen que pagar los jugadores?", "No. Los jugadores usan Rondia gratis. Solo paga quien crea el torneo (o quien tiene un plan anual)."],
   ["¿Mis jugadores necesitan cuenta?", "Entran con su correo y un código, sin contraseña. Si no pones su correo al añadirlos, no reciben nada y tú apuntas sus resultados."],
   ["¿Puedo añadir jugadores después de pagar?", "Sí, hasta el límite de jugadores que pagaste y mientras no generes el calendario. Puedes ampliar el límite pagando la diferencia."],
   ["¿Qué pasa si un jugador no juega su partido?", "El organizador puede apuntar o corregir cualquier resultado del torneo."],
   ["¿Cómo se forman los grupos y los emparejamientos?", "Con el sorteo equilibrado, Rondia reparte a los jugadores usando un nivel interno que nadie ve, para que los grupos y cruces salgan parejos."],
   ["¿Cuánto cuesta crear un torneo?", "Depende de los jugadores: desde 10 €. Mira la tabla en «Torneos y precios»."],
-  ["Soy un club o planeo organizar muchos torneos", "Hay un plan personalizado para clubes y organizadores frecuentes. Escríbenos a info@gorondia.com."],
+  ["Soy un club o planeo organizar muchos torneos", "Mira los planes Suplente, Titular y Crack en Ajustes → Planes: pagas una vez al año y creas de 15 a 60 torneos. Si necesitas más o algo a medida, el plan Wild Card se pacta escribiendo a info@gorondia.com."],
   ["¿Cómo pido un reembolso o ayuda?", "Escríbenos a info@gorondia.com. Los reembolsos se explican en «Cancelar un torneo»."],
 ];
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PLANES, euros, precioPorTorneo } from "@/lib/planes";
 
 // Pestañas informativas de la portada (para quien aún no ha entrado).
 // Todos los paneles están en la página (solo se ocultan) para que los buscadores los lean.
@@ -97,10 +98,28 @@ const PESTANAS: { id: string; titulo: string; contenido: React.ReactNode }[] = [
             ))}
           </tbody>
         </table>
-        <p className={texto}>
-          Jugar es siempre gratis. ¿Sois un club? Hay un plan personalizado:{" "}
-          <a href="mailto:info@gorondia.com" className="font-semibold text-bosque underline">info@gorondia.com</a>.
-        </p>
+        <h3 className="mt-2 font-display text-lg font-bold uppercase text-bosque">¿Organizas a menudo? Planes anuales</h3>
+        <ul className="flex flex-col gap-2.5">
+          {PLANES.map((p) => (
+            <li key={p.slug} className={`${tarjeta} ${p.destacado ? "!border-2 !border-bosque" : ""}`}>
+              <span className="flex items-baseline justify-between gap-2">
+                <span className="font-display text-xl font-bold uppercase text-bosque">{p.nombre}</span>
+                <span className="font-display text-xl font-bold text-bosque">{euros(p.precioCents)}<span className="text-sm font-normal text-suave"> /año</span></span>
+              </span>
+              <span className={texto}>
+                {p.torneos} torneos ({precioPorTorneo(p)} cada uno) · {p.ahorro} % de ahorro
+              </span>
+            </li>
+          ))}
+          <li className={`${tarjeta} border-dashed`}>
+            <span className="font-display text-xl font-bold uppercase text-bosque">Wild Card</span>
+            <span className={texto}>
+              ¿Necesitas más o algo distinto? Pactamos el precio y los torneos contigo:{" "}
+              <a href="mailto:info@gorondia.com" className="font-semibold text-bosque underline">info@gorondia.com</a>.
+            </span>
+          </li>
+        </ul>
+        <p className={texto}>Los planes se podrán contratar cuando termine el lanzamiento gratuito. Jugar es siempre gratis.</p>
       </div>
     ),
   },

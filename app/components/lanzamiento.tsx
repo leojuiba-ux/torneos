@@ -49,8 +49,8 @@ export function InterruptorLanzamiento() {
       <p className="text-sm font-semibold">Lanzamiento gratuito: {activo ? "ACTIVADO" : "DESACTIVADO"}</p>
       <p className="text-sm leading-relaxed text-suave">
         {activo
-          ? "Los torneos nuevos de cualquier persona se activan sin pagar (hasta 100 jugadores). Los borradores que ya existan siguen pidiendo pago."
-          : "Los torneos nuevos de jugadores se crean como borrador y se pagan con Stripe. Asegúrate de tener Stripe en modo real."}
+          ? "Los torneos nuevos de cualquier persona se activan sin pagar (hasta 100 jugadores) y los planes Suplente, Titular y Crack aún no se pueden contratar. Los borradores que ya existan siguen pidiendo pago."
+          : "Los torneos nuevos de jugadores se crean como borrador y se pagan con Stripe, y los planes Suplente, Titular y Crack ya se pueden contratar. Asegúrate de tener Stripe en modo real."}
       </p>
       <button type="button" onClick={cambiar} disabled={ocupado} className="btn-ajuste self-start">
         {ocupado ? "Guardando…" : activo ? "Volver a cobrar los torneos" : "Activar lanzamiento gratuito"}

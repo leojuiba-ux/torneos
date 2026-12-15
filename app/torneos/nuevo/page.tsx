@@ -34,7 +34,7 @@ export default function NuevoTorneoPage() {
   // null = comprobando; false = sin permiso para crear torneos todavía.
   const [puedeCrear, setPuedeCrear] = useState<boolean | null>(null);
   const [gratis, setGratis] = useState(false);
-  const [cupo, setCupo] = useState<{ ilimitado: boolean; restantes: number; anual: number; renueva: string | null } | null>(null);
+  const [cupo, setCupo] = useState<{ ilimitado: boolean; restantes: number; anual: number; renueva: string | null; caducado?: boolean } | null>(null);
   const sinCupo = cupo !== null && cupo.restantes <= 0 && !gratis;
   const [publico, setPublico] = useState(false);
   const [provincia, setProvincia] = useState("");
@@ -47,7 +47,7 @@ export default function NuevoTorneoPage() {
   useEffect(() => {
     if (!user) return;
     supabase.rpc("mis_permisos").then(({ data }) => {
-      const d = data as { puede_crear?: boolean; lanzamiento_gratis?: boolean; cupo?: { organizador: boolean; ilimitado: boolean; restantes: number; anual: number; renueva: string | null } } | null;
+      const d = data as { puede_crear?: boolean; lanzamiento_gratis?: boolean; cupo?: { organizador: boolean; ilimitado: boolean; restantes: number; anual: number; renueva: string | null; caducado?: boolean } } | null;
       setPuedeCrear(Boolean(d?.puede_crear));
       setGratis(Boolean(d?.lanzamiento_gratis));
       if (d?.cupo?.organizador && !d.cupo.ilimitado) setCupo(d.cupo);
@@ -153,16 +153,19 @@ export default function NuevoTorneoPage() {
       {cupo && !gratis && (
         <p className={`mb-4 text-sm leading-relaxed ${cupo.restantes > 0 ? "tarjeta" : "caja-aviso"}`}>
           {cupo.restantes > 0
-            ? `Te quedan ${cupo.restantes} de ${cupo.anual} torneos este año${cupo.renueva ? ` (se renueva el ${new Date(cupo.renueva).toLocaleDateString("es-ES")})` : ""}.`
-            : `Has usado los ${cupo.anual} torneos de tu plan. Puedes seguir creando torneos: este se queda como borrador y lo pagas aparte (10 € hasta 16 jugadores). Para ampliar tu plan escribe a info@gorondia.com.`}
+            ? `Te quedan ${cupo.restantes} de ${cupo.anual} torneos este año${cupo.renueva ? ` (hasta el ${new Date(cupo.renueva).toLocaleDateString("es-ES")})` : ""}.`
+            : <>
+                {cupo.caducado ? "Tu plan ha caducado." : `Has usado los ${cupo.anual} torneos de tu plan.`} Puedes seguir creando torneos: este se queda como borrador y lo pagas aparte (10 € hasta 16 jugadores).{" "}
+                <Link href="/ajustes/planes" className="font-semibold underline">Ver planes</Link>
+              </>}
         </p>
       )}
       {!puedeCrear && !sinCupo && !gratis && (
         <p className="tarjeta mb-4 text-sm leading-relaxed">
           Configura el torneo y reúne a tus jugadores sin pagar nada. Cuando lo tengas listo, podrás pagarlo para activarlo:
           10 € hasta 16 jugadores, 15 € hasta 26, 20 € hasta 36 y +5 € por cada 10 jugadores más. Si no lo pagas, se queda
-          en Borradores 30 días y después se borra. ¿Organizas muchos torneos? Pide ser organizador escribiendo a
-          info@gorondia.com.
+          en Borradores 30 días y después se borra. ¿Organizas muchos torneos? Mira los{" "}
+          <Link href="/ajustes/planes" className="font-semibold underline">planes anuales</Link>.
         </p>
       )}
 

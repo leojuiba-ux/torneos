@@ -2,6 +2,7 @@ import { after } from "next/server";
 import { sbAdmin, urlSitio } from "@/lib/avisos-servidor";
 import { firmaValida, stripePost } from "@/lib/stripe";
 import { enviarInvitacionesTorneo } from "@/lib/invitaciones-servidor";
+import { planPorSlug } from "@/lib/planes";
 
 export const maxDuration = 60;
 
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
         payment_status?: string;
         amount_total?: number;
         payment_intent?: string | null;
-        metadata?: { torneo_id?: string; jugadores?: string; ampliar_a?: string };
+        metadata?: { torneo_id?: string; jugadores?: string; ampliar_a?: string; plan?: string; usuario_id?: string };
       };
     };
   };
@@ -29,10 +30,40 @@ export async function POST(request: Request) {
     return Response.json({ recibido: true });
   }
   const s = evento.data.object;
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  // Compra de un plan anual: convierte a la persona en organizadora con el cupo del plan.
+  if (s.metadata?.plan) {
+    const plan = planPorSlug(s.metadata.plan);
+    const usuario = s.metadata.usuario_id;
+    if (s.payment_status !== "paid" || !plan || !usuario || !UUID.test(usuario)) return Response.json({ recibido: true });
+    const rq = await sbAdmin(`/rest/v1/organizadores?user_id=eq.${usuario}&select=plan_session`);
+    const previo = rq.ok ? ((await rq.json()) as { plan_session: string | null }[])[0] : undefined;
+    if (previo?.plan_session === s.id) return Response.json({ recibido: true }); // aviso repetido
+    const hoy = new Date();
+    const hasta = new Date(Date.UTC(hoy.getUTCFullYear() + 1, hoy.getUTCMonth(), hoy.getUTCDate()));
+    const fila = {
+      user_id: usuario,
+      autorizado_por: usuario,
+      torneos_ano: plan.torneos,
+      periodo_desde: hoy.toISOString().slice(0, 10),
+      plan: plan.slug,
+      plan_hasta: hasta.toISOString().slice(0, 10),
+      plan_session: s.id,
+    };
+    const ru = await sbAdmin("/rest/v1/organizadores?on_conflict=user_id", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify(fila),
+    });
+    if (!ru.ok) return Response.json({ error: "No se pudo activar el plan" }, { status: 500 }); // Stripe reintenta
+    return Response.json({ recibido: true });
+  }
+
   const torneoId = s.metadata?.torneo_id;
   if (s.payment_status !== "paid" || !torneoId) return Response.json({ recibido: true });
   // Defensa extra: el id va dentro de una URL de la base de datos, así que debe ser un UUID.
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(torneoId)) return Response.json({ recibido: true });
+  if (!UUID.test(torneoId)) return Response.json({ recibido: true });
 
   // Ampliación de un torneo ya pagado: sube el límite y suma el importe.
   if (s.metadata?.ampliar_a) {
