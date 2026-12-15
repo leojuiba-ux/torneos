@@ -46,6 +46,7 @@ export async function POST(request: Request) {
       user_id: usuario,
       autorizado_por: usuario,
       torneos_ano: plan.torneos,
+      jugadores_ano: plan.jugadores,
       periodo_desde: hoy.toISOString().slice(0, 10),
       plan: plan.slug,
       plan_hasta: hasta.toISOString().slice(0, 10),

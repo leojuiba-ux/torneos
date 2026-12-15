@@ -107,7 +107,7 @@ const PESTANAS: { id: string; titulo: string; contenido: React.ReactNode }[] = [
                 <span className="font-display text-xl font-bold text-bosque">{euros(p.precioCents)}<span className="text-sm font-normal text-suave"> /año</span></span>
               </span>
               <span className={texto}>
-                {p.torneos} torneos ({precioPorTorneo(p)} cada uno) · {p.ahorro} % de ahorro
+                {p.torneos} torneos o {p.jugadores} jugadores, lo que se agote antes ({precioPorTorneo(p)} por torneo) · {p.ahorro} % de ahorro
               </span>
             </li>
           ))}
@@ -119,7 +119,7 @@ const PESTANAS: { id: string; titulo: string; contenido: React.ReactNode }[] = [
             </span>
           </li>
         </ul>
-        <p className={texto}>Los planes se podrán contratar cuando termine el lanzamiento gratuito. Jugar es siempre gratis.</p>
+        <p className={texto}>Los planes incluyen insignias para tu perfil. Se podrán contratar cuando termine el lanzamiento gratuito. Jugar es siempre gratis.</p>
       </div>
     ),
   },

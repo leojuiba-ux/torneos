@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import type { Perfil } from "@/lib/perfil";
 import { BotonFavorito } from "./favoritos";
 import Avatar from "./avatar";
+import { InsigniasDe } from "./insignias";
 
 const NOMBRES_BLOQUE: Record<string, string> = {
   resumen: "sus números",
@@ -60,6 +61,8 @@ export default function PerfilVista({ perfil, sinCabecera = false }: { perfil: P
       )}
 
       {perfil.id && <Ubicacion jugadorId={perfil.id} />}
+
+      {perfil.id && <InsigniasDe jugadorId={perfil.id} esYo={perfil.es_yo} />}
 
       {!perfil.es_yo && perfil.id && <BotonFavorito jugadorId={perfil.id} nombre={perfil.nombre ?? "este jugador"} />}
 

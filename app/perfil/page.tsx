@@ -5,6 +5,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/use-user";
 import { RolCuenta } from "@/app/components/rol-cuenta";
+import BotonPlanesClub from "@/app/components/boton-planes-club";
 import Avatar from "@/app/components/avatar";
 import EditorFoto from "@/app/components/editor-foto";
 import { VERSION_POLITICA, type Perfil } from "@/lib/perfil";
@@ -15,6 +16,7 @@ const botonFoto =
 
 const OPCIONES = [
   { href: "/perfil/estadisticas", texto: "Estadísticas" },
+  { href: "/perfil/insignias", texto: "Insignias" },
   { href: "/perfil/cuenta", texto: "Datos de la cuenta" },
   { href: "/perfil/privacidad", texto: "Privacidad" },
   { href: "/perfil/avisos", texto: "Avisos y notificaciones" },
@@ -134,6 +136,7 @@ export default function MiPerfilPage() {
 
       <div className="flex flex-col gap-4">
       <RolCuenta />
+      <BotonPlanesClub />
 
       <nav aria-label="Tu cuenta" className="tarjeta flex flex-col divide-y !py-1">
         {OPCIONES.map((o) => (

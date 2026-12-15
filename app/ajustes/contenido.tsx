@@ -119,7 +119,7 @@ const PREGUNTAS: [string, string][] = [
   ["¿Qué pasa si un jugador no juega su partido?", "El organizador puede apuntar o corregir cualquier resultado del torneo."],
   ["¿Cómo se forman los grupos y los emparejamientos?", "Con el sorteo equilibrado, Rondia reparte a los jugadores usando un nivel interno que nadie ve, para que los grupos y cruces salgan parejos."],
   ["¿Cuánto cuesta crear un torneo?", "Depende de los jugadores: desde 10 €. Mira la tabla en «Torneos y precios»."],
-  ["Soy un club o planeo organizar muchos torneos", "Mira los planes Suplente, Titular y Crack en Ajustes → Planes: pagas una vez al año y creas de 15 a 60 torneos. Si necesitas más o algo a medida, el plan Wild Card se pacta escribiendo a info@gorondia.com."],
+  ["Soy un club o planeo organizar muchos torneos", "Mira los planes Suplente, Titular y Crack en Ajustes → Planes: pagas una vez al año y creas de 15 a 60 torneos (el plan termina cuando se agotan los torneos, los jugadores incluidos o el año). Si necesitas más o algo a medida, el plan Wild Card se pacta escribiendo a info@gorondia.com."],
   ["¿Cómo pido un reembolso o ayuda?", "Escríbenos a info@gorondia.com. Los reembolsos se explican en «Cancelar un torneo»."],
 ];
 
