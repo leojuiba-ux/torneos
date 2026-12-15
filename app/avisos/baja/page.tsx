@@ -41,7 +41,7 @@ function Contenido() {
       ) : estado === "hecho" ? (
         <>
           <p className="tarjeta text-sm leading-relaxed">
-            Listo: no te enviaremos más avisos de plazos, resultados ni resúmenes. Los correos necesarios (el código para entrar
+            Listo: no te enviaremos más avisos de plazos, resultados, resúmenes ni de tu plan. Los correos necesarios (el código para entrar
             y las invitaciones a un torneo) seguirán llegando.
           </p>
           <p className="text-sm text-suave">Si cambias de idea, puedes volver a activarlos en la pestaña Cuenta, sección Avisos y notificaciones.</p>

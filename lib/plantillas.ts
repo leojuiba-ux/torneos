@@ -135,3 +135,41 @@ export function correoResumen(o: Base & {
     texto: `${o.torneo}: ${o.jugados} de ${o.total} partidos jugados (${o.semana} esta semana).\n${o.retrasados.map((r) => `- ${r.a} vs ${r.b} (venció el ${fechaCorta(r.fecha)})`).join("\n")}\n\nAbrir el torneo: ${o.urlTorneo}\nDejar de recibir avisos: ${o.urlBaja}`,
   };
 }
+
+// Aviso de que el plan de un organizador está a punto de terminar o ha terminado.
+export function correoPlan(o: Base & {
+  nombre: string; plan: string; estado: string; hasta: string | null; urlPlanes: string;
+  torneosAno: number; torneosUsados: number; jugadoresAno: number | null; jugadoresUsados: number;
+}) {
+  const fecha = o.hasta ? fechaLarga(o.hasta) : "";
+  const quedanT = Math.max(o.torneosAno - o.torneosUsados, 0);
+  const quedanJ = o.jugadoresAno === null ? null : Math.max(o.jugadoresAno - o.jugadoresUsados, 0);
+  let asunto = "";
+  let detalle = "";
+  switch (o.estado) {
+    case "caducado":
+      asunto = `Tu plan ${o.plan} de Rondia ha caducado`;
+      detalle = `Tu plan ${esc(o.plan)} caducó el ${esc(fecha)}. Los torneos que ya tienes siguen funcionando con normalidad.`;
+      break;
+    case "agotado-torneos":
+      asunto = `Has usado todos los torneos de tu plan ${o.plan}`;
+      detalle = `Ya has creado los ${o.torneosAno} torneos de tu plan ${esc(o.plan)}, así que el plan ha terminado. Los torneos que ya tienes siguen funcionando.`;
+      break;
+    case "agotado-jugadores":
+      asunto = `Has usado todos los jugadores de tu plan ${o.plan}`;
+      detalle = `Los torneos de tu plan ${esc(o.plan)} ya suman los ${o.jugadoresAno} jugadores incluidos, así que el plan ha terminado. Los torneos que ya tienes siguen funcionando.`;
+      break;
+    case "por-caducar":
+      asunto = `Tu plan ${o.plan} de Rondia caduca el ${fecha}`;
+      detalle = `Tu plan ${esc(o.plan)} caduca el ${esc(fecha)}. Hasta entonces puedes seguir usándolo.`;
+      break;
+    default:
+      asunto = `Tu plan ${o.plan} de Rondia está a punto de terminar`;
+      detalle = `Te quedan ${quedanT} de ${o.torneosAno} torneos${quedanJ === null ? "" : ` y ${quedanJ} de ${o.jugadoresAno} jugadores`} en tu plan ${esc(o.plan)}. El plan termina cuando se agota lo primero.`;
+  }
+  const sigue = "Cuando termina, puedes seguir creando torneos pagando cada uno aparte, o renovar o ampliar tu plan.";
+  const cuerpo = h(`Hola ${esc(o.nombre)} 👋`) + p(detalle) + p(sigue);
+  const html = envoltorio({ ...o, cuerpo, boton: "Ver los planes", urlBoton: o.urlPlanes, pie: "Recibes este aviso porque tienes un plan en Rondia." });
+  const texto = `Hola ${o.nombre},\n\n${detalle.replace(/&amp;|&lt;|&gt;|&quot;/g, "")}\n${sigue}\n\nVer los planes: ${o.urlPlanes}\n\nPara no recibir más avisos: ${o.urlBaja}`;
+  return { asunto, html, texto };
+}

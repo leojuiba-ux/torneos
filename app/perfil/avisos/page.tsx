@@ -28,9 +28,18 @@ export default function AvisosPage() {
   const { user, loading } = useUser();
   const [a, setA] = useState<Avisos | null>(null);
   const [error, setError] = useState("");
+  const [tienePlan, setTienePlan] = useState(false);
+  const [avisoPlan, setAvisoPlan] = useState(true);
 
   useEffect(() => {
     if (!user) return;
+    supabase.rpc("mis_permisos").then(({ data }) => {
+      const c = (data as { cupo?: { organizador?: boolean; ilimitado?: boolean } } | null)?.cupo;
+      if (c?.organizador && !c.ilimitado) {
+        setTienePlan(true);
+        supabase.rpc("mi_aviso_plan").then(({ data }) => setAvisoPlan(data !== false));
+      }
+    });
     supabase.rpc("mis_avisos").then(({ data, error }) => {
       if (error) setError(error.message);
       else setA(((data ?? []) as Avisos[])[0] ?? null);
@@ -47,6 +56,17 @@ export default function AvisosPage() {
     });
     if (error) {
       setA(a);
+      setError(error.message);
+    }
+  }
+
+  async function cambiarPlan() {
+    const nuevo = !avisoPlan;
+    setAvisoPlan(nuevo);
+    setError("");
+    const { error } = await supabase.rpc("guardar_aviso_plan", { p_activo: nuevo });
+    if (error) {
+      setAvisoPlan(!nuevo);
       setError(error.message);
     }
   }
@@ -91,6 +111,15 @@ export default function AvisosPage() {
               <Interruptor activo={a[f.campo]} alCambiar={() => cambiar(f.campo)} etiqueta={f.titulo} />
             </div>
           ))}
+        {a && tienePlan && (
+          <div className="flex items-center justify-between gap-3.5 border-t pt-3.5">
+            <span className="flex flex-col gap-0.5">
+              <span className="text-sm font-semibold">Avisos de mi plan</span>
+              <span className="text-[13px] leading-snug text-suave">Un correo cuando tu plan está a punto de terminar (por fecha, torneos o jugadores) y cuando termina.</span>
+            </span>
+            <Interruptor activo={avisoPlan} alCambiar={cambiarPlan} etiqueta="Avisos de mi plan" />
+          </div>
+        )}
       </div>
       {error && <p className="caja-aviso text-sm">{error}</p>}
 

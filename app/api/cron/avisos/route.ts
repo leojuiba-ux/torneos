@@ -1,6 +1,7 @@
 import { cronAutorizado } from "@/lib/cron-auth";
 import { correoPlazo, correoVencido, correoResumen } from "@/lib/plantillas";
 import { enviarPushAJugadores, type Notificacion } from "@/lib/push-servidor";
+import { enviarAvisosPlanes } from "@/lib/avisos-planes";
 import { claveAdmin, enviadosHoy, enviarCorreo, liberarAviso, reservarAviso, sbAdmin, urlBaja, urlSitio } from "@/lib/avisos-servidor";
 
 // Tope diario de avisos: Resend gratis permite 100 correos al día y también se usan para los códigos de entrada.
@@ -83,5 +84,7 @@ export async function GET(request: Request) {
       if (!n) await liberarAviso(a.tipo, a.clave, a.jugador_id);
     }
   }
-  return Response.json({ hoy, pendientes: avisos.length, enviados, fallidos, notificaciones });
+  // Avisos del plan (a punto de terminar / terminado), con lo que quede del tope diario.
+  const planes = await enviarAvisosPlanes(hoy, sitio, margen).catch(() => null);
+  return Response.json({ hoy, pendientes: avisos.length, enviados, fallidos, notificaciones, planes });
 }
