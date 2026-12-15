@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/use-user";
 import Cargando from "@/app/components/cargando";
 import { NOMBRE_TIPO, PROVINCIAS, nombreProvincia, type TorneoPublico } from "@/lib/provincias";
+import { Copa } from "@/app/components/premios";
 import { reglas } from "@/lib/deportes";
 
 const RADIOS = [
@@ -151,6 +152,7 @@ export default function TorneosPublicos() {
               <span className="rounded-full bg-[#EFE5D6] px-2.5 py-1 text-suave">{NOMBRE_TIPO[t.tipo]}</span>
               {t.modalidad === "dobles" && <span className="rounded-full bg-[#EFE5D6] px-2.5 py-1 text-suave">Dobles</span>}
               <span className="rounded-full bg-lima px-2.5 py-1 text-bosque">{t.inscritos}{t.plazas_max ? ` / ${t.plazas_max}` : ""} jugadores</span>
+              {t.premios && <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-bosque px-2.5 py-0.5 text-bosque"><Copa className="h-3.5 w-3.5" />Premios</span>}
               {etiqueta && <span className="ml-auto rounded-full bg-bosque px-2.5 py-1 text-white">{etiqueta}</span>}
             </span>
           </Link>

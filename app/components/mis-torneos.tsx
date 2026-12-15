@@ -5,11 +5,13 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { lugarRonda } from "@/app/torneos/[id]/eliminatoria";
 import Cargando from "@/app/components/cargando";
+import { Copa } from "@/app/components/premios";
+import type { Premio } from "@/lib/premios";
 import { reglas } from "@/lib/deportes";
 
 type Torneo = {
   id: string; nombre: string; creado_por: string; cancelado_en: string | null; estado: "borrador" | "activo"; borrador_expira: string | null;
-  deporte: string; organizacion: string | null; tipo: "liga" | "eliminatoria" | "grupos"; logo_url: string | null; publico?: boolean;
+  deporte: string; organizacion: string | null; tipo: "liga" | "eliminatoria" | "grupos"; logo_url: string | null; publico?: boolean; premios: Premio[] | null;
 };
 type Partido = {
   id: string; torneo_id: string; jugador_a_id: string | null; jugador_b_id: string | null;
@@ -176,6 +178,9 @@ export default function MisTorneos({ userId }: { userId: string }) {
         <span className="flex flex-wrap gap-1.5">
           <span className={`${chip} bg-[#EFE5D6] text-suave`}>{reglas(t.deporte).nombre}</span>
           <span className={`${chip} bg-[#EFE5D6] text-suave`}>{eliminatoria ? "Eliminatoria" : t.tipo === "grupos" ? "Grupos" : "Liga"}</span>
+          {t.premios && !t.cancelado_en && (
+            <span className={`${chip} inline-flex items-center gap-1 bg-[#EFE5D6] text-suave`}><Copa className="h-3.5 w-3.5" />Premios</span>
+          )}
           {t.cancelado_en ? (
             <span className={`${chip} bg-aviso text-arcilla-oscura`}>Cancelado</span>
           ) : (
@@ -217,7 +222,7 @@ export default function MisTorneos({ userId }: { userId: string }) {
             )}
             {terminado && (
               <span className="text-[13px] text-suave">
-                {campeon ? "¡Ganaste el torneo!" : miFila ? `Quedaste ${miFila.posicion}.º de ${n}` : "Torneo terminado"}
+                {campeon ? `¡Ganaste el torneo!${t.premios?.[0]?.puesto === 1 ? ` Premio: ${t.premios[0].premio}` : ""}` : miFila ? `Quedaste ${miFila.posicion}.º de ${n}` : "Torneo terminado"}
               </span>
             )}
           </>

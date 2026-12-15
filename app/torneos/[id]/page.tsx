@@ -24,6 +24,8 @@ import FaseGrupos from "./fase-grupos";
 import SalirDelTorneo from "./salir-del-torneo";
 import ZonaPeligro from "./zona-peligro";
 import Compartir from "./compartir";
+import PremiosTorneo, { Campeon } from "./premios-torneo";
+import { ganadores } from "@/lib/premios";
 import { reglas, textoFormato } from "@/lib/deportes";
 import { useEnDirecto } from "./use-en-directo";
 import type { CorreoJugador, FilaClasificacion, MiembroPareja, Participante, Partido, Torneo } from "./tipos";
@@ -196,6 +198,12 @@ function TorneoContenido() {
     (p) => p.estado === "jugado" && (p.jugador_a_id === miTitular || p.jugador_b_id === miTitular)
   );
 
+  // En grupos, el torneo solo termina cuando se ha jugado la eliminatoria final.
+  const podio = torneo.cancelado_en || (esGrupos && !hayFinal) ? null : ganadores(torneo.tipo, partidosFinal, tabla);
+  const nombresPodio = podio
+    ? Object.fromEntries(([1, 2, 3] as const).map((n) => [n, podio[n].map((j) => nombres.get(j) ?? "—").join(" y ")]))
+    : undefined;
+
   return (
     <main className="mx-auto max-w-2xl lg:max-w-6xl p-6">
       <Link href="/" className="enlace-volver">Mis torneos</Link>
@@ -230,6 +238,8 @@ function TorneoContenido() {
           Este torneo está cancelado. Se conserva todo, pero no se pueden apuntar resultados ni añadir jugadores.
         </p>
       )}
+
+      {nombresPodio?.[1] && <Campeon nombre={nombresPodio[1]} premio={torneo.premios?.find((p) => p.puesto === 1)?.premio} />}
 
       {torneo.estado === "borrador" && esOrganizador && (
         <PagarTorneo torneo={torneo} numJugadores={participantes.length} esperandoPago={esperandoPago} />
@@ -317,6 +327,7 @@ function TorneoContenido() {
         ))}
       </div>
       <div>
+      <PremiosTorneo torneo={torneo} nombres={nombresPodio} puedeEditar={esOrganizador && !podio && !torneo.cancelado_en} alCambiar={cargar} />
       <Jugadores
         torneo={torneo}
         participantes={participantes}

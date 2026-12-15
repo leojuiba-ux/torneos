@@ -10,6 +10,8 @@ import { prepararLogo } from "@/lib/logo";
 import { PROVINCIAS } from "@/lib/provincias";
 import { precioEuros } from "@/app/torneos/[id]/pagos";
 import { AvisoLanzamiento } from "@/app/components/lanzamiento";
+import { Copa, EditorPremios } from "@/app/components/premios";
+import { limpiarPremios, type Premio } from "@/lib/premios";
 import { DEPORTES, LISTA_DEPORTES, reglas, type Deporte } from "@/lib/deportes";
 
 export default function NuevoTorneoPage() {
@@ -26,6 +28,8 @@ export default function NuevoTorneoPage() {
   const [sorteo, setSorteo] = useState(true);
   const [tercerPuesto, setTercerPuesto] = useState(false);
   const [error, setError] = useState("");
+  const [premios, setPremios] = useState<Premio[]>([]);
+  const [verPremios, setVerPremios] = useState(false);
   const [guardando, setGuardando] = useState(false);
   // null = comprobando; false = sin permiso para crear torneos todavía.
   const [puedeCrear, setPuedeCrear] = useState<boolean | null>(null);
@@ -110,6 +114,7 @@ export default function NuevoTorneoPage() {
         estado: (puedeCrear && !sinCupo) || gratis ? "activo" : "borrador", // quien no es organizador crea un borrador que se paga al final
         eliminatoria_sorteo: tipo !== "liga" ? sorteo : true,
         tercer_puesto: tipo !== "liga" ? tercerPuesto : false,
+        premios: verPremios ? limpiarPremios(premios, tipo === "liga" || tercerPuesto) : null,
         ...(publico
           ? { publico: true, provincia, municipio: municipio.trim() || null, lugar: lugar.trim() || null, plazas_max: max }
           : {}),
@@ -400,6 +405,20 @@ export default function NuevoTorneoPage() {
             className="campo"
           />
         </label>
+
+        <fieldset className="flex flex-col gap-3 rounded-[14px] border-2 border-borde bg-white/50 p-4 lg:col-span-2">
+          <legend className="sr-only">Premios</legend>
+          <span className="flex flex-wrap items-center gap-2 font-semibold">
+            <Copa className="h-5 w-5 text-bosque" />
+            Premios (opcional)
+            <span className="pildora bg-lima font-semibold text-bosque">Recomendado</span>
+          </span>
+          <span className="text-[13px] leading-snug text-suave">Un premio anima a la gente a apuntarse y a jugar sus partidos.</span>
+          <button type="button" aria-expanded={verPremios} onClick={() => setVerPremios(!verPremios)} className="btn-secundario self-start">
+            {verPremios ? "Quitar premios" : "Añadir premios"}
+          </button>
+          {verPremios && <EditorPremios premios={premios} cambiar={setPremios} conTercero={tipo === "liga" || tercerPuesto} />}
+        </fieldset>
 
         <button disabled={guardando} className="btn-primario lg:col-span-2">
           {guardando ? "Creando…" : (puedeCrear && !sinCupo) || gratis ? "Crear torneo" : "Crear borrador"}

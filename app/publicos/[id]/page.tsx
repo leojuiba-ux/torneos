@@ -9,6 +9,7 @@ import Cargando from "@/app/components/cargando";
 import { useConfirmar } from "@/app/components/confirmar";
 import { llamarApi } from "@/app/torneos/[id]/api";
 import { NOMBRE_TIPO, nombreProvincia, type TorneoPublico } from "@/lib/provincias";
+import { AvisoPremios, ListaPremios } from "@/app/components/premios";
 import { reglas, textoFormato } from "@/lib/deportes";
 
 export default function Page() {
@@ -94,6 +95,7 @@ function Contenido() {
         <h1 className="titulo-hero">{t.nombre}</h1>
       </div>
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
+      <div className="flex flex-col gap-4">
       <dl className="tarjeta flex flex-col divide-y !py-1">
         {datos.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4 py-2.5 text-sm">
@@ -102,6 +104,14 @@ function Contenido() {
           </div>
         ))}
       </dl>
+      {t.premios && (
+        <section className="tarjeta flex flex-col gap-3">
+          <h2 className="titulo-3">Premios</h2>
+          <ListaPremios premios={t.premios} />
+          <AvisoPremios />
+        </section>
+      )}
+      </div>
       <div className="flex flex-col gap-4">
       {t.soy_organizador || t.mi_estado === "dentro" ? (
         <Link href={`/torneos/${t.id}`} className="btn-verde">{t.soy_organizador ? "Gestionar torneo" : "Ver el torneo"}</Link>
