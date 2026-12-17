@@ -58,7 +58,7 @@ function TorneoContenido() {
 
   const cargar = useCallback(async () => {
     if (!userId) return;
-    const [t, pa, pt, cl, yo, co, pm] = await Promise.all([
+    const [t, pa, pt, cl, clf, yo, co, pm] = await Promise.all([
       supabase.from("torneos").select("*").eq("id", id).maybeSingle(),
       supabase.from("participantes").select("jugador_id, jugadores(nombre)").eq("torneo_id", id),
       supabase
@@ -69,6 +69,8 @@ function TorneoContenido() {
         .eq("torneo_id", id)
         .order("fecha_limite", { ascending: true }),
       supabase.from("clasificacion").select("*").eq("torneo_id", id).order("posicion", { ascending: true }),
+      // Solo existe tras ejecutar docs/doble-liga.sql; en otros tipos de torneo no se usa.
+      supabase.from("clasificacion_final").select("*").eq("torneo_id", id).order("posicion", { ascending: true }),
       supabase.from("jugadores").select("id").eq("user_id", userId).maybeSingle(),
       // Los correos solo los entrega la base de datos al organizador del torneo.
       supabase.rpc("correos_torneo", { p_torneo: id }),
@@ -84,7 +86,7 @@ function TorneoContenido() {
       setEstado("no-encontrado");
       return;
     }
-    const nuevaTabla = (cl.data ?? []) as FilaClasificacion[];
+    const nuevaTabla = ((t.data.tipo === "doble_liga" ? clf.data : cl.data) ?? []) as FilaClasificacion[];
     const huella = (f: FilaClasificacion) => `${f.posicion}|${f.jugados}|${f.puntos}`;
     if (tablaAnterior.current.size > 0) {
       const cambiados = new Set(nuevaTabla.filter((f) => tablaAnterior.current.get(f.jugador_id) !== huella(f)).map((f) => f.jugador_id));
@@ -189,17 +191,18 @@ function TorneoContenido() {
     return letras.every(Boolean) ? letras.join(" y ") : null;
   };
   const calendarioGenerado = partidos.length > 0;
-  const esGrupos = torneo.tipo === "grupos";
+  const esDobleLiga = torneo.tipo === "doble_liga";
+  const esGrupos = torneo.tipo === "grupos" || esDobleLiga;
   const partidosFinal = esGrupos ? partidos.filter((p) => p.grupo === null) : partidos;
   const hayFinal = esGrupos && partidosFinal.length > 0;
-  const esEliminatoria = torneo.tipo === "eliminatoria" || hayFinal;
+  const esEliminatoria = torneo.tipo === "eliminatoria" || (hayFinal && !esDobleLiga);
   const estoyDentro = miJugadorId !== null && participantes.some((p) => p.jugador_id === miJugadorId);
   const yaHaJugado = partidos.some(
     (p) => p.estado === "jugado" && (p.jugador_a_id === miTitular || p.jugador_b_id === miTitular)
   );
 
   // En grupos, el torneo solo termina cuando se ha jugado la eliminatoria final.
-  const podio = torneo.cancelado_en || (esGrupos && !hayFinal) ? null : ganadores(torneo.tipo, partidosFinal, tabla);
+  const podio = torneo.cancelado_en || (esGrupos && !hayFinal) ? null : ganadores(esDobleLiga ? "liga" : torneo.tipo, partidosFinal, tabla);
   const nombresPodio = podio
     ? Object.fromEntries(([1, 2, 3] as const).map((n) => [n, podio[n].map((j) => nombres.get(j) ?? "—").join(" y ")]))
     : undefined;
@@ -213,7 +216,7 @@ function TorneoContenido() {
           <img src={torneo.logo_url} alt={`Logo de ${torneo.nombre}`} className="mb-3 h-16 w-16 rounded-xl bg-white object-contain p-1" />
         )}
         <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-lima">
-          {[reglas(torneo.deporte).nombre, torneo.organizacion, torneo.tipo === "eliminatoria" ? "Eliminatoria" : esGrupos ? "Grupos + eliminatoria" : null, esDobles ? "Dobles" : null]
+          {[reglas(torneo.deporte).nombre, torneo.organizacion, torneo.tipo === "eliminatoria" ? "Eliminatoria" : esDobleLiga ? "Doble liga" : esGrupos ? "Grupos + eliminatoria" : null, esDobles ? "Dobles" : null]
             .filter(Boolean)
             .join(" · ")}
         </p>
@@ -301,13 +304,13 @@ function TorneoContenido() {
         ) : (
           <>
             <section className="mb-8">
-              <h2 className="titulo-2 mb-2">Clasificación</h2>
+              <h2 className="titulo-2 mb-2">{esDobleLiga ? "Liga final" : "Clasificación"}</h2>
               <Clasificacion unidad={reglas(torneo.deporte).unidad} tabla={tabla} recienCambiados={recienCambiados} />
             </section>
             <section className="mb-8">
               <h2 className="titulo-2 mb-2">Partidos</h2>
               <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start">
-                {partidos.map((p) => {
+                {partidosFinal.map((p) => {
                   const esMio = miTitular !== null && (p.jugador_a_id === miTitular || p.jugador_b_id === miTitular);
                   return (
                     <PartidoCard

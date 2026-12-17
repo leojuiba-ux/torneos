@@ -23,7 +23,7 @@ export default function NuevoTorneoPage() {
   const [sets, setSets] = useState("3");
   const [juegos, setJuegos] = useState("6");
   const [fechaInicio, setFechaInicio] = useState("");
-  const [tipo, setTipo] = useState<"liga" | "eliminatoria" | "grupos">("liga");
+  const [tipo, setTipo] = useState<"liga" | "eliminatoria" | "grupos" | "doble_liga">("liga");
   const [modalidad, setModalidad] = useState<"individual" | "dobles">("individual");
   const [sorteo, setSorteo] = useState(true);
   const [tercerPuesto, setTercerPuesto] = useState(false);
@@ -112,9 +112,9 @@ export default function NuevoTorneoPage() {
         logo_url: logoUrl,
         modalidad,
         estado: (puedeCrear && !sinCupo) || gratis ? "activo" : "borrador", // quien no es organizador crea un borrador que se paga al final
-        eliminatoria_sorteo: tipo !== "liga" ? sorteo : true,
-        tercer_puesto: tipo !== "liga" ? tercerPuesto : false,
-        premios: verPremios ? limpiarPremios(premios, tipo === "liga" || tercerPuesto) : null,
+        eliminatoria_sorteo: tipo === "eliminatoria" || tipo === "grupos" ? sorteo : true,
+        tercer_puesto: tipo === "eliminatoria" || tipo === "grupos" ? tercerPuesto : false,
+        premios: verPremios ? limpiarPremios(premios, tipo === "liga" || tipo === "doble_liga" || tercerPuesto) : null,
         ...(publico
           ? { publico: true, provincia, municipio: municipio.trim() || null, lugar: lugar.trim() || null, plazas_max: max }
           : {}),
@@ -321,6 +321,7 @@ export default function NuevoTorneoPage() {
                 ["liga", "Liga", "Todos juegan contra todos. Gana quien suma más puntos."],
                 ["eliminatoria", "Eliminatoria", "Quien pierde, queda fuera. Se juega por rondas hasta la final."],
                 ["grupos", "Grupos + eliminatoria", "Primero se juega por grupos; los mejores de cada uno pasan a la eliminatoria."],
+                ["doble_liga", "Doble liga", "Dos grupos, cada uno con su liga; los mejores de cada grupo juegan después otra liga entre ellos."],
               ] as const
             ).map(([valor, titulo, texto]) => (
               <label
@@ -346,7 +347,7 @@ export default function NuevoTorneoPage() {
           </div>
         </fieldset>
 
-        {tipo !== "liga" && (
+        {(tipo === "eliminatoria" || tipo === "grupos") && (
           <div className="flex flex-col gap-3 rounded-[14px] bg-[#FBF1E3] p-4 lg:col-span-2">
             <fieldset className="flex flex-col gap-2">
               <legend className="etiqueta mb-1">Orden de los emparejamientos</legend>
@@ -420,7 +421,7 @@ export default function NuevoTorneoPage() {
           <button type="button" aria-expanded={verPremios} onClick={() => setVerPremios(!verPremios)} className="btn-secundario self-start">
             {verPremios ? "Quitar premios" : "Añadir premios"}
           </button>
-          {verPremios && <EditorPremios premios={premios} cambiar={setPremios} conTercero={tipo === "liga" || tercerPuesto} />}
+          {verPremios && <EditorPremios premios={premios} cambiar={setPremios} conTercero={tipo === "liga" || tipo === "doble_liga" || tercerPuesto} />}
         </fieldset>
 
         <button disabled={guardando} className="btn-primario lg:col-span-2">

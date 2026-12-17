@@ -15,7 +15,7 @@ export type Torneo = {
   pagado_en: string | null;
   max_jugadores: number | null;
   organizacion: string | null;
-  tipo: "liga" | "eliminatoria" | "grupos";
+  tipo: "liga" | "eliminatoria" | "grupos" | "doble_liga";
   logo_url: string | null;
   num_grupos: number | null;
   clasifican_por_grupo: number | null;
