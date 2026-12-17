@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useUser } from "@/lib/use-user";
+import { useConfirmar } from "@/app/components/confirmar";
 
 type Permisos = { administrador?: boolean; lanzamiento_gratis?: boolean };
 
@@ -31,10 +32,26 @@ export function InterruptorLanzamiento() {
   const { p, setP } = usePermisos();
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState("");
+  const confirmar = useConfirmar();
   if (!p?.administrador) return null;
   const activo = Boolean(p.lanzamiento_gratis);
 
   async function cambiar() {
+    const si = await confirmar(
+      activo
+        ? {
+            titulo: "¿Lanzar el pago?",
+            texto: "Desde ahora los torneos de jugadores se pagarán con Stripe y los planes Suplente, Titular y Crack se podrán contratar. Comprueba que Stripe está en modo real.",
+            aceptar: "Lanzar el pago",
+            peligro: true,
+          }
+        : {
+            titulo: "¿Volver al lanzamiento gratuito?",
+            texto: "Los torneos nuevos volverán a ser gratis y los planes dejarán de poder contratarse.",
+            aceptar: "Volver a gratis",
+          }
+    );
+    if (!si) return;
     setOcupado(true);
     setError("");
     const { error } = await supabase.rpc("cambiar_lanzamiento_gratis", { p_activo: !activo });
@@ -53,7 +70,7 @@ export function InterruptorLanzamiento() {
           : "Los torneos nuevos de jugadores se crean como borrador y se pagan con Stripe, y los planes Suplente, Titular y Crack ya se pueden contratar. Asegúrate de tener Stripe en modo real."}
       </p>
       <button type="button" onClick={cambiar} disabled={ocupado} className="btn-ajuste self-start">
-        {ocupado ? "Guardando…" : activo ? "Volver a cobrar los torneos" : "Activar lanzamiento gratuito"}
+        {ocupado ? "Guardando…" : activo ? "Lanzar el pago" : "Volver al lanzamiento gratuito"}
       </button>
       {error && <p className="text-sm text-arcilla-oscura">{error}</p>}
     </section>
