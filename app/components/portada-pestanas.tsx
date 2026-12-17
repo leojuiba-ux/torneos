@@ -37,7 +37,7 @@ const PESTANAS: { id: string; titulo: string; contenido: React.ReactNode }[] = [
     contenido: (
       <ol className="flex flex-col gap-2.5">
         {[
-          ["Crea el torneo", "Liga, eliminatoria o grupos; individual o dobles. Privado o público."],
+          ["Crea el torneo", "Liga, doble liga, eliminatoria o grupos; individual o dobles. Privado o público."],
           ["Reúne a los jugadores", "Añádelos tú o, si es público, acepta las solicitudes que te lleguen."],
           ["Genera el calendario", "Rondia crea los partidos con su fecha límite."],
           ["Apuntad los resultados", "La clasificación se actualiza sola."],

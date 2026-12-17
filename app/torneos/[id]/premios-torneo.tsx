@@ -28,7 +28,7 @@ export default function PremiosTorneo({ torneo, nombres, puedeEditar, alCambiar 
   const [error, setError] = useState("");
   const [guardando, setGuardando] = useState(false);
   const premios = torneo.premios ?? [];
-  const conTercero = torneo.tipo === "liga" || torneo.tercer_puesto;
+  const conTercero = torneo.tipo === "liga" || torneo.tipo === "doble_liga" || torneo.tercer_puesto;
   if (!premios.length && !puedeEditar) return null;
 
   async function guardar() {

@@ -21,7 +21,7 @@ type PartidoPremio = {
 
 // Quién ha quedado 1.º, 2.º y 3.º. Null mientras el torneo no haya terminado.
 export function ganadores(
-  tipo: "liga" | "eliminatoria" | "grupos",
+  tipo: "liga" | "eliminatoria" | "grupos" | "doble_liga",
   partidos: PartidoPremio[],
   tabla: { jugador_id: string; posicion: number }[]
 ): Record<1 | 2 | 3, string[]> | null {

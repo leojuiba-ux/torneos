@@ -11,11 +11,11 @@ import { reglas } from "@/lib/deportes";
 
 type Torneo = {
   id: string; nombre: string; creado_por: string; cancelado_en: string | null; estado: "borrador" | "activo"; borrador_expira: string | null;
-  deporte: string; organizacion: string | null; tipo: "liga" | "eliminatoria" | "grupos"; logo_url: string | null; publico?: boolean; premios: Premio[] | null;
+  deporte: string; organizacion: string | null; tipo: "liga" | "eliminatoria" | "grupos" | "doble_liga"; logo_url: string | null; publico?: boolean; premios: Premio[] | null;
 };
 type Partido = {
   id: string; torneo_id: string; jugador_a_id: string | null; jugador_b_id: string | null;
-  estado: "pendiente" | "jugado"; fecha_limite: string | null; ronda: number | null; es_tercer_puesto: boolean;
+  estado: "pendiente" | "jugado"; fecha_limite: string | null; ronda: number | null; es_tercer_puesto: boolean; grupo: number | null;
 };
 type Participante = { torneo_id: string; jugador_id: string; jugadores: { nombre: string } | null };
 type Fila = { torneo_id: string; jugador_id: string; posicion: number };
@@ -68,7 +68,7 @@ export default function MisTorneos({ userId }: { userId: string }) {
     Promise.all([
       supabase.from("torneos").select("*").order("creado_en", { ascending: false }),
       supabase.from("participantes").select("torneo_id, jugador_id, jugadores(nombre)"),
-      supabase.from("partidos").select("id, torneo_id, jugador_a_id, jugador_b_id, estado, fecha_limite, ronda, es_tercer_puesto"),
+      supabase.from("partidos").select("id, torneo_id, jugador_a_id, jugador_b_id, estado, fecha_limite, ronda, es_tercer_puesto, grupo"),
       supabase.from("clasificacion").select("torneo_id, jugador_id, posicion"),
       supabase.from("jugadores").select("id").eq("user_id", userId).maybeSingle(),
       supabase.from("pareja_miembros").select("torneo_id, jugador_id, pareja_id, titular, parejas(nombre)"),
@@ -139,7 +139,7 @@ export default function MisTorneos({ userId }: { userId: string }) {
     const organizo = t.creado_por === userId;
     const eliminatoria = t.tipo === "eliminatoria";
     const enPreparacion = suyos.length === 0;
-    const terminado = !enPreparacion && pendientes === 0 && (t.tipo !== "grupos" || suyos.some((p) => p.ronda));
+    const terminado = !enPreparacion && pendientes === 0 && (t.tipo !== "grupos" || suyos.some((p) => p.ronda)) && (t.tipo !== "doble_liga" || suyos.some((p) => p.grupo === null));
     const proximo = mios.find((m) => m.partido.torneo_id === t.id);
     const miTitular = yo ? titularDeYo(t.id) : null;
     const miFila = miTitular ? filas.find((f) => f.torneo_id === t.id && f.jugador_id === miTitular) : undefined;
@@ -177,7 +177,7 @@ export default function MisTorneos({ userId }: { userId: string }) {
 
         <span className="flex flex-wrap gap-1.5">
           <span className={`${chip} bg-[#EFE5D6] text-suave`}>{reglas(t.deporte).nombre}</span>
-          <span className={`${chip} bg-[#EFE5D6] text-suave`}>{eliminatoria ? "Eliminatoria" : t.tipo === "grupos" ? "Grupos" : "Liga"}</span>
+          <span className={`${chip} bg-[#EFE5D6] text-suave`}>{eliminatoria ? "Eliminatoria" : t.tipo === "grupos" ? "Grupos" : t.tipo === "doble_liga" ? "Doble liga" : "Liga"}</span>
           {t.premios && !t.cancelado_en && (
             <span className={`${chip} inline-flex items-center gap-1 bg-[#EFE5D6] text-suave`}><Copa className="h-3.5 w-3.5" />Premios</span>
           )}

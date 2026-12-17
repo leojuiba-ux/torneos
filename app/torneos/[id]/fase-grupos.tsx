@@ -31,6 +31,7 @@ export default function FaseGrupos({
   alGuardar: () => void;
 }) {
   const confirmar = useConfirmar();
+  const dobleLiga = torneo.tipo === "doble_liga";
   const [filas, setFilas] = useState<FilaGrupo[]>([]);
   const [plazo, setPlazo] = useState("");
   const [dias, setDias] = useState("7");
@@ -56,8 +57,8 @@ export default function FaseGrupos({
   async function generarFinal(e: React.FormEvent) {
     e.preventDefault();
     const si = await confirmar({
-      titulo: "¿Generar la fase final?",
-      texto: `Pasan los ${clasifican} primeros de cada grupo. Después no se podrán cambiar los cruces.`,
+      titulo: dobleLiga ? "¿Generar la liga final?" : "¿Generar la fase final?",
+      texto: dobleLiga ? `Pasan los ${clasifican} primeros de cada grupo y juegan una liga entre ellos. Después no se podrá cambiar.` : `Pasan los ${clasifican} primeros de cada grupo. Después no se podrán cambiar los cruces.`,
       aceptar: "Generar",
     });
     if (!si) return;
@@ -75,7 +76,7 @@ export default function FaseGrupos({
 
   return (
     <>
-      <h2 className="titulo-2 mb-2">Fase de grupos</h2>
+      <h2 className="titulo-2 mb-2">{dobleLiga ? "Primera fase: dos ligas" : "Fase de grupos"}</h2>
       {grupos.map((g) => {
         const tabla = filas.filter((f) => f.grupo === g);
         return (
@@ -132,22 +133,22 @@ export default function FaseGrupos({
           </section>
         );
       })}
-      <p className="mb-6 text-xs text-suave">Resaltados: los {clasifican} primeros de cada grupo pasan a la fase final.</p>
+      <p className="mb-6 text-xs text-suave">Resaltados: los {clasifican} primeros de cada grupo pasan a la {dobleLiga ? "liga final" : "fase final"}.</p>
 
       {esOrganizador && !hayFinal && !torneo.cancelado_en && (
         <form onSubmit={generarFinal} className="tarjeta mb-8 flex flex-col gap-3">
-          <h3 className="titulo-3">Generar fase final</h3>
+          <h3 className="titulo-3">{dobleLiga ? "Generar liga final" : "Generar fase final"}</h3>
           {!terminados && <p className="text-sm text-suave">Podrás generarla cuando se hayan jugado todos los partidos de grupos.</p>}
           <label className="etiqueta">
-            Fecha límite de la primera ronda (opcional)
+            {dobleLiga ? "Fecha límite de la primera jornada (opcional)" : "Fecha límite de la primera ronda (opcional)"}
             <input type="date" value={plazo} onChange={(e) => setPlazo(e.target.value)} className="campo" />
           </label>
           <label className="etiqueta">
-            Días entre rondas
+            {dobleLiga ? "Días entre jornadas" : "Días entre rondas"}
             <input type="number" min={1} required value={dias} onChange={(e) => setDias(e.target.value)} className="campo" />
           </label>
           <button disabled={!terminados || generando} className="btn-verde">
-            {generando ? "Generando…" : "Generar fase final"}
+            {generando ? "Generando…" : dobleLiga ? "Generar liga final" : "Generar fase final"}
           </button>
           {error && <p className="text-sm text-arcilla-oscura">{error}</p>}
         </form>
